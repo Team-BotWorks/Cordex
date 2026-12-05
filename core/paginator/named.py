@@ -117,7 +117,7 @@ class NamedPaginator(InteractiveView):
         timeout   : int | NOT_PASSED | None = NOT_PASSED,
     ) -> None:
         super().__init__(timeout = timeout if timeout is not NOT_PASSED else 600)
-        self._data      : list[PageData] = data
+        self._data      : list[PageData]          = data
         self._color     : Color            | None = color
         self._container : bool                    = container
         self._force     : bool                    = force

@@ -59,12 +59,7 @@ def command_help[GroupT : Group | Cog, **P, T](
 
         parameter_overrides : dict[str, str] = {}
         if parameters is not None:
-            parameter_overrides.update(
-                {
-                    name : parameter_description for name, parameter_description in parameters.items()
-                    if not isinstance(parameter_description, type)
-                },
-            )
+            parameter_overrides.update(parameters)
 
         command.extras["__help_parameters__"] = parameter_overrides
         return command
@@ -101,8 +96,7 @@ def get_command_help[GroupT : Group | Cog, **P, T](command : Command[GroupT, P, 
 
     help_parameters : list[HelpParameter] = []
     for parameter in command.parameters:
-        fallback_description = parameter.description or ""
-        parameter_description = parameter_overrides.get(parameter.name, fallback_description)
+        parameter_description = parameter_overrides.get(parameter.name, parameter.description or "")
 
         help_parameters.append(
             HelpParameter(
