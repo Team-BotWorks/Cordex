@@ -11,13 +11,12 @@ from types import (
     ModuleType,
     TracebackType,
 )
-from typing import TYPE_CHECKING, Self, TypedDict, Unpack, cast, final, override
+from typing import TYPE_CHECKING, Self, cast, final, override
 
 from discord import AllowedMentions, Embed, File, Member, Message
 from discord import Interaction as BaseInteraction
 from discord.app_commands import CommandTree, ContextMenu
 from discord.ext.commands import Context as BaseContext
-from discord.ext.commands.view import StringView
 
 from constants import DENIED_EMOJI
 from core.state import (
@@ -49,16 +48,7 @@ if TYPE_CHECKING:
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-class _ContextKwargs(TypedDict, total = False):
-    message : Message
-    bot     : Cordex
-    view    : StringView
-
-
 class Context(BaseContext["Cordex"]):
-    def __init__(self, **kwargs : Unpack[_ContextKwargs]) -> None:
-        super().__init__(**kwargs)
-
     async def format_send(
         self,
         msg_type     : MessageType,
