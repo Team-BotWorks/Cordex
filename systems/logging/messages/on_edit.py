@@ -10,12 +10,12 @@ from bot import Cordex
 from bot.types import GuildMessageable
 from bot.ui import (
     Button,
-    ButtonSection,
     Container,
     File,
+    Section,
+    Separator,
     TextDisplay,
     View,
-    VisibleLargeSeparator,
 )
 from constants import COLOR_GREY
 from core.utilities import format_table, is_bot_owner
@@ -79,28 +79,28 @@ class MessageEditLogging(Cog):
         class EditView(View):
             container = Container[Self](
                 TextDisplay(f"# Message Edited | {format_dt(after.edited_at or utcnow(), style = "F")}"),
-                ButtonSection(
+                Section[Self](
                     format_table(
                         {
                             "Author"  : f"{author.mention} | {author.id}",
                             "Channel" : channel_display(channel),
                         },
                     ),
-                    button = Button(label = "Jump to Message", style = ButtonStyle.link, url = after.jump_url),
+                    accessory = Button(label = "Jump to Message", style = ButtonStyle.link, url = after.jump_url),
                 ),
                 color = COLOR_GREY,
             )
 
             if after_attachments:
                 container.add_items(
-                    VisibleLargeSeparator(),
+                    Separator(),
                     TextDisplay(
                         "### Attachments\n"
                        f"{attachments_display(after_attachments)}",
                     ),
                 )
 
-            container.add_item(VisibleLargeSeparator())
+            container.add_item(Separator())
             container.add_text(
                 "### Before\n"
                f"{clean_and_truncate(before_content) or "[No content, likely an embed or attachment]"}",

@@ -8,7 +8,7 @@ from discord import Enum, Forbidden, Guild, HTTPException, Message
 from discord.utils import escape_markdown, format_dt, utcnow
 
 from bot import Cordex, log
-from bot.ui import TextDisplay, View, VisibleLargeSeparator
+from bot.ui import Separator, TextDisplay, View
 from constants import COLOR_BLACK, COLOR_GREY, COLOR_ORANGE, COLOR_YELLOW, WARNING_EMOJI
 from core.paginator import Footer, UnnamedPaginator
 from core.utilities import format_now, format_table
@@ -244,7 +244,7 @@ class Actions:
                 f"{title}\n"
                 f"-# You were moderated at {format_now()}!\n",
             ),
-            VisibleLargeSeparator[view](),
+            Separator[view](),
             TextDisplay[view](
                f"{moderation_table}\n"
                 "\n"

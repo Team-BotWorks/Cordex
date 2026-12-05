@@ -6,13 +6,12 @@ from discord.utils import escape_markdown, format_dt
 from bot import Cordex, Interaction
 from bot.ui import (
     Button,
-    ButtonSection,
     Container,
+    Section,
+    Separator,
     TextDisplay,
     Thumbnail,
-    ThumbnailSection,
     View,
-    VisibleLargeSeparator,
 )
 from constants import COLOR_GREY
 from core.exceptions import send_bad_argument
@@ -68,8 +67,8 @@ def _format_summary(case : Case) -> str:
     return "\n".join(lines)
 
 
-def build_case_section[V : View](case : Case, manager : CaseManager) -> ButtonSection[V]:
-    return ButtonSection(_format_summary(case), button = _OpenCaseButton(manager, case.id))
+def build_case_section[V : View](case : Case, manager : CaseManager) -> Section[V]:
+    return Section[V](_format_summary(case), accessory = _OpenCaseButton(manager, case.id))
 
 
 async def build_case_view(bot : Cordex, case : Case) -> View:
@@ -95,7 +94,7 @@ async def build_case_view(bot : Cordex, case : Case) -> View:
             f"{format_table(user_table)}"
         )
 
-        container.add_item(VisibleLargeSeparator())
+        container.add_item(Separator())
 
         avatar_url = None
         if isinstance(user, Member) and user.guild_avatar:
@@ -106,7 +105,7 @@ async def build_case_view(bot : Cordex, case : Case) -> View:
                 avatar_url = fetched_user.avatar.url
 
         if avatar_url:
-            container.add_item(ThumbnailSection(user_info, thumbnail = Thumbnail[view](avatar_url)))
+            container.add_item(Section(user_info, accessory = Thumbnail[view](avatar_url)))
         else:
             container.add_text(user_info)
 
@@ -125,7 +124,7 @@ async def build_case_view(bot : Cordex, case : Case) -> View:
         details["DM Sent"] = case.dm_user
 
     container.add_items(
-        VisibleLargeSeparator(),
+        Separator(),
         TextDisplay(
             "## Details\n"
            f"{format_table(details)}",
@@ -135,21 +134,21 @@ async def build_case_view(bot : Cordex, case : Case) -> View:
     related_case_id = case.related_case_id
     if related_case_id is not None:
         container.add_items(
-            VisibleLargeSeparator(),
-            ButtonSection(
+            Separator(),
+            Section[view](
                 f"## Related Case\n"
                 f"#{related_case_id}",
-                button = _OpenCaseButton(bot.cases(case.guild), related_case_id),
+                accessory = _OpenCaseButton(bot.cases(case.guild), related_case_id),
             ),
         )
 
     container.add_items(
-        VisibleLargeSeparator(),
+        Separator(),
         TextDisplay(
             "## Reason\n"
            f"{case.reason}",
         ),
-        VisibleLargeSeparator(),
+        Separator(),
         TextDisplay(f"-# Occurred at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}"),
     )
 

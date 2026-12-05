@@ -7,9 +7,9 @@ from bot import Interaction
 from bot.ui import (
     Container,
     MediaGallery,
+    Section,
     TextDisplay,
     Thumbnail,
-    ThumbnailSection,
     View,
 )
 from constants import (
@@ -123,7 +123,7 @@ async def run_server_info(interaction : Interaction) -> None:
         )
 
         if guild.icon:
-            container.add_item(ThumbnailSection(guild_info, thumbnail = Thumbnail(guild.icon.url)))
+            container.add_item(Section[Self](guild_info, accessory = Thumbnail(guild.icon.url)))
         else:
             container.add_text(guild_info)
 

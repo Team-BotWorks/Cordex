@@ -6,9 +6,9 @@ from discord.ext.commands import Cog
 from bot import Cordex
 from bot.ui import (
     Container,
+    Section,
     TextDisplay,
     Thumbnail,
-    ThumbnailSection,
     View,
 )
 from constants import BOT_GUILD_LOG_CHANNEL_ID, COLOR_GREEN
@@ -46,7 +46,7 @@ class GuildJoinLogging(Cog):
             container = Container[Self](TextDisplay(f"# Joined Guild | {format_now("F")}"), color = COLOR_GREEN)
 
             if guild.icon:
-                container.add_item(ThumbnailSection(info, thumbnail = Thumbnail[Self](guild.icon.url)))
+                container.add_item(Section(info, accessory = Thumbnail[Self](guild.icon.url)))
             else:
                 container.add_text(info)
 

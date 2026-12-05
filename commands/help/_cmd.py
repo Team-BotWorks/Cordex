@@ -4,7 +4,7 @@ from discord import AppCommandOptionType
 from discord.utils import get as utils_get
 
 from bot import Interaction
-from bot.ui import Container, TextDisplay, View, VisibleLargeSeparator
+from bot.ui import Container, Separator, TextDisplay, View
 from constants import REQUIRED_EMOJI
 from core.exceptions import send_bad_argument
 from core.help import get_command_help
@@ -74,12 +74,12 @@ async def run_help(interaction : Interaction, command_name : str) -> None:
                 )
 
             container.add_items(
-                VisibleLargeSeparator(),
+                Separator(),
                 TextDisplay("\n".join(sections)),
             )
             if any(parameter.required for parameter in parameters):
                 container.add_items(
-                    VisibleLargeSeparator(),
+                    Separator(),
                     TextDisplay(f"-# {REQUIRED_EMOJI} **Denotes a required argument.**"),
                 )
 

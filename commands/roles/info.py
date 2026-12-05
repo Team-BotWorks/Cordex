@@ -14,9 +14,9 @@ from bot.ui import (
     Button,
     Container,
     InteractiveView,
+    Section,
     TextDisplay,
     Thumbnail,
-    ThumbnailSection,
     button,
 )
 from constants import COLOR_GREY
@@ -109,7 +109,7 @@ async def run_role_info(interaction : Interaction, role : Role) -> None:
             )
 
             if icon_url:
-                container.add_item(ThumbnailSection(table, thumbnail = Thumbnail(icon_url)))
+                container.add_item(Section[Self](table, accessory = Thumbnail(icon_url)))
             else:
                 container.add_text(table)
 

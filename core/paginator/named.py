@@ -20,8 +20,8 @@ from bot.ui import (
     InteractiveView,
     Item,
     Select,
+    Separator,
     TextDisplay,
-    VisibleLargeSeparator,
 )
 from core.exceptions import DependentParameterError, send_bad_operation
 
@@ -274,7 +274,7 @@ class NamedPaginator(InteractiveView):
             if accumulated:
                 page_items.append(TextDisplay("\n".join(accumulated)))
 
-        items : _ItemsList = [*self._over_items, *page_items, VisibleLargeSeparator()]
+        items : _ItemsList = [*self._over_items, *page_items, Separator()]
 
         if len(self.pages) >= 2:
             items.append(ActionRow(_PageSelect(self)))

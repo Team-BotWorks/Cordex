@@ -41,7 +41,7 @@ type _Check = Callable[[object], bool]
 if TYPE_CHECKING:
     from core.responses import FormatOverride, MessageType
 
-    from .bot import Cordex
+    from .bot import Cordex  # ruff: ignore[unused-import] # ⸻ For whatever reason, ruff cannot tell that this import is used.
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Context & Interaction Management

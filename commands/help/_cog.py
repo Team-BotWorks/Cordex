@@ -29,8 +29,8 @@ class HelpCommand(Cog):
         return [
             Choice(name = f"/{command.qualified_name}", value = command.qualified_name)
             for command in interaction.client.tree.walk_commands()
-            if not isinstance(command, Group)
-            and current.lower() in command.qualified_name.lower()
+            if not isinstance(command, Group) and
+            current.lower() in command.qualified_name.lower()
         ][:25]
 
 

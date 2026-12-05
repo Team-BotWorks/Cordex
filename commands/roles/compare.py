@@ -3,7 +3,7 @@ from typing import Self, final
 from discord import AllowedMentions, Role
 
 from bot import Interaction
-from bot.ui import Container, TextDisplay, View, VisibleLargeSeparator
+from bot.ui import Container, Separator, TextDisplay, View
 from constants import COLOR_GREY
 from core.exceptions import send_bad_argument
 
@@ -52,19 +52,19 @@ async def run_role_compare(
         if not diffs_role_1:
             container = Container[Self](
                 TextDisplay(f"### Permission Differences for {role_1.mention} and {role_2.mention}"),
-                VisibleLargeSeparator(),
+                Separator(),
                 TextDisplay("Roles have identical permissions."),
                 color = COLOR_GREY,
             )
         else:
             container = Container[Self](
                 TextDisplay(f"### Permission Differences for {role_1.mention} and {role_2.mention}"),
-                VisibleLargeSeparator(),
+                Separator(),
                 TextDisplay(
                     f"{role_1.mention}\n"
                     f"{("No permissions." if role_1.permissions.value == 0 else "\n".join(diffs_role_1))}",
                 ),
-                VisibleLargeSeparator(),
+                Separator(),
                 TextDisplay(
                     f"{role_2.mention}\n"
                     f"{("No permissions." if role_2.permissions.value == 0 else "\n".join(diffs_role_2))}",

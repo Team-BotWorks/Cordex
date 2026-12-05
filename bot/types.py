@@ -65,7 +65,7 @@ NOT_PASSED = sentinel("NOT_PASSED")
 # AnnotatedCommand
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-AnnotatedCommand = Command[Group | Cog, ..., object] | Group
+AnnotatedCommand = Command[Group | Cog, ..., object]
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Guild Messagables

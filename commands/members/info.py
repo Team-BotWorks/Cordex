@@ -7,9 +7,9 @@ from bot import Interaction
 from bot.ui import (
     Container,
     MediaGallery,
+    Section,
     TextDisplay,
     Thumbnail,
-    ThumbnailSection,
     View,
 )
 from constants import (
@@ -128,7 +128,7 @@ async def run_member_info(
         )
 
         if avatar:
-            container.add_item(ThumbnailSection(user_info, thumbnail = Thumbnail(avatar.url)))
+            container.add_item(Section[Self](user_info, accessory = Thumbnail(avatar.url)))
         else:
             container.add_text(user_info)
 

@@ -11,9 +11,9 @@ from bot.ui import (
     Container,
     File,
     MediaGallery,
+    Separator,
     TextDisplay,
     View,
-    VisibleLargeSeparator,
 )
 
 MESSAGE_LINK_PATTERN = regex_compile(r"https://discord(?:app)?\.com/channels/(\d+|@me)/(\d+)/(\d+)")
@@ -27,7 +27,7 @@ MESSAGE_LINK_PATTERN = regex_compile(r"https://discord(?:app)?\.com/channels/(\d
 class _PreviewView(View):
     def __init__(self, message : Message, link : str, names : list[str]) -> None:
         super().__init__()
-        container = Container[Self](TextDisplay(f"{message.author.mention}: {link}"), VisibleLargeSeparator())
+        container = Container[Self](TextDisplay(f"{message.author.mention}: {link}"), Separator())
 
         if message.content:
             container.add_text(message.content)

@@ -8,12 +8,12 @@ from bot import Interaction
 from bot.ui import (
     ActionRow,
     Button,
-    ButtonSection,
     ChannelSelect,
     Checkbox,
     Label,
     Modal,
     RoleSelect,
+    Section,
     TextDisplay,
 )
 from constants import (
@@ -575,12 +575,12 @@ class _ConfigurationView(NamedPaginator):
                 emoji       = FORUM_EMOJI,
                 description = "Manage message edit and delete logging as well as message link previews.",
                 content     = [
-                    ButtonSection("# Messages", button = self.messages_reset_button),
+                    Section("# Messages", accessory = self.messages_reset_button),
                     TextDisplay(txt_edit),
                     ActionRow(self.edit_select),
                     TextDisplay(txt_delete),
                     ActionRow(self.delete_select),
-                    ButtonSection(txt_preview, button = self.preview_button),
+                    Section(txt_preview, accessory = self.preview_button),
                 ],
             ),
             PageData(
@@ -588,10 +588,10 @@ class _ConfigurationView(NamedPaginator):
                 emoji       = MODERATION_EMOJI,
                 description = "Manage moderation logging and the quarantine role.",
                 content     = [
-                    ButtonSection("# Moderation", button = self.moderation_reset_button),
+                    Section("# Moderation", accessory = self.moderation_reset_button),
                     TextDisplay(txt_logging),
                     ActionRow(self.logging_select),
-                    ButtonSection(txt_quarantine, button = self.quarantine_enforce_button),
+                    Section(txt_quarantine, accessory = self.quarantine_enforce_button),
                     ActionRow(self.quarantine_select),
                 ],
             ),

@@ -20,11 +20,11 @@ from bot import Cordex, cordex, log
 from bot.types import GuildMessageable
 from bot.ui import (
     Container,
+    Section,
+    Separator,
     TextDisplay,
     Thumbnail,
-    ThumbnailSection,
     View,
-    VisibleLargeSeparator,
 )
 from constants import (
     COLOR_BLACK,
@@ -426,11 +426,11 @@ class CaseManager:
                    f"{format_table(target_table)}"
                 )
 
-                container.add_item(VisibleLargeSeparator())
+                container.add_item(Separator())
                 if target.guild_avatar:
-                    container.add_item(ThumbnailSection(target_info, thumbnail = Thumbnail[view](target.guild_avatar.url)))
+                    container.add_item(Section(target_info, accessory = Thumbnail[view](target.guild_avatar.url)))
                 elif target.avatar:
-                    container.add_item(ThumbnailSection(target_info, thumbnail = Thumbnail[view](target.avatar.url)))
+                    container.add_item(Section(target_info, accessory = Thumbnail[view](target.avatar.url)))
                 else:
                     container.add_text(target_info)
         else:
@@ -451,9 +451,9 @@ class CaseManager:
             else:
                 avatar = target.guild_avatar or target.avatar
 
-            container.add_item(VisibleLargeSeparator())
+            container.add_item(Separator())
             if avatar:
-                container.add_item(ThumbnailSection(target_info, thumbnail = Thumbnail[view](avatar.url)))
+                container.add_item(Section(target_info, accessory = Thumbnail[view](avatar.url)))
             else:
                 container.add_text(target_info)
 
@@ -470,13 +470,13 @@ class CaseManager:
            f"{format_table(moderator_table)}"
         )
 
-        container.add_item(VisibleLargeSeparator())
+        container.add_item(Separator())
         if moderator.guild_avatar:
-            container.add_item(ThumbnailSection(moderator_info, thumbnail = Thumbnail[view](moderator.guild_avatar.url)))
+            container.add_item(Section(moderator_info, accessory = Thumbnail[view](moderator.guild_avatar.url)))
         else:
             fetched_moderator = await self.bot.fetch_user(moderator.id)
             if fetched_moderator.avatar:
-                container.add_item(ThumbnailSection(moderator_info, thumbnail = Thumbnail[view](fetched_moderator.avatar.url)))
+                container.add_item(Section(moderator_info, accessory = Thumbnail[view](fetched_moderator.avatar.url)))
             else:
                 container.add_text(moderator_info)
 
@@ -485,7 +485,7 @@ class CaseManager:
         details = self._build_details(payload)
         if details:
             container.add_items(
-                VisibleLargeSeparator(),
+                Separator(),
                 TextDisplay(
                     "## Details\n"
                    f"{format_table(details)}",
@@ -495,7 +495,7 @@ class CaseManager:
         # ⸻ Add the reason.
 
         container.add_items(
-            VisibleLargeSeparator(),
+            Separator(),
             TextDisplay(
                 "## Reason\n"
                f"{payload.reason}",
@@ -505,7 +505,7 @@ class CaseManager:
         # ⸻ Add the current time.
 
         container.add_items(
-            VisibleLargeSeparator(),
+            Separator(),
             TextDisplay(f"-# {format_now()} | {format_now("R")}"),
         )
 

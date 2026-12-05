@@ -7,7 +7,7 @@ from discord.ext.commands import Cog
 
 from bot import Cordex
 from bot.types import GuildMessageable
-from bot.ui import Container, File, TextDisplay, View, VisibleLargeSeparator
+from bot.ui import Container, File, Separator, TextDisplay, View
 from constants import COLOR_RED
 from core.utilities import format_now, format_table, is_bot_owner
 
@@ -63,7 +63,7 @@ class MessageDeleteLogging(Cog):
 
             if attachments:
                 container.add_items(
-                    VisibleLargeSeparator(),
+                    Separator(),
                     TextDisplay(
                         "### Attachments\n"
                        f"{attachments_display(attachments)}",
@@ -71,7 +71,7 @@ class MessageDeleteLogging(Cog):
                 )
 
             container.add_items(
-                VisibleLargeSeparator(),
+                Separator(),
                 TextDisplay(
                     "### Content\n"
                    f"{clean_and_truncate(content or "[No content, likely an embed or attachment]")}",

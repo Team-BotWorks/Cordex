@@ -14,10 +14,10 @@ from bot.ui import (
     Item,
     Label,
     Modal,
+    Separator,
     TextDisplay,
     TextInput,
     View,
-    VisibleLargeSeparator,
     button,
 )
 from constants import ACCEPTED_EMOJI, DENIED_EMOJI, WARNING_EMOJI
@@ -667,7 +667,7 @@ class _ModerationModal(Modal):
                 super().__init__()
                 self.add_items(
                     TextDisplay(summary),
-                    VisibleLargeSeparator(),
+                    Separator(),
                     EditOrExecuteRow(),
                 )
 

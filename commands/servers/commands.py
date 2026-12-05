@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Self, final, override
 
 from discord import Member, Role, SelectOption, User
+from discord.app_commands import Command
 from discord.ext.commands import GroupCog
 
 from bot import Cordex, Interaction, log
@@ -12,13 +13,13 @@ from bot.types import AnnotatedCommand
 from bot.ui import (
     ActionRow,
     Button,
-    ButtonSection,
     Checkbox,
     Container,
     Item,
     Label,
     MentionableSelect,
     Modal,
+    Section,
     Select,
     TextDisplay,
 )
@@ -84,10 +85,10 @@ def _build_sections(interaction : Interaction, state : _State) -> list[str | Ite
             status = ""
 
         sections.append(
-            ButtonSection(
+            Section(
                 f"**{i}.** {status}{mention}\n"
                 f"-# {COG_EMOJI if requires_restriction else ""} {command.description or "*No description provided.*"}",
-                button = _ConfigButton(command, state),
+                accessory = _ConfigButton(command, state),
             ),
         )
 
@@ -445,7 +446,11 @@ async def run_server_commands(interaction : Interaction) -> None:
     interaction : `Interaction`
         The interaction context to run the command with.
     """
-    commands = [command for command in interaction.client.tree.walk_commands() if is_restrictable(command)]
+    commands = [
+        command for command in interaction.client.tree.walk_commands()
+        if isinstance(command, Command) and
+        is_restrictable(command)
+    ]
     commands.sort(key = lambda c : c.qualified_name)
 
     state = _State(f"# {HORIZONTAL_SETTINGS} All Commands", commands)

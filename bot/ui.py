@@ -32,7 +32,6 @@ from discord.ui import (
     RoleSelect,
     Section,
     Select,
-    Separator,
     Thumbnail,
     UserSelect,
     button,
@@ -41,6 +40,9 @@ from discord.ui import (
 from discord.ui import Container as BaseContainer
 from discord.ui import LayoutView as BaseView
 from discord.ui import Modal as BaseModal
+from discord.ui import (
+    Separator as BaseSeparator,
+)
 from discord.ui import TextDisplay as BaseTextDisplay
 from discord.ui import TextInput as BaseTextInput
 from discord.ui import View as SimpleView
@@ -415,49 +417,12 @@ class TextInput[M : Modal](BaseTextInput[M]):
         )
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-# Separator Variants
+# Separator
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-_large = SeparatorSpacing.large
-_small = SeparatorSpacing.small
+class Separator[V : View](BaseSeparator[V]):
+    """Represents a Discord separator."""
 
-
-@final
-class VisibleLargeSeparator[V : View](Separator[V]):
     def __init__(self) -> None:
-        super().__init__(visible = True, spacing = _large)
-
-
-@final
-class VisibleSmallSeparator[V : View](Separator[V]):
-    def __init__(self) -> None:
-        super().__init__(visible = True, spacing = _small)
-
-
-@final
-class HiddenLargeSeparator[V : View](Separator[V]):
-    def __init__(self) -> None:
-        super().__init__(visible = False, spacing = _large)
-
-
-@final
-class HiddenSmallSeparator[V : View](Separator[V]):
-    def __init__(self) -> None:
-        super().__init__(visible = False, spacing = _small)
-
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-# Section Variants
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-
-class ButtonSection[V : View](Section[V]):
-    def __init__(self, *args : str | TextDisplay[V], button : Button[V]) -> None:
-        super().__init__(*args, accessory = button)
-        self.button : Button[V] = button
-
-
-class ThumbnailSection[V : View](Section[V]):
-    def __init__(self, *args : str | TextDisplay[V], thumbnail : Thumbnail[V]) -> None:
-        super().__init__(*args, accessory = thumbnail)
-        self.thumbnail : Thumbnail[V] = thumbnail
+        super().__init__(visible = True, spacing = SeparatorSpacing.large)

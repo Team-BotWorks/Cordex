@@ -12,15 +12,15 @@ from bot.types import NOT_PASSED
 from bot.ui import (
     ActionRow,
     Button,
-    ButtonSection,
     Container,
     InteractiveView,
     Item,
     Label,
     Modal,
+    Section,
+    Separator,
     TextDisplay,
     TextInput,
-    VisibleLargeSeparator,
     button,
 )
 from core.exceptions import (
@@ -509,7 +509,7 @@ class UnnamedPaginator(InteractiveView):
         title_button = self._title_button
 
         title_item : Item[Self | UnnamedPaginator] = (
-            ButtonSection(self._title, button = title_button)
+            Section(self._title, accessory = title_button)
             if title_button is not None else
             TextDisplay(self._title)
         )
@@ -520,12 +520,12 @@ class UnnamedPaginator(InteractiveView):
         items : _ItemsList = [
             *self._over_items,
             title_item,
-            VisibleLargeSeparator(),
+            Separator(),
             *page_items,
         ]
 
         if show_footer and footer_text is not None:
-            items.append(VisibleLargeSeparator())
+            items.append(Separator())
             items.append(TextDisplay(footer_text))
 
         if self._page_row:

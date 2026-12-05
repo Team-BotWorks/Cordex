@@ -9,10 +9,10 @@ from bot.types import DisplayNameStyle
 from bot.ui import (
     ActionRow,
     Button,
-    ButtonSection,
     FileUpload,
     Label,
     Modal,
+    Section,
     Select,
     TextDisplay,
     TextInput,
@@ -508,12 +508,12 @@ class _PersonalizationView(NamedPaginator):
                 emoji       = MEMBER_EMOJI,
                 description = "Personalize my display name style's font, effect, and colors.",
                 content     = [
-                    ButtonSection("# Name Style", button = self.style_reset_button),
+                    Section("# Name Style", accessory = self.style_reset_button),
                     TextDisplay("**Font**"),
                     ActionRow(self.font_select),
                     TextDisplay("**Effect**"),
                     ActionRow(self.effect_select),
-                    ButtonSection(txt_colors, button = self.color_button),
+                    Section(txt_colors, accessory = self.color_button),
                 ],
             ),
             PageData(
@@ -521,9 +521,9 @@ class _PersonalizationView(NamedPaginator):
                 emoji       = MEDIA_EMOJI,
                 description = "Personalize my avatar and banner.",
                 content     = [
-                    ButtonSection("# Avatar & Banner", button = self.media_reset_button),
-                    ButtonSection(txt_avatar, button = self.avatar_button),
-                    ButtonSection(txt_banner, button = self.banner_button),
+                    Section("# Avatar & Banner", accessory = self.media_reset_button),
+                    Section(txt_avatar, accessory = self.avatar_button),
+                    Section(txt_banner, accessory = self.banner_button),
                 ],
             ),
             PageData(
@@ -531,8 +531,8 @@ class _PersonalizationView(NamedPaginator):
                 emoji       = QUERY_EMOJI,
                 description = "Personalize my biography.",
                 content     = [
-                    ButtonSection("# Biography", button = self.biography_reset_button),
-                    ButtonSection(txt_biography, button = self.biography_button),
+                    Section("# Biography", accessory = self.biography_reset_button),
+                    Section(txt_biography, accessory = self.biography_button),
                 ],
             ),
         ]

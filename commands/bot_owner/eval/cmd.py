@@ -143,20 +143,6 @@ async def run_botowner_eval(ctx : Context, body : str) -> None:
         "FileUpload"    : ui.FileUpload,
         "Label"         : ui.Label,
 
-        "ButtonSection"    : ui.ButtonSection,
-        "ThumbnailSection" : ui.ThumbnailSection,
-        "BSec"             : ui.ButtonSection,
-        "TSec"             : ui.ThumbnailSection,
-
-        "VisibleLargeSeparator" : ui.VisibleLargeSeparator,
-        "VisibleSmallSeparator" : ui.VisibleSmallSeparator,
-        "HiddenLargeSeparator"  : ui.HiddenLargeSeparator,
-        "HiddenSmallSeparator"  : ui.HiddenSmallSeparator,
-        "VLSep"                 : ui.VisibleLargeSeparator,
-        "VSSep"                 : ui.VisibleSmallSeparator,
-        "HLSep"                 : ui.HiddenLargeSeparator,
-        "HSSep"                 : ui.HiddenSmallSeparator,
-
         "RadioGroup"    : ui.RadioGroup,
         "Checkbox"      : ui.Checkbox,
         "CheckboxGroup" : ui.CheckboxGroup,

@@ -20,7 +20,7 @@ from discord.ext.commands import (
 )
 
 from bot import Context, ContextOrInteraction, Cordex, Interaction
-from bot.ui import Container, TextDisplay, View, VisibleLargeSeparator
+from bot.ui import Container, Separator, TextDisplay, View
 from constants import (
     BOT_ERRORS_LOG_CHANNEL_ID,
     BOTWORKS_MENTION,
@@ -93,7 +93,7 @@ class ErrorLogger(Cog):
 
         if error:
             container.add_items(
-                VisibleLargeSeparator(),
+                Separator(),
                 TextDisplay(
                     "## Error\n"
                    f"{codeblock(error)}",
@@ -110,7 +110,7 @@ class ErrorLogger(Cog):
             )
 
             container.add_items(
-                VisibleLargeSeparator(),
+                Separator(),
                 TextDisplay(
                     "## User\n"
                    f"{table}",
@@ -126,7 +126,7 @@ class ErrorLogger(Cog):
             )
 
             container.add_items(
-                VisibleLargeSeparator(),
+                Separator(),
                 TextDisplay(
                     "## Guild\n"
                    f"{table}",
@@ -149,7 +149,7 @@ class ErrorLogger(Cog):
                 )
 
                 container.add_items(
-                    VisibleLargeSeparator(),
+                    Separator(),
                     TextDisplay(
                         "## Command\n"
                        f"{table}",
@@ -159,7 +159,7 @@ class ErrorLogger(Cog):
                 table = format_table({"Command" : ctx.command.qualified_name})
 
                 container.add_items(
-                    VisibleLargeSeparator(),
+                    Separator(),
                     TextDisplay(
                         "## Command\n"
                        f"{table}",
@@ -167,7 +167,7 @@ class ErrorLogger(Cog):
                 )
 
         container.add_items(
-            VisibleLargeSeparator(),
+            Separator(),
             TextDisplay(f"{format_now()} | {format_now("R")}"),
         )
 
