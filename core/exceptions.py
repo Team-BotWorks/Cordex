@@ -1,5 +1,6 @@
 # pyright: reportImportCycles = false
 
+from discord import Message
 from discord.app_commands import CheckFailure
 from discord.ext.commands import CheckFailure as PrefixCheckFailure
 
@@ -50,7 +51,7 @@ async def send_bad_operation(
     title    : str = "run command",
     subtitle : str = "An exception occurred while processing this request",
     footer   : str = "Bad operation",
-) -> None:
+) -> Message | None:
     """
     Warn a user when an operation executed fails.
 
@@ -66,8 +67,13 @@ async def send_bad_operation(
         The subtitle of the error.
     footer : `str = "Bad operation"`
         The footer of the error.
+
+    Returns
+    -------
+    `Message | None`
+        The formatted and sent message. Possibly `None` if `target` is `Interaction`.
     """
-    await format_send(
+    return await format_send(
         target,
         MessageType.error,
         title    = title,
@@ -87,7 +93,7 @@ async def send_bad_request(
     title    : str = "run command",
     subtitle : str = "The requested operation is invalid",
     footer   : str = "Bad request",
-) -> None:
+) -> Message | None:
     """
     Warn a user when they request an invalid operation.
 
@@ -103,8 +109,13 @@ async def send_bad_request(
         The subtitle of the warning.
     footer : `str = "Bad request"`
         The footer of the warning.
+
+    Returns
+    -------
+    `Message | None`
+        The formatted and sent message. Possibly `None` if `target` is `Interaction`.
     """
-    await format_send(
+    return await format_send(
         target,
         MessageType.warning,
         title    = title,
@@ -124,7 +135,7 @@ async def send_bad_argument(
     title    : str = "run command",
     subtitle : dict[str | tuple[str, ...] | None, str] | str,
     footer   : str = "Bad argument",
-) -> None:
+) -> Message | None:
     """
     Warn a user when they pass one or more invalid arguments.
 
@@ -148,28 +159,29 @@ async def send_bad_argument(
 
     footer : `str = "Bad argument"`
         The footer of the warning.
+
+    Returns
+    -------
+    `Message | None`
+        The formatted and sent message. Possibly `None` if `target` is `Interaction`.
     """
     if isinstance(subtitle, str):
         subtitle = {None : subtitle}
 
-    argument_nones : list[str]      = []
-    argument_table : dict[str, str] = {}
-    for argument, notice in subtitle.items():
-        match argument:
-            case None:
-                argument_nones.append(notice)
-            case tuple() as arguments:
-                argument_table[f"{", ".join(arg for arg in arguments)}"] = notice
-            case _:
-                argument_table[argument] = notice
+    argument_none  : str | None     = subtitle.pop(None, None)
+    argument_table : dict[str, str] = {
+        ", ".join(argument)
+        if isinstance(argument, tuple) else argument : notice
+        for argument, notice in subtitle.items()
+        if argument is not None
+    }
 
-    table     = format_table(argument_table, padding = 0 if len(argument_table) == 1 else 1)
-    nones_str = "\n".join(argument_nones)
-    await format_send(
+    table = format_table(argument_table, padding = 0 if len(argument_table) == 1 else 1)
+    return await format_send(
         target,
         MessageType.warning,
         title    = title,
-        subtitle = "\n".join(filter(None, (nones_str, table))),
+        subtitle = "\n".join(filter(None, (argument_none, table))),
         footer   = footer,
         override = FormatOverride(punctuation = PunctuationOverride(subtitle = False)),
     )
@@ -183,7 +195,7 @@ class UnimplementedCommand(CheckFailure):
     """The exception raised when a command is unimplemented."""
 
 
-async def send_unimplemented_command(target : ContextOrInteraction, /) -> None:
+async def send_unimplemented_command(target : ContextOrInteraction, /) -> Message | None:
     """
     Warn a user when they run a command that is not implemented.
 
@@ -192,8 +204,13 @@ async def send_unimplemented_command(target : ContextOrInteraction, /) -> None:
     target : `Context | Interaction`
         The interaction or prefix context to send the warning with.
     /
+
+    Returns
+    -------
+    `Message | None`
+        The formatted and sent message. Possibly `None` if `target` is `Interaction`.
     """
-    await format_send(
+    return await format_send(
         target,
         MessageType.error,
         title    = "run command",
@@ -214,7 +231,7 @@ class BadPermissionsCommand(CheckFailure):
     """The exception raised when a user runs a command they are not authorized to use."""
 
 
-async def send_bad_permissions_command(target : ContextOrInteraction, /) -> None:
+async def send_bad_permissions_command(target : ContextOrInteraction, /) -> Message | None:
     """
     Warn a user when they run a command when they are not authorized to do so.
 
@@ -223,8 +240,13 @@ async def send_bad_permissions_command(target : ContextOrInteraction, /) -> None
     target : `Context | Interaction`
         The interaction or prefix context to send the warning with.
     /
+
+    Returns
+    -------
+    `Message | None`
+        The formatted and sent message. Possibly `None` if `target` is `Interaction`.
     """
-    await format_send(
+    return await format_send(
         target,
         MessageType.error,
         title    = "run command",
@@ -241,7 +263,7 @@ class BadEnvironmentGuildOnly(CheckFailure):
     """The exception raised when a user runs a command in DMs when they must do so in a guild."""
 
 
-async def send_bad_environment_guildonly(target : ContextOrInteraction, /) -> None:
+async def send_bad_environment_guildonly(target : ContextOrInteraction, /) -> Message | None:
     """
     Warn a user when they run a command in DMs when they must do so in a guild.
 
@@ -250,8 +272,13 @@ async def send_bad_environment_guildonly(target : ContextOrInteraction, /) -> No
     target : `Context | Interaction`
         The interaction or prefix context to send the warning with.
     /
+
+    Returns
+    -------
+    `Message | None`
+        The formatted and sent message. Possibly `None` if `target` is `Interaction`.
     """
-    await format_send(
+    return await format_send(
         target,
         MessageType.warning,
         title    = "run command",
@@ -268,7 +295,7 @@ class BadEnvironmentDMsOnly(CheckFailure):
     """The exception raised when a user runs a command in guild when they must do so in DMs."""
 
 
-async def send_bad_environment_dmsonly(target : ContextOrInteraction, /) -> None:
+async def send_bad_environment_dmsonly(target : ContextOrInteraction, /) -> Message | None:
     """
     Warn a user when they run a command in a guild when they must do so in DMs.
 
@@ -277,8 +304,13 @@ async def send_bad_environment_dmsonly(target : ContextOrInteraction, /) -> None
     target : `Context | Interaction`
         The interaction or prefix context to send the warning with.
     /
+
+    Returns
+    -------
+    `Message | None`
+        The formatted and sent message. Possibly `None` if `target` is `Interaction`.
     """
-    await format_send(
+    return await format_send(
         target,
         MessageType.warning,
         title    = "run command",
