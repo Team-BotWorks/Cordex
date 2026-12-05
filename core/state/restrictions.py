@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import overload
 
 from discord import Member
-from discord.app_commands import Command
+from discord.app_commands import Command, Group
 from discord.ext.commands import Cog, GroupCog
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -55,14 +55,14 @@ class Restriction:
 
 
 @overload
-def unrestrictable[GroupT : Cog, **P, T](target : Command[GroupT, P, T], /) -> Command[GroupT, P, T]: ...
+def unrestrictable[GroupT : Group | Cog, **P, T](target : Command[GroupT, P, T], /) -> Command[GroupT, P, T]: ...
 
 @overload
 def unrestrictable[CogT : type[GroupCog]](target : CogT, /) -> CogT: ...
 
 
 def unrestrictable[
-    GroupT : Cog,
+    GroupT : Group | Cog,
     CogT   : type[GroupCog],
     **P,
     T,
@@ -91,7 +91,7 @@ def unrestrictable[
     return target
 
 
-def is_restrictable[GroupT : Cog, **P, T](command : Command[GroupT, P, T], /) -> bool:
+def is_restrictable[GroupT : Group | Cog, **P, T](command : Command[GroupT, P, T], /) -> bool:
     """
     Check if a command is restrictable.
 
@@ -114,14 +114,14 @@ def is_restrictable[GroupT : Cog, **P, T](command : Command[GroupT, P, T], /) ->
 
 
 @overload
-def requires_restriction[GroupT : Cog, **P, T](target : Command[GroupT, P, T], /) -> Command[GroupT, P, T]: ...
+def requires_restriction[GroupT : Group | Cog, **P, T](target : Command[GroupT, P, T], /) -> Command[GroupT, P, T]: ...
 
 @overload
 def requires_restriction[CogT : type[GroupCog]](target : CogT, /) -> CogT: ...
 
 
 def requires_restriction[
-    GroupT : Cog,
+    GroupT : Group | Cog,
     CogT   : type[GroupCog],
     **P,
     T,
@@ -150,7 +150,7 @@ def requires_restriction[
     return target
 
 
-def is_restriction_required[GroupT : Cog, **P, T](command : Command[GroupT, P, T], /) -> bool:
+def is_restriction_required[GroupT : Group | Cog, **P, T](command : Command[GroupT, P, T], /) -> bool:
     """
     Check if a command requires restriction.
 
