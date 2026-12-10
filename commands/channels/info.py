@@ -77,7 +77,8 @@ def _member_section(title : str, members : Sequence[Member]) -> str | None:
     if not members:
         return None
 
-    listing = "\n".join(f"{member.name} | {member.id}" for member in members)
+    width = max(len(member.name) for member in members)
+    listing = "\n".join(f"{member.name:<{width}} | {member.id}" for member in members)
     s = "s" if len(members) > 1 else ""
 
     return (
