@@ -8,7 +8,7 @@ from traceback import format_exc
 from typing import cast
 
 import discord
-from discord import app_commands
+from discord import OverflowMenuActionItemStyle, ThumbnailSize, app_commands
 from discord.ext import commands as ext_commands
 from discord.utils import format_dt, get, utcnow
 
@@ -132,29 +132,37 @@ async def run_botowner_eval(ctx : Context, body : str) -> None:
         "Confirmation"    : ui.Confirmation,
         "Modal"           : ui.Modal,
 
-        "Container"     : ui.Container,
-        "Section"       : ui.Section,
-        "Separator"     : ui.Separator,
-        "ActionRow"     : ui.ActionRow,
-        "TextDisplay"   : ui.TextDisplay,
-        "Thumbnail"     : ui.Thumbnail,
-        "MediaGallery"  : ui.MediaGallery,
-        "File"          : ui.File,
-        "FileUpload"    : ui.FileUpload,
-        "Label"         : ui.Label,
+        "Container"              : ui.Container,
+        "Section"                : ui.Section,
+        "Separator"              : ui.Separator,
+        "ActionRow"              : ui.ActionRow,
+        "TextDisplay"            : ui.TextDisplay,
+        "Thumbnail"              : ui.Thumbnail,
+        "MediaGallery"           : ui.MediaGallery,
+        "File"                   : ui.File,
+        "FileUpload"             : ui.FileUpload,
+        "Label"                  : ui.Label,
+        "Collapsible"            : ui.Collapsible,
+        "CollapsibleItem"        : ui.CollapsibleItem,
+        "ColorPicker"            : ui.ColorPicker,
+        "OverflowMenu"           : ui.OverflowMenu,
+        "OverflowMenuActionItem" : ui.OverflowMenuActionItem,
+        "OverflowMenuGroup"      : ui.OverflowMenuGroup,
 
         "RadioGroup"    : ui.RadioGroup,
         "Checkbox"      : ui.Checkbox,
         "CheckboxGroup" : ui.CheckboxGroup,
 
-        "SeparatorSpacing"    : discord.SeparatorSpacing,
-        "MediaGalleryItem"    : discord.MediaGalleryItem,
-        "SelectOption"        : discord.SelectOption,
-        "ButtonStyle"         : discord.ButtonStyle,
-        "TextStyle"           : discord.TextStyle,
-        "RadioGroupOption"    : discord.RadioGroupOption,
-        "CheckboxGroupOption" : discord.CheckboxGroupOption,
-        "SelectDefaultValue"  : discord.SelectDefaultValue,
+        "SeparatorSpacing"            : discord.SeparatorSpacing,
+        "ThumbnailSize"               : ThumbnailSize,
+        "OverflowMenuActionItemStyle" : OverflowMenuActionItemStyle,
+        "MediaGalleryItem"            : discord.MediaGalleryItem,
+        "SelectOption"                : discord.SelectOption,
+        "ButtonStyle"                 : discord.ButtonStyle,
+        "TextStyle"                   : discord.TextStyle,
+        "RadioGroupOption"            : discord.RadioGroupOption,
+        "CheckboxGroupOption"         : discord.CheckboxGroupOption,
+        "SelectDefaultValue"          : discord.SelectDefaultValue,
 
         "Embed" : discord.Embed,
         "Poll"  : discord.Poll,
