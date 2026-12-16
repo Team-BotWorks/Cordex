@@ -333,7 +333,7 @@ class Modal(BaseModal):
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-class TextDisplay[V : View | Modal](BaseTextDisplay[V]):  # pyright: ignore[reportInvalidTypeArguments]
+class TextDisplay[V : View | Modal](BaseTextDisplay[V]):
     def __init__(self, content : str, /) -> None:
         super().__init__(content)
 
