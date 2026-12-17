@@ -31,9 +31,6 @@ from discord.ui import (
     Label,
     MediaGallery,
     MentionableSelect,
-    OverflowMenu as Overflow,
-    OverflowMenuActionItem as OverflowAction,
-    OverflowMenuGroup as OverflowGroup,
     RadioGroup,
     RoleSelect,
     Section,
@@ -46,6 +43,9 @@ from discord.ui import (
 from discord.ui import Container as BaseContainer
 from discord.ui import LayoutView as BaseView
 from discord.ui import Modal as BaseModal
+from discord.ui import OverflowMenu as Overflow
+from discord.ui import OverflowMenuActionItem as OverflowAction
+from discord.ui import OverflowMenuGroup as OverflowGroup
 from discord.ui import Separator as BaseSeparator
 from discord.ui import TextDisplay as BaseTextDisplay
 from discord.ui import TextInput as BaseTextInput
