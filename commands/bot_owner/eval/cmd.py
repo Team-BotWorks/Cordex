@@ -16,7 +16,7 @@ import commands
 import constants
 import core
 from bot import Context, ContextOrInteraction, Cordex, Interaction, ui
-from bot.types import NOT_PASSED
+from bot.types import NOT_PASSED, Route
 from constants import (
     ACCEPTED_EMOJI,
     COLOR_BLACK,
@@ -70,6 +70,8 @@ async def run_botowner_eval(ctx : Context, body : str) -> None:
         "me"      : getattr(ctx.guild, "me", None),
         "author"  : ctx.author,
         "message" : ctx.message,
+
+        "Route" : Route,
 
         "Context"              : Context,
         "Interaction"          : Interaction,
