@@ -17,6 +17,7 @@ from bot import Interaction
 from bot.ui import (
     ActionRow,
     Button,
+    ColorPicker,
     FileUpload,
     Label,
     Modal,
@@ -46,7 +47,6 @@ from core.exceptions import send_bad_argument, send_bad_operation
 from core.paginator import NamedPaginator, PageData
 
 from ._base import (
-    COLOR_PATTERN,
     ResetButton,
     ResetCandidate,
     ResetHandler,
@@ -81,9 +81,9 @@ _EFFECT_DETAILS : dict[DisplayNameEffect, _StyleDetails] = {
     DisplayNameEffect.gummy    : ("Gummy",    "1-5 colors that squash and stretch.",                                 None),
 }
 
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # /server personalize Logic
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
 def _style_options(details : Mapping[DisplayNameFont, _StyleDetails] | Mapping[DisplayNameEffect, _StyleDetails]) -> list[SelectOption]:
@@ -135,49 +135,27 @@ class _ColorsModal(Modal, title = "Editing Effect Colors"):
         super().__init__()
         self.view = view
 
-        colors = "-".join(f"{color.value:06X}" for color in view.name_colors)
+        self._pickers = [
+            ColorPicker[Self](
+                required = index == 0,
+                default  = view.name_colors[index] if index < len(view.name_colors) else None,
+            ) for index in range(5)
+        ]
 
-        self._colors = TextInput[Self](
-            placeholder = "ABCDEF or ABCDEF-123456-...",
-            default     = colors,
-            min_length  = 6,
-            max_length  = 34,
-        )
-        self.colors  = Label[Self](
-            text        = "Color(s)",
-            description = "The display name's color(s), as hex without the #.",
-            component   = self._colors,
-        )
-
-        self.add_item(self.colors)
+        for index, picker in enumerate(self._pickers):
+            self.add_item(
+                Label[Self](
+                    text        = f"Color {index + 1}",
+                    description = "Used by every effect." if index == 0 else "Only for Prism, Gradient, and Gummy.",
+                    component   = picker,
+                ),
+            )
 
     @override
     async def on_submit(self, interaction : Interaction) -> None:
-        value       = self._colors.value.strip()
-        multi_color = self.view.name_effect in {
-            DisplayNameEffect.prism,
-            DisplayNameEffect.gradient,
-            DisplayNameEffect.gummy,
-        }
-        color_set   = value.split("-")
-
-        if not COLOR_PATTERN.match(value) or (not multi_color and len(color_set) > 1) or len(color_set) > 5:
-            error = (
-                "Prism, Gradient, and Gummy must have between 1 and 5 colors of the form `ABCDEF-123456-...`."
-                if multi_color else
-                "Color must be of the form `ABCDEF`."
-            )
-
-            await send_bad_argument(
-                interaction,
-                title    = "set display name colors",
-                subtitle = {"colors" : error},
-            )
-            return
-
         await self.view.apply(
             interaction,
-            colors = [Color(int(color, 16)) for color in color_set],
+            colors = [picker.value for picker in self._pickers if picker.value],
         )
 
 
@@ -513,7 +491,7 @@ class _PersonalizationView(NamedPaginator):
         txt_colors = (
            f"**Color{s}**\n"
            f"{colors}\n"
-            "Set one hex color, or up to five for Prism, Gradient, and Gummy."
+            "Set one color, or up to five for Prism, Gradient, and Gummy."
         )
 
         txt_avatar = (
