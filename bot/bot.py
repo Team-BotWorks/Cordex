@@ -1,4 +1,4 @@
-# ruff: file-ignore[error-instead-of-exception]
+# ruff: file-ignore[logging-error-instead-of-exception]
 # pyright: reportImportCycles = false
 
 from asyncio import to_thread
@@ -10,7 +10,6 @@ from pkgutil import walk_packages
 from typing import (
     TYPE_CHECKING,
     Literal,
-    NotRequired,
     TypedDict,
     cast,
     final,
@@ -19,7 +18,7 @@ from typing import (
 )
 
 from aiosqlite import Row
-from discord import Color, Guild, Intents, Message, Status, User
+from discord import Guild, Intents, Message, Status, User
 from discord import Interaction as BaseInteraction
 from discord.app_commands import AppCommand as APICommand
 from discord.ext.commands import Bot as BaseBot
@@ -34,12 +33,7 @@ from discord.ext.commands import (
 from discord.ext.commands import Context as BaseContext
 from openai import AsyncOpenAI
 
-from constants import (
-    COLOR_WHITE,
-    DEVELOPER_IDS,
-    DisplayNameEffect,
-    DisplayNameFont,
-)
+from constants import DEVELOPER_IDS
 from core.state import (
     BlocklistManager,
     Config,
@@ -52,7 +46,7 @@ if TYPE_CHECKING:
     from core.moderation import CaseManager
 
 from .context import Context, Tree
-from .types import NOT_PASSED, DisplayNameStyle, Route
+from .types import Route
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Bot & Client Management
@@ -217,141 +211,6 @@ class Cordex(BaseBot):
             return application.description
 
         return biography
-
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-    # Name Styles
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-    async def set_name_style(
-        self,
-        guild  : Guild,
-        /,
-        *,
-        font   : DisplayNameFont   | NOT_PASSED = NOT_PASSED,
-        effect : DisplayNameEffect | NOT_PASSED = NOT_PASSED,
-        colors : list[Color]       | NOT_PASSED = NOT_PASSED,
-    ) -> None:
-        """
-        Set the bot's display name style for this guild.
-
-        Parameters
-        ----------
-        guild : `Guild`
-            The guild to set the display name style in.
-        /
-        *
-        font : `DisplayNameFont`
-            The font to use in the display name style.
-        effect : `DisplayNameEffect`
-            The effect to use in the display name style.
-        colors : `list[Color]`
-            The colors to use in the display name style. The gradient, prism, and gummy effects take up to five colors; all else take specifically one.
-
-        Raises
-        ------
-        ValueError
-            - No colors were passed.
-            - Too many colors were passed.
-        """
-        multi_colored = {
-            DisplayNameEffect.gradient,
-            DisplayNameEffect.prism,
-            DisplayNameEffect.gummy,
-        }
-
-        current = await self.get_name_style(guild)
-        if font is NOT_PASSED:
-            font = current.font
-        if effect is NOT_PASSED:
-            effect = current.effect
-        if colors is NOT_PASSED:
-            colors = current.colors
-
-        if len(colors) == 0 and effect not in multi_colored:
-            error = "0 colors were passed; expected 1"
-            raise ValueError(error)
-
-        if len(colors) == 0 and effect in multi_colored:
-            error = "0 colors were passed; expected 1 to 5"
-            raise ValueError(error)
-
-        if len(colors) > 1 and effect not in multi_colored:
-            error = f"{len(colors)} colors were passed; expected 1"
-            raise ValueError(error)
-
-        if len(colors) > 5 and effect in multi_colored:
-            error = f"{len(colors)} colors were passed; expected 1 to 5"
-            raise ValueError(error)
-
-        color_integers = [color.value for color in colors]
-        await self.http.request(
-            route = Route("PATCH", t"/guilds/{guild.id}/members/@me"),
-            json  = {
-                "display_name_font_id"   : font.value,
-                "display_name_effect_id" : effect.value,
-                "display_name_colors"    : color_integers,
-            },
-        )
-
-    async def get_name_style(self, guild : Guild, /) -> DisplayNameStyle:
-        """
-        Get the bot's display name style for this guild.
-
-        Parameters
-        ----------
-        guild : `Guild`
-            The guild to get the display name style in.
-        /
-
-        Returns
-        -------
-        `DisplayNameStyle`
-            The result of the display name style call. Has `font`, `effect`, and `colors` attributes for accessing.
-
-        Raises
-        ------
-        RuntimeError
-            The bot user is `None` (it is impossible for this to be raised).
-        """
-        if self.user is None:
-            raise RuntimeError
-
-        response = cast(
-            "TypedDict[{'display_name_styles' : NotRequired[TypedDict[{'font_id' : int, 'effect_id' : int, 'colors' : list[int]}] | None]}]",
-            await self.http.request(route = Route("GET", t"/guilds/{guild.id}/members/{self.user.id}")),
-        )
-
-        styles = response.get("display_name_styles")
-        if styles is None:
-            return DisplayNameStyle(
-                font   = DisplayNameFont.default,
-                effect = DisplayNameEffect.gradient,
-                colors = [COLOR_WHITE],
-            )
-
-        return DisplayNameStyle(
-            font   = DisplayNameFont(styles["font_id"]),
-            effect = DisplayNameEffect(styles["effect_id"]),
-            colors = [Color(color) for color in styles["colors"]],
-        )
-
-    async def reset_name_style(self, guild : Guild, /) -> None:
-        """
-        Reset the bot's display name style for this guild.
-
-        Parameters
-        ----------
-        guild : `Guild`
-            The guild to reset the display name style in.
-        /
-        *
-        """
-        await self.set_name_style(
-            guild,
-            font   = DisplayNameFont.default,
-            effect = DisplayNameEffect.solid,
-            colors = [COLOR_WHITE],
-        )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # Custom Context

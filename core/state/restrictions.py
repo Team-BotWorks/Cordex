@@ -84,7 +84,7 @@ def unrestrictable[
         The cog with its group of commands marked as unrestrictable.
     """
     if not isinstance(target, Command):
-        setattr(target, "__unrestrictable__", True)  # ruff: ignore[set-attr-with-constant]
+        setattr(target, "__unrestrictable__", True)  # ruff: ignore[setattr-with-constant]
         return target
 
     target.extras["unrestrictable"] = True
@@ -143,7 +143,7 @@ def requires_restriction[
         The cog with its group of commands marked as requiring restriction.
     """
     if not isinstance(target, Command):
-        setattr(target, "__requires_restriction__", True)  # ruff: ignore[set-attr-with-constant]
+        setattr(target, "__requires_restriction__", True)  # ruff: ignore[setattr-with-constant]
         return target
 
     target.extras["requires_restriction"] = True

@@ -1,11 +1,19 @@
 # pyright: reportIncompatibleMethodOverride = false
 
+from collections.abc import Mapping
 from typing import Literal, Self, final, override
 
-from discord import Color, HTTPException, SelectOption, TextStyle
+from discord import (
+    Color,
+    DisplayNameEffect,
+    DisplayNameFont,
+    DisplayNameStyle,
+    HTTPException,
+    SelectOption,
+    TextStyle,
+)
 
 from bot import Interaction
-from bot.types import DisplayNameStyle
 from bot.ui import (
     ActionRow,
     Button,
@@ -18,11 +26,21 @@ from bot.ui import (
     TextInput,
 )
 from constants import (
+    EIGHTBIT_FONT_EMOJI,
+    GG_SANS_FONT_EMOJI,
+    HEADBANG_FONT_EMOJI,
+    JELLYBEAN_FONT_EMOJI,
+    JOURNAL_FONT_EMOJI,
+    MAINFRAME_FONT_EMOJI,
     MEDIA_EMOJI,
+    MEDIEVAL_FONT_EMOJI,
     MEMBER_EMOJI,
+    MODERN_FONT_EMOJI,
+    MONKEY_BARS_FONT_EMOJI,
     QUERY_EMOJI,
-    DisplayNameEffect,
-    DisplayNameFont,
+    SAKURA_FONT_EMOJI,
+    TEMPO_FONT_EMOJI,
+    VAMPYRE_FONT_EMOJI,
 )
 from core.exceptions import send_bad_argument, send_bad_operation
 from core.paginator import NamedPaginator, PageData
@@ -35,11 +53,49 @@ from ._base import (
     find_violation,
 )
 
-type _ImageTypes = Literal["avatar", "banner"]
+type _ImageTypes   = Literal["avatar", "banner"]
+type _StyleDetails = tuple[str, str, str | None]
 
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+_FONT_DETAILS   : dict[DisplayNameFont, _StyleDetails]   = {
+    DisplayNameFont.cherry_bomb   : ("Sakura",      "Sakura font.",            SAKURA_FONT_EMOJI),
+    DisplayNameFont.chicle        : ("Jellybean",   "Jellybean font.",         JELLYBEAN_FONT_EMOJI),
+    DisplayNameFont.museo_moderno : ("Modern",      "Modern font.",            MODERN_FONT_EMOJI),
+    DisplayNameFont.neo_castel    : ("Medieval",    "Medieval font.",          MEDIEVAL_FONT_EMOJI),
+    DisplayNameFont.pixelify      : ("8Bit",        "8Bit font.",              EIGHTBIT_FONT_EMOJI),
+    DisplayNameFont.sinistre      : ("Vampyre",     "Vampyre font.",           VAMPYRE_FONT_EMOJI),
+    DisplayNameFont.default       : ("GG Sans",     "Discord's GG Sans font.", GG_SANS_FONT_EMOJI),
+    DisplayNameFont.zilla_slab    : ("Tempo",       "Tempo font.",             TEMPO_FONT_EMOJI),
+    DisplayNameFont.playpen_sans  : ("Monkey Bars", "Monkey Bars font.",       MONKEY_BARS_FONT_EMOJI),
+    DisplayNameFont.orbitron      : ("Mainframe",   "Mainframe font.",         MAINFRAME_FONT_EMOJI),
+    DisplayNameFont.new_rocker    : ("Headbang",    "Headbang font.",          HEADBANG_FONT_EMOJI),
+    DisplayNameFont.kalam         : ("Journal",     "Journal font.",           JOURNAL_FONT_EMOJI),
+}
+_EFFECT_DETAILS : dict[DisplayNameEffect, _StyleDetails] = {
+    DisplayNameEffect.solid    : ("Solid",    "1 color with no effect.",                                             None),
+    DisplayNameEffect.gradient : ("Gradient", "1-5 colors with a static gradient.",                                  None),
+    DisplayNameEffect.neon     : ("Neon",     "1 color with a neon glow.",                                           None),
+    DisplayNameEffect.toon     : ("Toon",     "1 color with a subtle vertical gradient and stroke around the name.", None),
+    DisplayNameEffect.pop      : ("Pop",      "1 color with a colored dropshadow.",                                  None),
+    DisplayNameEffect.prism    : ("Prism",    "1-5 colors with a horizontally-moving gradient.",                     None),
+    DisplayNameEffect.gummy    : ("Gummy",    "1-5 colors that squash and stretch.",                                 None),
+}
+
+# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # /server personalize Logic
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+
+
+def _style_options(
+    details : Mapping[DisplayNameFont, _StyleDetails] | Mapping[DisplayNameEffect, _StyleDetails],
+) -> list[SelectOption]:
+    return [
+        SelectOption(
+            label       = label,
+            value       = str(style.value),
+            description = description,
+            emoji       = emoji,
+        ) for style, (label, description, emoji) in details.items()
+    ]
 
 
 @final
@@ -47,14 +103,7 @@ class _FontSelect(Select["_PersonalizationView"]):
     def __init__(self) -> None:
         super().__init__(
             placeholder = "Select a font...",
-            options     = [
-                SelectOption(
-                    label       = font.display_name,
-                    value       = str(font.value),
-                    description = font.description,
-                    emoji       = font.emoji,
-                ) for font in DisplayNameFont
-            ],
+            options     = _style_options(_FONT_DETAILS),
         )
 
     @override
@@ -70,13 +119,7 @@ class _EffectSelect(Select["_PersonalizationView"]):
     def __init__(self) -> None:
         super().__init__(
             placeholder = "Select an effect...",
-            options     = [
-                SelectOption(
-                    label       = effect.display_name,
-                    value       = str(effect.value),
-                    description = effect.description,
-                ) for effect in DisplayNameEffect
-            ],
+            options     = _style_options(_EFFECT_DETAILS),
         )
 
     @override
@@ -93,7 +136,7 @@ class _ColorsModal(Modal, title = "Editing Effect Colors"):
         super().__init__()
         self.view = view
 
-        colors = "-".join(f"{color.value:06X}" for color in view.style.colors)
+        colors = "-".join(f"{color.value:06X}" for color in view.name_colors)
 
         self._colors = TextInput[Self](
             placeholder = "ABCDEF or ABCDEF-123456-...",
@@ -112,7 +155,7 @@ class _ColorsModal(Modal, title = "Editing Effect Colors"):
     @override
     async def on_submit(self, interaction : Interaction) -> None:
         value       = self._colors.value.strip()
-        multi_color = self.view.style.effect in {
+        multi_color = self.view.name_effect in {
             DisplayNameEffect.prism,
             DisplayNameEffect.gradient,
             DisplayNameEffect.gummy,
@@ -287,14 +330,16 @@ class _BioButton(Button["_PersonalizationView"]):
 class _PersonalizationView(NamedPaginator):
     def __init__(
         self,
-        style             : DisplayNameStyle,
+        style             : DisplayNameStyle | None,
         *,
-        avatar_url        : str | None,
-        banner_url        : str | None,
-        biography         : str | None,
+        avatar_url        : str              | None,
+        banner_url        : str              | None,
+        biography         : str              | None,
         default_biography : str,
     ) -> None:
-        self.style             = style
+        self.name_font         = style.font         if style else DisplayNameFont.default
+        self.name_effect       = style.effect       if style else DisplayNameEffect.solid
+        self.name_colors       = list(style.colors) if style else []
         self.avatar_url        = avatar_url
         self.banner_url        = banner_url
         self.biography         = biography
@@ -345,9 +390,9 @@ class _PersonalizationView(NamedPaginator):
         match category:
             case "Name Style":
                 return [
-                    ("font",   "Font",   self.style.font   != DisplayNameFont.default),
-                    ("effect", "Effect", self.style.effect != DisplayNameEffect.solid),
-                    ("colors", "Colors", bool(self.style.colors)),
+                    ("font",   "Font",   self.name_font   != DisplayNameFont.default),
+                    ("effect", "Effect", self.name_effect != DisplayNameEffect.solid),
+                    ("colors", "Colors", bool(self.name_colors)),
                 ]
             case "Avatar & Banner":
                 return [
@@ -368,12 +413,10 @@ class _PersonalizationView(NamedPaginator):
         if not me:
             return
 
-        client = interaction.client
-
         if keys & {"font", "effect", "colors"}:
-            font   = DisplayNameFont.default if "font"   in keys else self.style.font
-            effect = DisplayNameEffect.solid if "effect" in keys else self.style.effect
-            colors = []                      if "colors" in keys else list(self.style.colors)
+            font   = DisplayNameFont.default if "font"   in keys else self.name_font
+            effect = DisplayNameEffect.solid if "effect" in keys else self.name_effect
+            colors = []                      if "colors" in keys else list(self.name_colors)
 
             if effect not in {
                 DisplayNameEffect.prism,
@@ -382,8 +425,14 @@ class _PersonalizationView(NamedPaginator):
             }:
                 colors = colors[:1]
 
-            await client.set_name_style(guild, font = font, effect = effect, colors = colors)
-            self.style = await client.get_name_style(guild)
+            await me.edit(
+                display_name_font   = font,
+                display_name_effect = effect,
+                display_name_colors = [*colors],
+            )
+            self.name_font   = font
+            self.name_effect = effect
+            self.name_colors = colors
         if "avatar" in keys:
             await me.edit(avatar = None)
             self.avatar_url = None
@@ -406,9 +455,13 @@ class _PersonalizationView(NamedPaginator):
         if not guild:
             return
 
-        font       = font   if font   is not None else self.style.font
-        effect     = effect if effect is not None else self.style.effect
-        color_list = colors if colors is not None else self.style.colors
+        me = guild.me
+        if not me:
+            return
+
+        font       = font   if font   is not None else self.name_font
+        effect     = effect if effect is not None else self.name_effect
+        color_list = colors if colors is not None else self.name_colors
 
         multi_color = effect in {
             DisplayNameEffect.prism,
@@ -431,32 +484,33 @@ class _PersonalizationView(NamedPaginator):
             color_list = color_list[:1]
 
         try:
-            await interaction.client.set_name_style(
-                guild,
-                font   = font,
-                effect = effect,
-                colors = color_list,
+            await me.edit(
+                display_name_font   = font,
+                display_name_effect = effect,
+                display_name_colors = [*color_list],
             )
-        except Exception:
+        except HTTPException:
             await send_bad_operation(interaction, title = "set display name style")
             return
 
-        self.style = await interaction.client.get_name_style(guild)
+        self.name_font   = font
+        self.name_effect = effect
+        self.name_colors = color_list
 
         self.update_pages()
 
         await interaction.response.edit_message(view = self)
 
     def update_pages(self) -> None:
-        colors = "-".join(f"`{color.value:06X}`" for color in self.style.colors) or "None"
+        colors = "-".join(f"`{color.value:06X}`" for color in self.name_colors) or "None"
 
         for option in self.font_select.options:
-            option.default = option.value == str(self.style.font.value)
+            option.default = option.value == str(self.name_font.value)
 
         for option in self.effect_select.options:
-            option.default = option.value == str(self.style.effect.value)
+            option.default = option.value == str(self.name_effect.value)
 
-        s = "s" if len(self.style.colors) > 1 else ""
+        s = "s" if len(self.name_colors) > 1 else ""
         txt_colors = (
            f"**Color{s}**\n"
            f"{colors}\n"
@@ -495,9 +549,9 @@ class _PersonalizationView(NamedPaginator):
         )
 
         self.style_reset_button.disabled = not (
-            self.style.font   != DisplayNameFont.default
-            or self.style.effect != DisplayNameEffect.solid
-            or self.style.colors
+            self.name_font      != DisplayNameFont.default
+            or self.name_effect != DisplayNameEffect.solid
+            or self.name_colors
         )
         self.media_reset_button.disabled     = not (self.avatar_url or self.banner_url)
         self.biography_reset_button.disabled = not self.biography
@@ -551,19 +605,18 @@ async def run_server_personalize(interaction : Interaction) -> None:
     if not guild:
         return
 
-    style             = await interaction.client.get_name_style(guild)
-    biography         = await interaction.client.get_biography(guild, fallback = False)
-    default_biography = (await interaction.client.application_info()).description
-
     me = guild.me
     if not me:
         return
+
+    biography         = await interaction.client.get_biography(guild, fallback = False)
+    default_biography = (await interaction.client.application_info()).description
 
     avatar = me.guild_avatar
     banner = me.guild_banner
 
     view = _PersonalizationView(
-        style,
+        me.display_name_style,
         avatar_url        = avatar.url if avatar else None,
         banner_url        = banner.url if banner else None,
         biography         = biography,

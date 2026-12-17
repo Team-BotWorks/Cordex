@@ -1,10 +1,11 @@
 from typing import final
 
 from discord import Guild
+from discord.enums import DisplayNameEffect, DisplayNameFont
 from discord.ext.commands import Cog
 
 from bot import Cordex
-from constants import COLOR_BLACK, COLOR_WHITE, DisplayNameEffect, DisplayNameFont
+from constants import COLOR_BLACK, COLOR_WHITE
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Style Enforcing
@@ -20,11 +21,10 @@ class StyleEnforcer(Cog):
 
     @Cog.listener("on_guild_join")
     async def _listener_styleenforce_guildjoin(self, guild : Guild) -> None:
-        await self.bot.set_name_style(
-            guild,
-            font   = DisplayNameFont.zilla_slab,
-            effect = DisplayNameEffect.gradient,
-            colors = [COLOR_WHITE, COLOR_BLACK],
+        await guild.me.edit(
+            display_name_font   = DisplayNameFont.zilla_slab,
+            display_name_effect = DisplayNameEffect.gradient,
+            display_name_colors = [COLOR_WHITE, COLOR_BLACK],
         )
 
 

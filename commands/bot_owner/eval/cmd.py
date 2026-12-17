@@ -191,7 +191,7 @@ async def run_botowner_eval(ctx : Context, body : str) -> None:
     )
 
     try:
-        exec(to_compile, env)  # ruff: ignore[exec-builtin]
+        exec(to_compile, env)  # ruff: ignore[exec]
     except Exception as e:
         await message.add_reaction(DENIED_EMOJI)
         async with channel.typing():

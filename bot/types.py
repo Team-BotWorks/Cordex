@@ -1,13 +1,10 @@
-from dataclasses import dataclass
 from string.templatelib import Template
 from typing import TYPE_CHECKING, Literal, cast, final, override
 
-from discord import Color, StageChannel, TextChannel, Thread, VoiceChannel
+from discord import StageChannel, TextChannel, Thread, VoiceChannel
 from discord.app_commands import Command, Group
 from discord.ext.commands import Cog
 from discord.http import Route as BaseRoute
-
-from constants import DisplayNameEffect, DisplayNameFont
 
 if TYPE_CHECKING:
     from typing_extensions import Sentinel as sentinel
@@ -73,27 +70,3 @@ AnnotatedCommand = Command[Group | Cog, ..., object]
 
 GuildMessageable        = TextChannel | StageChannel | VoiceChannel | Thread
 GuildMessageableChannel = TextChannel | StageChannel | VoiceChannel
-
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-# DisplayNameStyle
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-
-@dataclass(frozen = True, slots = True)
-class DisplayNameStyle:
-    """
-    Represents a display name style.
-
-    Parameters
-    ----------
-    font : `DisplayNameFont`
-        The font of the display name style.
-    effect : `DisplayNameEffect`
-        The effect of the display name style.
-    colors : `list[Color]`
-        The colors of the display name style. Up to five where the effect is either `gradient`, `prism`, or `gummy`, else one.
-    """
-
-    font   : DisplayNameFont
-    effect : DisplayNameEffect
-    colors : list[Color]

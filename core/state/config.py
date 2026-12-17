@@ -433,7 +433,7 @@ class Config:
     # set_whether_messages_preview
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def set_whether_messages_preview(self, enabled : bool, /) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+    async def set_whether_messages_preview(self, enabled : bool, /) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
         """
         Set whether the bot should provide previews for message links found in messages.
 
@@ -475,7 +475,7 @@ class Config:
     # set_whether_moderation_quarantine_enforce_channels
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def set_whether_moderation_quarantine_enforce_channels(self, enabled : bool, /) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+    async def set_whether_moderation_quarantine_enforce_channels(self, enabled : bool, /) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
         """
         Set whether the bot should automatically enforce quarantine for channels.
 
@@ -517,7 +517,7 @@ class Config:
     # set_whether_moderation_quarantine_enforce_roles
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def set_whether_moderation_quarantine_enforce_roles(self, enabled : bool, /) -> None:  # ruff: ignore[boolean-type-hint-positional-argument]
+    async def set_whether_moderation_quarantine_enforce_roles(self, enabled : bool, /) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
         """
         Set whether the bot should automatically enforce quarantine for roles.
 
