@@ -145,7 +145,7 @@ class _ColorsModal(Modal, title = "Editing Effect Colors"):
             self.add_item(
                 Label[Self](
                     text        = f"Color {i}",
-                    description =  "Used by every effect." if i == 0 else "Only for Prism, Gradient, and Gummy.",
+                    description =  "Used by every effect." if i == 1 else "Only for Prism, Gradient, and Gummy.",
                     component   = picker,
                 ),
             )
