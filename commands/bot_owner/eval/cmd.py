@@ -8,7 +8,7 @@ from traceback import format_exc
 from typing import cast
 
 import discord
-from discord import OverflowMenuActionItemStyle, ThumbnailSize, app_commands
+from discord import app_commands
 from discord.ext import commands as ext_commands
 from discord.utils import format_dt, get, utcnow
 
@@ -156,16 +156,16 @@ async def run_botowner_eval(ctx : Context, body : str) -> None:
         "Checkbox"      : ui.Checkbox,
         "CheckboxGroup" : ui.CheckboxGroup,
 
-        "SeparatorSpacing"            : discord.SeparatorSpacing,
-        "ThumbnailSize"               : ThumbnailSize,
-        "OverflowMenuActionItemStyle" : OverflowMenuActionItemStyle,
-        "MediaGalleryItem"            : discord.MediaGalleryItem,
-        "SelectOption"                : discord.SelectOption,
-        "ButtonStyle"                 : discord.ButtonStyle,
-        "TextStyle"                   : discord.TextStyle,
-        "RadioGroupOption"            : discord.RadioGroupOption,
-        "CheckboxGroupOption"         : discord.CheckboxGroupOption,
-        "SelectDefaultValue"          : discord.SelectDefaultValue,
+        "SeparatorSpacing"    : ui.SeparatorSpacing,
+        "ThumbnailSize"       : ui.ThumbnailSize,
+        "OverflowActionStyle" : ui.OverflowActionStyle,
+        "MediaGalleryItem"    : ui.MediaGalleryItem,
+        "SelectOption"        : ui.SelectOption,
+        "ButtonStyle"         : ui.ButtonStyle,
+        "TextStyle"           : ui.TextStyle,
+        "RadioGroupOption"    : ui.RadioGroupOption,
+        "CheckboxGroupOption" : ui.CheckboxGroupOption,
+        "SelectDefaultValue"  : ui.SelectDefaultValue,
 
         "Embed" : discord.Embed,
         "Poll"  : discord.Poll,

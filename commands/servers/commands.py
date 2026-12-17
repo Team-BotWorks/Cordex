@@ -4,7 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Self, final, override
 
-from discord import Member, Role, SelectOption, User
+from discord import Member, Role, User
 from discord.app_commands import Command
 from discord.ext.commands import GroupCog
 
@@ -21,6 +21,7 @@ from bot.ui import (
     Modal,
     Section,
     Select,
+    SelectOption,
     TextDisplay,
 )
 from constants import (

@@ -2,7 +2,7 @@ from asyncio import gather, sleep
 from re import compile as regex_compile
 from typing import Self, final
 
-from discord import AllowedMentions, Forbidden, MediaGalleryItem, Message, NotFound
+from discord import AllowedMentions, Forbidden, Message, NotFound
 from discord.abc import Messageable
 from discord.ext.commands import Cog
 
@@ -11,6 +11,7 @@ from bot.ui import (
     Container,
     File,
     MediaGallery,
+    MediaGalleryItem,
     Separator,
     TextDisplay,
     View,

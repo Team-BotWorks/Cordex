@@ -8,8 +8,6 @@ from discord import (
     DisplayNameFont,
     DisplayNameStyles,
     HTTPException,
-    SelectOption,
-    TextStyle,
 )
 
 from bot import Interaction
@@ -22,8 +20,10 @@ from bot.ui import (
     Modal,
     Section,
     Select,
+    SelectOption,
     TextDisplay,
     TextInput,
+    TextStyle,
 )
 from constants import (
     EIGHTBIT_FONT_EMOJI,

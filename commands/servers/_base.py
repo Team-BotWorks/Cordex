@@ -10,10 +10,17 @@ from unicodedata import category as unicode_category
 from unicodedata import combining as unicode_combining
 from unicodedata import normalize as unicode_normalize
 
-from discord import ButtonStyle, SelectOption
-
 from bot import Interaction
-from bot.ui import Button, Confirmation, Label, Modal, Select, TextDisplay
+from bot.ui import (
+    Button,
+    ButtonStyle,
+    Confirmation,
+    Label,
+    Modal,
+    Select,
+    SelectOption,
+    TextDisplay,
+)
 from core.exceptions import send_bad_operation
 from core.paginator import NamedPaginator
 from core.responses import FormatOverride, MessageType, format_message

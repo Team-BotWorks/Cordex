@@ -1,12 +1,13 @@
 from typing import Self, final
 
-from discord import AllowedMentions, MediaGalleryItem, VerificationLevel
+from discord import AllowedMentions, VerificationLevel
 from discord.utils import format_dt
 
 from bot import Interaction
 from bot.ui import (
     Container,
     MediaGallery,
+    MediaGalleryItem,
     Section,
     TextDisplay,
     Thumbnail,

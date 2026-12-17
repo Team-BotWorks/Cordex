@@ -1,12 +1,13 @@
 from typing import Self, final
 
-from discord import AllowedMentions, MediaGalleryItem, Member
+from discord import AllowedMentions, Member
 from discord.utils import escape_markdown, format_dt, utcnow
 
 from bot import Interaction
 from bot.ui import (
     Container,
     MediaGallery,
+    MediaGalleryItem,
     Section,
     TextDisplay,
     Thumbnail,

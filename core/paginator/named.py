@@ -5,12 +5,7 @@ from dataclasses import dataclass
 from typing import Self, final, override
 from warnings import warn
 
-from discord import (
-    Color,
-    Emoji,
-    PartialEmoji,
-    SelectOption,
-)
+from discord import Color, Emoji, PartialEmoji
 
 from bot import Interaction
 from bot.types import NOT_PASSED
@@ -20,6 +15,7 @@ from bot.ui import (
     InteractiveView,
     Item,
     Select,
+    SelectOption,
     Separator,
     TextDisplay,
 )

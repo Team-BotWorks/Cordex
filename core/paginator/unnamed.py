@@ -5,13 +5,14 @@ from collections.abc import Sequence
 from typing import Self, final, override
 from warnings import warn
 
-from discord import ButtonStyle, Color
+from discord import Color
 
 from bot import Interaction
 from bot.types import NOT_PASSED
 from bot.ui import (
     ActionRow,
     Button,
+    ButtonStyle,
     Container,
     InteractiveView,
     Item,

@@ -2,12 +2,13 @@
 
 from typing import Self, final, override
 
-from discord import ButtonStyle, ChannelType, Guild, Object, TextChannel
+from discord import ChannelType, Guild, Object, TextChannel
 
 from bot import Interaction
 from bot.ui import (
     ActionRow,
     Button,
+    ButtonStyle,
     ChannelSelect,
     Checkbox,
     Label,

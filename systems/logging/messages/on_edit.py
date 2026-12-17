@@ -1,7 +1,7 @@
 from io import BytesIO
 from typing import Self, final
 
-from discord import AllowedMentions, ButtonStyle, Message
+from discord import AllowedMentions, Message
 from discord import File as DiscordFile
 from discord.ext.commands import Cog
 from discord.utils import format_dt, utcnow
@@ -10,6 +10,7 @@ from bot import Cordex
 from bot.types import GuildMessageable
 from bot.ui import (
     Button,
+    ButtonStyle,
     Container,
     File,
     Section,

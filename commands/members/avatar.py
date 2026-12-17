@@ -1,9 +1,9 @@
 from typing import Self, final
 
-from discord import AllowedMentions, MediaGalleryItem, Member
+from discord import AllowedMentions, Member
 
 from bot import Interaction
-from bot.ui import Container, MediaGallery, TextDisplay, View
+from bot.ui import Container, MediaGallery, MediaGalleryItem, TextDisplay, View
 from constants import COLOR_GREY
 from core.exceptions import send_bad_argument
 

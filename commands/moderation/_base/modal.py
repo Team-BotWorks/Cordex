@@ -3,13 +3,14 @@
 from contextlib import suppress
 from typing import Self, final, override
 
-from discord import ButtonStyle, Guild, Member, User
+from discord import Guild, Member, User
 
 from bot import Interaction
 from bot.types import GuildMessageable, GuildMessageableChannel
 from bot.ui import (
     ActionRow,
     Button,
+    ButtonStyle,
     Checkbox,
     Item,
     Label,
