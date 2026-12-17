@@ -53,7 +53,8 @@ from ._base import (
     find_violation,
 )
 
-type _ImageTypes   = Literal["avatar", "banner"]
+type _ImageTypes = Literal["avatar", "banner"]
+
 type _StyleDetails = tuple[str, str, str | None]
 
 _FONT_DETAILS   : dict[DisplayNameFont, _StyleDetails]   = {
@@ -80,14 +81,12 @@ _EFFECT_DETAILS : dict[DisplayNameEffect, _StyleDetails] = {
     DisplayNameEffect.gummy    : ("Gummy",    "1-5 colors that squash and stretch.",                                 None),
 }
 
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # /server personalize Logic
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def _style_options(
-    details : Mapping[DisplayNameFont, _StyleDetails] | Mapping[DisplayNameEffect, _StyleDetails],
-) -> list[SelectOption]:
+def _style_options(details : Mapping[DisplayNameFont, _StyleDetails] | Mapping[DisplayNameEffect, _StyleDetails]) -> list[SelectOption]:
     return [
         SelectOption(
             label       = label,
