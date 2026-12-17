@@ -1,6 +1,5 @@
 # pyright: reportIncompatibleMethodOverride = false
 
-from collections.abc import Mapping
 from typing import Literal, Self, final, override
 
 from discord import (
@@ -86,7 +85,7 @@ _EFFECT_DETAILS : dict[DisplayNameEffect, _StyleDetails] = {
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def _style_options(details : Mapping[DisplayNameFont, _StyleDetails] | Mapping[DisplayNameEffect, _StyleDetails]) -> list[SelectOption]:
+def _style_options(details : dict[DisplayNameFont, _StyleDetails] | dict[DisplayNameEffect, _StyleDetails]) -> list[SelectOption]:
     return [
         SelectOption(
             label       = label,
@@ -137,16 +136,16 @@ class _ColorsModal(Modal, title = "Editing Effect Colors"):
 
         self._pickers = [
             ColorPicker[Self](
-                required = index == 0,
-                default  = view.name_colors[index] if index < len(view.name_colors) else None,
-            ) for index in range(5)
+                required = i == 0,
+                default  = view.name_colors[i] if i < len(view.name_colors) else None,
+            ) for i in range(5)
         ]
 
-        for index, picker in enumerate(self._pickers):
+        for i, picker in enumerate(self._pickers, start = 1):
             self.add_item(
                 Label[Self](
-                    text        = f"Color {index + 1}",
-                    description = "Used by every effect." if index == 0 else "Only for Prism, Gradient, and Gummy.",
+                    text        = f"Color {i}",
+                    description =  "Used by every effect." if i == 0 else "Only for Prism, Gradient, and Gummy.",
                     component   = picker,
                 ),
             )
