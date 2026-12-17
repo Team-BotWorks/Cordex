@@ -81,9 +81,9 @@ _EFFECT_DETAILS : dict[DisplayNameEffect, _StyleDetails] = {
     DisplayNameEffect.gummy    : ("Gummy",    "1-5 colors that squash and stretch.",                                 None),
 }
 
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # /server personalize Logic
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
 def _style_options(details : Mapping[DisplayNameFont, _StyleDetails] | Mapping[DisplayNameEffect, _StyleDetails]) -> list[SelectOption]:
