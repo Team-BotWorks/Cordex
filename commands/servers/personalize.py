@@ -7,7 +7,7 @@ from discord import (
     Color,
     DisplayNameEffect,
     DisplayNameFont,
-    DisplayNameStyle,
+    DisplayNameStyles,
     HTTPException,
     SelectOption,
     TextStyle,
@@ -329,11 +329,11 @@ class _BioButton(Button["_PersonalizationView"]):
 class _PersonalizationView(NamedPaginator):
     def __init__(
         self,
-        style             : DisplayNameStyle | None,
+        style             : DisplayNameStyles | None,
         *,
-        avatar_url        : str              | None,
-        banner_url        : str              | None,
-        biography         : str              | None,
+        avatar_url        : str               | None,
+        banner_url        : str               | None,
+        biography         : str               | None,
         default_biography : str,
     ) -> None:
         self.name_font         = style.font         if style else DisplayNameFont.default
@@ -615,7 +615,7 @@ async def run_server_personalize(interaction : Interaction) -> None:
     banner = me.guild_banner
 
     view = _PersonalizationView(
-        me.display_name_style,
+        me.display_name_styles,
         avatar_url        = avatar.url if avatar else None,
         banner_url        = banner.url if banner else None,
         biography         = biography,
