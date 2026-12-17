@@ -117,8 +117,9 @@ async def run_botowner_eval(ctx : Context, body : str) -> None:
         "format_table"   : format_table,
         "format_dict"    : format_dict,
 
-        "select" : ui.select,
-        "button" : ui.button,
+        "select"          : ui.select,
+        "button"          : ui.button,
+        "overflow_action" : ui.overflow_action,
 
         "Button"            : ui.Button,
         "Select"            : ui.Select,

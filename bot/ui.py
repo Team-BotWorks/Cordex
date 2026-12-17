@@ -50,6 +50,7 @@ from discord.ui import Separator as BaseSeparator
 from discord.ui import TextDisplay as BaseTextDisplay
 from discord.ui import TextInput as BaseTextInput
 from discord.ui import View as SimpleView
+from discord.ui import action_item as overflow_action
 
 from constants import ACCEPTED_NOBG_EMOJI, DENIED_NOBG_EMOJI
 
@@ -82,6 +83,7 @@ __all__ = [
     "Thumbnail",
     "UserSelect",
     "button",
+    "overflow_action",
     "select",
 ]
 
