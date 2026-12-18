@@ -21,9 +21,10 @@ from bot import Cordex, cordex, log
 from bot.types import GuildMessageable
 from bot.ui import (
     Button,
+    Collapsible,
+    CollapsibleItem,
     Container,
     Section,
-    Separator,
     TextDisplay,
     Thumbnail,
     View,
@@ -176,7 +177,7 @@ class Case:
             Whether to show the expired status in the details.
         related_button : `Button[View] | None = None`
             The button opening the related case.
-            The related case section is omitted if None.
+            The related case section is omitted if `None`.
 
         Returns
         -------
@@ -185,6 +186,11 @@ class Case:
         """
         view      = View()
         container = Container[View](TextDisplay(f"# {title} | #{self.id}"), color = color)
+
+        if related_button is not None:
+            container.add_item(Section[View](f"Related Case: #{self.related_case_id}", accessory = related_button))
+
+        collapsible = Collapsible[View]()
 
         for heading, user in (("Target", self.target), ("Moderator", self.moderator)):
             if user is None:
@@ -195,17 +201,18 @@ class Case:
                 f"{heading} Name" : user.name,
                 f"{heading} ID"   : user.id,
             }
-            user_info = f"## {heading}\n{format_table(user_table)}"
+            user_info = format_table(user_table)
 
             avatar = user.avatar
             if isinstance(user, Member):
                 avatar = user.guild_avatar or avatar
 
-            container.add_item(Separator())
-            if avatar:
-                container.add_item(Section[View](user_info, accessory = Thumbnail[View](avatar.url)))
-            else:
-                container.add_text(user_info)
+            content = (
+                Section[View](user_info, accessory = Thumbnail[View](avatar.url))
+                if avatar else
+                TextDisplay[View](user_info)
+            )
+            collapsible.add_item(CollapsibleItem[View](content, label = heading, expanded = True))
 
         details : dict[str, object] = {}
 
@@ -224,21 +231,12 @@ class Case:
             details["DM Sent"] = self.dm_user
 
         if details:
-            container.add_items(
-                Separator(),
-                TextDisplay(f"## Details\n{format_table(details)}"),
-            )
+            collapsible.add_item(CollapsibleItem[View](TextDisplay(format_table(details)), label = "Details", expanded = True))
 
-        if related_button is not None:
-            container.add_items(
-                Separator(),
-                Section[View](f"## Related Case\n#{self.related_case_id}", accessory = related_button),
-            )
+        collapsible.add_item(CollapsibleItem[View](TextDisplay(self.reason), label = "Reason", expanded = True))
 
         container.add_items(
-            Separator(),
-            TextDisplay(f"## Reason\n{self.reason}"),
-            Separator(),
+            collapsible,
             TextDisplay(f"-# Occurred at {format_dt(self.created_at, "F")}, {format_dt(self.created_at, "R")}"),
         )
 
