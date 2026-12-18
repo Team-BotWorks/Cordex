@@ -1,17 +1,13 @@
 from collections.abc import Awaitable, Callable
-from typing import Literal
 
 from discord import Member, User
 from discord.app_commands import check
-from discord.utils import format_dt, utcnow
 
 from bot import (
     Interaction,
     cordex,  # ⸻ Nottt a great practice, but having to pass bot is inconvenient.
 )
 from constants import DEVELOPER_IDS
-
-type _Styles = Literal["f", "F", "d", "D", "t", "T", "s", "S", "R"]
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Utilities Management
@@ -58,26 +54,6 @@ def unimplemented[F : Callable[..., Awaitable[None]]](func : F) -> F:
 
     return check(predicate)(func)
 
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-# format_now
-# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-
-def format_now(style : _Styles = "F", /) -> str:
-    """
-    Format `utcnow` into a discord timestamp.
-
-    Parameters
-    ----------
-    style : `Literal["f", "F", "d", "D", "t", "T", "s", "S", "R"]`
-        The style of the timestamp to create.
-
-    Returns
-    -------
-    `str`
-        The formatted timestamp.
-    """
-    return format_dt(utcnow(), style)
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # format_command
