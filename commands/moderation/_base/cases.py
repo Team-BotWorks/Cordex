@@ -1,22 +1,13 @@
 from typing import final, override
 
-from discord import AllowedMentions, Member, User
+from discord import AllowedMentions
 from discord.utils import escape_markdown, format_dt
 
 from bot import Cordex, Interaction
-from bot.ui import (
-    Button,
-    Container,
-    Section,
-    Separator,
-    TextDisplay,
-    Thumbnail,
-    View,
-)
+from bot.ui import Button, Section, View
 from constants import COLOR_GREY
 from core.exceptions import send_bad_argument
 from core.moderation import Case, CaseManager
-from core.utilities import format_table
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Moderation Cases Base
@@ -71,93 +62,22 @@ def build_case_section[V : View](case : Case, manager : CaseManager) -> Section[
     return Section[V](_format_summary(case), accessory = _OpenCaseButton(manager, case.id))
 
 
-async def build_case_view(bot : Cordex, case : Case) -> View:
-    view      = View()
-    container = Container[view](TextDisplay(f"# {case.action_type.readable} | #{case.id}"), color = COLOR_GREY)
+def build_case_view(bot : Cordex, case : Case) -> View:
+    related_button = None
+    if case.related_case_id is not None:
+        related_button = _OpenCaseButton[View](bot.cases(case.guild), case.related_case_id)
 
-    sections : list[tuple[str, Member | User | None]] = [
-        ("Target",    case.target),
-        ("Moderator", case.moderator),
-    ]
-
-    for heading, user in sections:
-        if user is None:
-            continue
-
-        user_table : dict[str, object] = {
-            heading           : user.mention,
-            f"{heading} Name" : user.name,
-            f"{heading} ID"   : user.id,
-        }
-        user_info = (
-            f"## {heading}\n"
-            f"{format_table(user_table)}"
-        )
-
-        container.add_item(Separator())
-
-        avatar_url = None
-        if isinstance(user, Member) and user.guild_avatar:
-            avatar_url = user.guild_avatar.url
-        else:
-            fetched_user = await bot.fetch_user(user.id)
-            if fetched_user.avatar:
-                avatar_url = fetched_user.avatar.url
-
-        if avatar_url:
-            container.add_item(Section(user_info, accessory = Thumbnail[view](avatar_url)))
-        else:
-            container.add_text(user_info)
-
-    details : dict[str, object] = {"Expired" : case.expired}
-
-    if case.seconds_to_delete is not None:
-        details["Message Delete History"] = f"{case.seconds_to_delete} seconds"
-    if case.timeout_length is not None:
-        details["Duration"] = f"{case.timeout_length} seconds"
-    if case.channel is not None:
-        details["Channel"] = case.channel.mention
-    if case.purge_amount is not None:
-        details["Amount"] = case.purge_amount
-        details["Forced"] = case.purge_force
-    if case.channel is None:
-        details["DM Sent"] = case.dm_user
-
-    container.add_items(
-        Separator(),
-        TextDisplay(
-            "## Details\n"
-           f"{format_table(details)}",
-        ),
+    return case.build_view(
+        title          = case.action_type.readable,
+        color          = COLOR_GREY,
+        show_expired   = True,
+        related_button = related_button,
     )
-
-    related_case_id = case.related_case_id
-    if related_case_id is not None:
-        container.add_items(
-            Separator(),
-            Section[view](
-                f"## Related Case\n"
-                f"#{related_case_id}",
-                accessory = _OpenCaseButton(bot.cases(case.guild), related_case_id),
-            ),
-        )
-
-    container.add_items(
-        Separator(),
-        TextDisplay(
-            "## Reason\n"
-           f"{case.reason}",
-        ),
-        Separator(),
-        TextDisplay(f"-# Occurred at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}"),
-    )
-
-    view.add_item(container)
-    return view
 
 
 async def send_case_view(interaction : Interaction, case_id : int) -> None:
     client = interaction.client
+
     guild = interaction.guild
     if not guild:
         return
@@ -168,7 +88,7 @@ async def send_case_view(interaction : Interaction, case_id : int) -> None:
         return
 
     await interaction.response.send_message(
-        view             = await build_case_view(interaction.client, case),
+        view             = build_case_view(client, case),
         ephemeral        = True,
         allowed_mentions = AllowedMentions.none(),
     )

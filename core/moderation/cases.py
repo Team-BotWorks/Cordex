@@ -15,10 +15,12 @@ from discord import (
     NotFound,
     User,
 )
+from discord.utils import format_dt
 
 from bot import Cordex, cordex, log
 from bot.types import GuildMessageable
 from bot.ui import (
+    Button,
     Container,
     Section,
     Separator,
@@ -35,7 +37,7 @@ from constants import (
     COLOR_RED,
     COLOR_YELLOW,
 )
-from core.utilities import format_now, format_table
+from core.utilities import format_table
 
 from .actions import ActionType
 from .payloads import (
@@ -152,6 +154,97 @@ class Case:
     expired           : bool
     related_case_id   : int              | None
 
+    def build_view(
+        self,
+        *,
+        title          : str,
+        color          : Color,
+        show_expired   : bool                = False,
+        related_button : Button[View] | None = None,
+    ) -> View:
+        """
+        Build the view displaying this case.
+
+        Parameters
+        ----------
+        *
+        title : `str`
+            The title of the view.
+        color : `Color`
+            The accent color of the container.
+        show_expired : `bool = False`
+            Whether to show the expired status in the details.
+        related_button : `Button[View] | None = None`
+            The button opening the related case.
+            The related case section is omitted if None.
+
+        Returns
+        -------
+        `View`
+            The built view.
+        """
+        view      = View()
+        container = Container[View](TextDisplay(f"# {title} | #{self.id}"), color = color)
+
+        for heading, user in (("Target", self.target), ("Moderator", self.moderator)):
+            if user is None:
+                continue
+
+            user_table : dict[str, object] = {
+                heading           : user.mention,
+                f"{heading} Name" : user.name,
+                f"{heading} ID"   : user.id,
+            }
+            user_info = f"## {heading}\n{format_table(user_table)}"
+
+            avatar = user.avatar
+            if isinstance(user, Member):
+                avatar = user.guild_avatar or avatar
+
+            container.add_item(Separator())
+            if avatar:
+                container.add_item(Section[View](user_info, accessory = Thumbnail[View](avatar.url)))
+            else:
+                container.add_text(user_info)
+
+        details : dict[str, object] = {}
+
+        if show_expired:
+            details["Expired"] = self.expired
+        if self.seconds_to_delete is not None:
+            details["Message Delete History"] = f"{self.seconds_to_delete} seconds"
+        if self.timeout_length is not None:
+            details["Duration"] = f"{self.timeout_length} seconds"
+        if self.channel is not None:
+            details["Channel"] = self.channel.mention
+        if self.purge_amount is not None:
+            details["Amount"] = self.purge_amount
+            details["Forced"] = self.purge_force
+        if self.dm_user is not None:
+            details["DM Sent"] = self.dm_user
+
+        if details:
+            container.add_items(
+                Separator(),
+                TextDisplay(f"## Details\n{format_table(details)}"),
+            )
+
+        if related_button is not None:
+            container.add_items(
+                Separator(),
+                Section[View](f"## Related Case\n#{self.related_case_id}", accessory = related_button),
+            )
+
+        container.add_items(
+            Separator(),
+            TextDisplay(f"## Reason\n{self.reason}"),
+            Separator(),
+            TextDisplay(f"-# Occurred at {format_dt(self.created_at, "F")}, {format_dt(self.created_at, "R")}"),
+        )
+
+        view.add_item(container)
+        return view
+
     async def expire(self, related_case : Self | None = None) -> None:
         """
         Expire this case.
@@ -239,6 +332,9 @@ class CaseManager:
         except NotFound:
             channel = None
 
+        dm_user     = cast("int | None", row["dm_user"])
+        purge_force = cast("int | None", row["purge_force"])
+
         return Case(
             id                = cast("int", row["id"]),
             action_type       = action_type,
@@ -248,11 +344,11 @@ class CaseManager:
             reason            = cast("str", row["reason"]),
             channel           = channel if isinstance(channel, GuildMessageable) else None,
             created_at        = cast("datetime", row["created_at"]),
-            dm_user           = bool(cast("int | None", row["dm_user"])),
+            dm_user           = bool(dm_user) if dm_user is not None else None,
             seconds_to_delete = cast("int | None", row["seconds_to_delete"]),
             timeout_length    = cast("int | None", row["timeout_length"]),
             purge_amount      = cast("int | None", row["purge_amount"]),
-            purge_force       = bool(cast("int | None", row["purge_force"])),
+            purge_force       = bool(purge_force) if purge_force is not None else None,
             expired           = bool(cast("int", row["expired"])),
             related_case_id   = cast("int | None", row["related_case_id"]),
         )
@@ -377,142 +473,6 @@ class CaseManager:
             related_case_id   = related_case_id,
         )
 
-    def _build_details(self, payload : Payloads, /) -> dict[str, object]:
-        details : dict[str, object] = {}
-
-        if isinstance(payload, BanAddPayload):
-            details["Message Delete History"] = f"{payload.seconds_to_delete} seconds"
-        elif isinstance(payload, TimeoutAddPayload):
-            details["Duration"] = f"{payload.length} seconds"
-        elif isinstance(payload, LockdownAddPayload | LockdownRemovePayload):
-            details["Channel"] = payload.channel.mention
-        elif isinstance(payload, PurgePayload):
-            details["Channel"] = payload.channel.mention
-            details["Amount"]  = payload.amount
-            details["Forced"]  = payload.force
-
-        if isinstance(
-            payload,
-            BanAddPayload
-            | QuarantineAddPayload
-            | KickPayload
-            | TimeoutAddPayload
-            | BanRemovePayload
-            | QuarantineRemovePayload
-            | TimeoutRemovePayload,
-        ):
-            details["DM Sent"] = payload.dm_user
-
-        return details
-
-    async def _build_view(self, payload : Payloads, case_id : int, data : _CaseData, /) -> View:
-        view      = View()
-        container = Container[view](TextDisplay(f"# {data.title} | #{case_id}"), color = data.color)
-
-        # ⸻ Add the target information.
-
-        if isinstance(payload, LockdownAddPayload | LockdownRemovePayload):
-            pass
-        elif isinstance(payload, PurgePayload):
-            if payload.target is not None:
-                target = payload.target
-                target_table = {
-                    "Target"    : target.mention,
-                    "Name"      : target.name,
-                    "Target ID" : target.id,
-                }
-                target_info  = (
-                    "## Target\n"
-                   f"{format_table(target_table)}"
-                )
-
-                container.add_item(Separator())
-                if target.guild_avatar:
-                    container.add_item(Section(target_info, accessory = Thumbnail[view](target.guild_avatar.url)))
-                elif target.avatar:
-                    container.add_item(Section(target_info, accessory = Thumbnail[view](target.avatar.url)))
-                else:
-                    container.add_text(target_info)
-        else:
-            target = payload.target
-            target_table = {
-                "Target"    : target.mention,
-                "Name"      : target.name,
-                "Target ID" : target.id,
-            }
-            target_info  = (
-                "## Target\n"
-               f"{format_table(target_table)}"
-            )
-
-            if isinstance(target, User) and not isinstance(target, Member):
-                fetched_target = await self.bot.fetch_user(target.id)
-                avatar = fetched_target.avatar
-            else:
-                avatar = target.guild_avatar or target.avatar
-
-            container.add_item(Separator())
-            if avatar:
-                container.add_item(Section(target_info, accessory = Thumbnail[view](avatar.url)))
-            else:
-                container.add_text(target_info)
-
-        # ⸻ Add the moderator information.
-
-        moderator = payload.moderator
-        moderator_table = {
-            "Moderator"      : moderator.mention,
-            "Moderator Name" : moderator.name,
-            "Moderator ID"   : moderator.id,
-        }
-        moderator_info  = (
-            "## Moderator\n"
-           f"{format_table(moderator_table)}"
-        )
-
-        container.add_item(Separator())
-        if moderator.guild_avatar:
-            container.add_item(Section(moderator_info, accessory = Thumbnail[view](moderator.guild_avatar.url)))
-        else:
-            fetched_moderator = await self.bot.fetch_user(moderator.id)
-            if fetched_moderator.avatar:
-                container.add_item(Section(moderator_info, accessory = Thumbnail[view](fetched_moderator.avatar.url)))
-            else:
-                container.add_text(moderator_info)
-
-        # ⸻ Add the case details.
-
-        details = self._build_details(payload)
-        if details:
-            container.add_items(
-                Separator(),
-                TextDisplay(
-                    "## Details\n"
-                   f"{format_table(details)}",
-                ),
-            )
-
-        # ⸻ Add the reason.
-
-        container.add_items(
-            Separator(),
-            TextDisplay(
-                "## Reason\n"
-               f"{payload.reason}",
-            ),
-        )
-
-        # ⸻ Add the current time.
-
-        container.add_items(
-            Separator(),
-            TextDisplay(f"-# {format_now()} | {format_now("R")}"),
-        )
-
-        view.add_item(container)
-
-        return view
-
     async def create(self, payload : Payloads, /) -> _CreateCaseResult:
         """
         Create and log a case based off of a payload.
@@ -544,7 +504,7 @@ class CaseManager:
                 case       = None,
             )
 
-        view = await self._build_view(payload, case.id, data)
+        view = case.build_view(title = data.title, color = data.color)
 
         # ⸻ Log the case.
 
