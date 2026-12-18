@@ -2,6 +2,7 @@ from typing import Self, final
 
 from discord import AllowedMentions, Guild, TextChannel
 from discord.ext.commands import Cog
+from discord.utils import format_dt, utcnow
 
 from bot import Cordex
 from bot.ui import (
@@ -12,7 +13,7 @@ from bot.ui import (
     View,
 )
 from constants import BOT_GUILD_LOG_CHANNEL_ID, COLOR_RED
-from core.utilities import format_now, format_table
+from core.utilities import format_table
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Guild Remove Logging
@@ -43,7 +44,7 @@ class GuildRemoveLogging(Cog):
 
         @final
         class RemoveView(View):
-            container = Container[Self](TextDisplay(f"# Left Guild | {format_now("F")}"), color = COLOR_RED)
+            container = Container[Self](TextDisplay(f"# Left Guild | {format_dt(utcnow(), "F")}"), color = COLOR_RED)
 
             if guild.icon:
                 container.add_item(Section(info, accessory = Thumbnail[Self](guild.icon.url)))

@@ -42,7 +42,6 @@ from core.responses import (
 from core.utilities import (
     codeblock,
     format_command,
-    format_now,
     format_table,
     format_values,
     truncate,
@@ -109,7 +108,6 @@ async def run_botowner_eval(ctx : Context, body : str) -> None:
         "codeblock"      : codeblock,
         "truncate"       : truncate,
         "format_dt"      : format_dt,
-        "format_now"     : format_now,
         "format_command" : format_command,
         "format_values"  : format_values,
         "format_message" : format_message,

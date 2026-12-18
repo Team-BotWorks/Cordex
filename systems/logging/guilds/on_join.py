@@ -2,6 +2,7 @@ from typing import Self, final
 
 from discord import AllowedMentions, Guild, TextChannel
 from discord.ext.commands import Cog
+from discord.utils import format_dt, utcnow
 
 from bot import Cordex
 from bot.ui import (
@@ -12,7 +13,7 @@ from bot.ui import (
     View,
 )
 from constants import BOT_GUILD_LOG_CHANNEL_ID, COLOR_GREEN
-from core.utilities import format_now, format_table
+from core.utilities import format_table
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Guild Join Logging
@@ -43,7 +44,7 @@ class GuildJoinLogging(Cog):
 
         @final
         class JoinView(View):
-            container = Container[Self](TextDisplay(f"# Joined Guild | {format_now("F")}"), color = COLOR_GREEN)
+            container = Container[Self](TextDisplay(f"# Joined Guild | {format_dt(utcnow(), "F")}"), color = COLOR_GREEN)
 
             if guild.icon:
                 container.add_item(Section(info, accessory = Thumbnail[Self](guild.icon.url)))

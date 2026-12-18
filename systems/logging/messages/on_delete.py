@@ -4,12 +4,13 @@ from typing import Self, final
 from discord import AllowedMentions, Message
 from discord import File as DiscordFile
 from discord.ext.commands import Cog
+from discord.utils import format_dt, utcnow
 
 from bot import Cordex
 from bot.types import GuildMessageable
 from bot.ui import Container, File, Separator, TextDisplay, View
 from constants import COLOR_RED
-from core.utilities import format_now, format_table, is_bot_owner
+from core.utilities import format_table, is_bot_owner
 
 from ._base import attachments_display, channel_display, clean_and_truncate
 
@@ -49,7 +50,7 @@ class MessageDeleteLogging(Cog):
         @final
         class DeleteView(View):
             container = Container[Self](
-                TextDisplay(f"# Message Deleted | {format_now("F")}"),
+                TextDisplay(f"# Message Deleted | {format_dt(utcnow(), "F")}"),
                 TextDisplay(
                     format_table(
                         {

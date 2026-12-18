@@ -18,6 +18,7 @@ from discord.ext.commands import CommandNotFound as PrefixCommandNotFound
 from discord.ext.commands import (
     MissingRequiredArgument as MissingRequiredPrefixArgument,
 )
+from discord.utils import format_dt, utcnow
 
 from bot import Context, ContextOrInteraction, Cordex, Interaction
 from bot.ui import Container, Separator, TextDisplay, View
@@ -41,7 +42,7 @@ from core.exceptions import (
     send_unimplemented_command,
 )
 from core.responses import FormatOverride, MessageType, PunctuationOverride, format_send
-from core.utilities import codeblock, format_command, format_now, format_table, truncate
+from core.utilities import codeblock, format_command, format_table, truncate
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Errors Logging
@@ -168,7 +169,7 @@ class ErrorLogger(Cog):
 
         container.add_items(
             Separator(),
-            TextDisplay(f"{format_now()} | {format_now("R")}"),
+            TextDisplay(f"{format_dt(utcnow())} | {format_dt(utcnow(), "R")}"),
         )
 
         view.add_item(container)
