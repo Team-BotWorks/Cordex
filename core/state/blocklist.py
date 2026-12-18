@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, Literal, Self, cast, final, overload
 from discord import Forbidden, Guild, Member, NotFound, User
 from discord.utils import escape_markdown, escape_mentions
 
+from bot.ui import Collapsible, CollapsibleItem, TextDisplay
 from constants import COLOR_BLACK
 
 if TYPE_CHECKING:
@@ -229,19 +230,25 @@ class BlocklistManager:
 
         kinds : list[TargetType] = ["guild" if block[0] is Guild else "user" for block in blocks]
         targets = await async_gather(*(self.resolve(block[1], kind) for block, kind in zip(blocks, kinds, strict = True)))
-
-        blocklist : list[str] = []
-        for block, kind, target in zip(blocks, kinds, targets, strict = True):
-            entry  = Block(block[1], kind, target)
-            suffix = "" if target else " (unavailable)"
-            blocklist.append(f"**{entry.label}** | {kind.title()} | `{entry.target_id}`{suffix}")
+        entries = [Block(block[1], kind, target) for block, kind, target in zip(blocks, kinds, targets, strict = True)]
 
         from core.paginator import Footer, UnnamedPaginator  # ruff: ignore[import-outside-top-level]
+
+        items : list[Collapsible[UnnamedPaginator]] = [
+            Collapsible[UnnamedPaginator](
+                CollapsibleItem[UnnamedPaginator](
+                    TextDisplay[UnnamedPaginator](f"`{entry.target_id}`{"" if target else " (unavailable)"}"),
+                    label       = entry.label,
+                    description = kind.title(),
+                    expanded    = True,
+                ),
+            ) for entry, kind, target in zip(entries, kinds, targets, strict = True)
+        ]
 
         class BlocklistPaginator(UnnamedPaginator):
             def __init__(self) -> None:
                 super().__init__(
-                    blocklist,
+                    items,
                     title     = "# Blocklist",
                     footer    = Footer.from_name("Block"),
                     per_page  = 15,

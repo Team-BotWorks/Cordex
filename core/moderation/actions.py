@@ -8,10 +8,10 @@ from discord import Enum, Forbidden, Guild, HTTPException, Message
 from discord.utils import escape_markdown, format_dt, utcnow
 
 from bot import Cordex, log
-from bot.ui import Separator, TextDisplay, View
+from bot.ui import Collapsible, CollapsibleItem, Separator, TextDisplay, View
 from constants import COLOR_BLACK, COLOR_GREY, COLOR_ORANGE, COLOR_YELLOW, WARNING_EMOJI
 from core.paginator import Footer, UnnamedPaginator
-from core.utilities import format_now, format_table
+from core.utilities import format_table
 
 from .managers import LockdownManager, QuarantineManager
 from .payloads import (
@@ -242,7 +242,7 @@ class Actions:
         view.add_items(
             TextDisplay[view](
                 f"{title}\n"
-                f"-# You were moderated at {format_now()}!\n",
+                f"-# You were moderated at {format_dt(utcnow())}!\n",
             ),
             Separator[view](),
             TextDisplay[view](
@@ -333,18 +333,22 @@ class Actions:
 
         case_by_channel = {case.channel.id : case for case in cases if case.channel is not None}
 
-        entries : list[str] = []
-        for channel in channels:
-            case = case_by_channel.get(channel.id)
-            if case is None:
-                continue
-
-            entries.append(
-                f"**{channel.mention} | {case.moderator.mention}**\n"
-                f"*{escape_markdown(case.reason)}*\n"
-                f"-# Locked down at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.\n"
-                f"-# Case ID: #{case.id}",
+        entries : list[Collapsible[UnnamedPaginator]] = [
+            Collapsible[UnnamedPaginator](
+                CollapsibleItem[UnnamedPaginator](
+                    TextDisplay[UnnamedPaginator](
+                        f"**{channel.mention} | {case.moderator.mention}**\n"
+                        f"*{escape_markdown(case.reason)}*\n"
+                        f"-# Locked down at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.",
+                    ),
+                    label       = ActionType.lockdown_add.readable,
+                    description = f"Case ID: #{case.id}",
+                    expanded    = True,
+                ),
             )
+            for channel in channels
+            if (case := case_by_channel.get(channel.id)) is not None
+        ]
 
         class LockdownPaginator(UnnamedPaginator):
             def __init__(self) -> None:
@@ -471,27 +475,43 @@ class Actions:
         if not db_cases and not api_cases:
             return None
 
+        entries : list[Collapsible[UnnamedPaginator]] = [
+            *[
+                Collapsible[UnnamedPaginator](
+                    CollapsibleItem[UnnamedPaginator](
+                        TextDisplay[UnnamedPaginator](
+                            f"**{case.target.mention if case.target else "Unknown Member"} | {case.moderator.mention}**\n"
+                            f"*{escape_markdown(case.reason or "No reason provided")}*\n"
+                            f"-# Banned at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.",
+                        ),
+                        label       = ActionType.ban_add.readable,
+                        description = f"Case ID: #{case.id}",
+                        expanded    = True,
+                    ),
+                )
+                for case in db_cases
+            ],
+            *[
+                Collapsible[UnnamedPaginator](
+                    CollapsibleItem[UnnamedPaginator](
+                        TextDisplay[UnnamedPaginator](
+                            f"**{entry.user.mention if entry.user else "Unknown Member"} | Unknown Moderator**\n"
+                            f"*{escape_markdown(entry.reason or "No reason provided")}*\n"
+                            "-# Banned at Unknown Time.",
+                        ),
+                        label       = ActionType.ban_add.readable,
+                        description = "Case ID: N/A (Ban is not managed by Cordex)",
+                        expanded    = True,
+                    ),
+                )
+                for entry in api_cases
+            ],
+        ]
+
         class BanPaginator(UnnamedPaginator):
             def __init__(self) -> None:
                 super().__init__(
-                    [
-                        *[
-                            (
-                                f"**{case.target.mention if case.target else "Unknown Member"} | {case.moderator.mention}**\n"
-                                f"*{escape_markdown(case.reason or "No reason provided")}*\n"
-                                f"-# Banned at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.\n"
-                                f"-# Case ID: #{case.id}"
-                            ) for case in db_cases
-                        ],
-                        *[
-                            (
-                                f"**{case.user.mention if case.user else "Unknown Member"} | Unknown Moderator**\n"
-                                f"*{escape_markdown(case.reason or "No reason provided")}*\n"
-                                f"-# Banned at Unknown Time.\n"
-                                f"-# Case ID: N/A (Ban is not managed by Cordex)"
-                            ) for case in api_cases
-                        ],
-                    ],
+                    entries,
                     title     = "# Server Bans",
                     footer    = Footer.from_name("Ban"),
                     per_page  = 10,
@@ -656,18 +676,27 @@ class Actions:
         if not cases:
             return None
 
+        entries : list[Collapsible[UnnamedPaginator]] = [
+            Collapsible[UnnamedPaginator](
+                CollapsibleItem[UnnamedPaginator](
+                    TextDisplay[UnnamedPaginator](
+                        f"**{case.target.mention if case.target else "Unknown Member"} | {case.moderator.mention}**\n"
+                        f"*{escape_markdown(case.reason)}*\n"
+                        f"-# Quarantined at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.",
+                    ),
+                    label       = ActionType.quarantine_add.readable,
+                    description = f"Case ID: #{case.id}",
+                    expanded    = True,
+                ),
+            )
+            for case in cases
+        ]
+
         class QuarantinePaginator(UnnamedPaginator):
             def __init__(self) -> None:
                 super().__init__(
-                    [
-                        (
-                            f"**{case.target.mention if case.target else "Unknown Member"} | {case.moderator.mention}**\n"
-                            f"*{escape_markdown(case.reason)}*\n"
-                            f"-# Quarantined at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.\n"
-                            f"-# Case ID: #{case.id}"
-                        ) for case in cases
-                    ],
-                    title     = "# Server Lockdowns",
+                    entries,
+                    title     = "# Server Quarantines",
                     footer    = Footer.from_name("Quarantine"),
                     per_page  = 10,
                     color     = COLOR_ORANGE,
@@ -795,7 +824,7 @@ class Actions:
         )
 
         db_target_ids = {case.target.id for case in db_cases if case.target}
-        api_members = [
+        api_members   = [
             member async for member in self.guild.fetch_members()
             if member.is_timed_out() and member.id not in db_target_ids
         ]
@@ -803,27 +832,43 @@ class Actions:
         if not db_cases and not api_members:
             return None
 
+        entries : list[Collapsible[UnnamedPaginator]] = [
+            *[
+                Collapsible[UnnamedPaginator](
+                    CollapsibleItem[UnnamedPaginator](
+                        TextDisplay[UnnamedPaginator](
+                            f"**{case.target.mention if case.target else "Unknown Member"} | {case.moderator.mention}**\n"
+                            f"*{escape_markdown(case.reason or "No reason provided")}*\n"
+                            f"-# Timed out at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.",
+                        ),
+                        label       = ActionType.timeout_add.readable,
+                        description = f"Case ID: #{case.id}",
+                        expanded    = True,
+                    ),
+                )
+                for case in db_cases
+            ],
+            *[
+                Collapsible[UnnamedPaginator](
+                    CollapsibleItem[UnnamedPaginator](
+                        TextDisplay[UnnamedPaginator](
+                            f"**{member.mention} | Unknown Moderator**\n"
+                            "*No reason provided*\n"
+                            f"-# Timed out until {f"{format_dt(member.timed_out_until, "F")}, {format_dt(member.timed_out_until, "R")}" if member.timed_out_until else "Unknown Time"}.",
+                        ),
+                        label       = ActionType.timeout_add.readable,
+                        description = "Case ID: N/A (Timeout is not managed by Cordex)",
+                        expanded    = True,
+                    ),
+                )
+                for member in api_members
+            ],
+        ]
+
         class TimeoutPaginator(UnnamedPaginator):
             def __init__(self) -> None:
                 super().__init__(
-                    [
-                        *[
-                            (
-                                f"**{case.target.mention if case.target else "Unknown Member"} | {case.moderator.mention}**\n"
-                                f"*{escape_markdown(case.reason or "No reason provided")}*\n"
-                                f"-# Timed out at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.\n"
-                                f"-# Case ID: #{case.id}"
-                            ) for case in db_cases
-                        ],
-                        *[
-                            (
-                                f"**{member.mention} | Unknown Moderator**\n"
-                                f"*No reason provided*\n"
-                                f"-# Timed out until {format_dt(member.timed_out_until, "F") if member.timed_out_until else "Unknown Time"} ({format_dt(member.timed_out_until, "R") if member.timed_out_until else ""}).\n"
-                                f"-# Case ID: N/A (Timeout is not managed by Cordex)"
-                            ) for member in api_members
-                        ],
-                    ],
+                    entries,
                     title     = "# Server Timeouts",
                     footer    = Footer.from_name("Timeout"),
                     per_page  = 10,

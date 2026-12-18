@@ -4,7 +4,7 @@ from discord import AllowedMentions
 from discord.utils import escape_markdown, format_dt
 
 from bot import Cordex, Interaction
-from bot.ui import Button, Section, View
+from bot.ui import Button, Collapsible, CollapsibleItem, Section, View
 from constants import COLOR_GREY
 from core.exceptions import send_bad_argument
 from core.moderation import Case, CaseManager
@@ -39,7 +39,6 @@ def _format_summary(case : Case) -> str:
     subjects.append(case.moderator.mention)
 
     lines = [
-        f"## {case.action_type.readable}",
         f"**{" | ".join(subjects)}**",
         f"*{escape_markdown(case.reason)}*",
     ]
@@ -48,18 +47,19 @@ def _format_summary(case : Case) -> str:
         forced = ", forced" if case.purge_force else ""
         lines.append(f"-# Purged {case.purge_amount} messages{forced}.")
 
-    lines.extend(
-        (
-            f"-# Occurred at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.",
-            f"-# Case ID: #{case.id}",
-        ),
-    )
-
+    lines.append(f"-# Occurred at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.")
     return "\n".join(lines)
 
 
-def build_case_section[V : View](case : Case, manager : CaseManager) -> Section[V]:
-    return Section[V](_format_summary(case), accessory = _OpenCaseButton(manager, case.id))
+def build_case_section[V : View](case : Case, manager : CaseManager) -> Collapsible[V]:
+    return Collapsible[V](
+        CollapsibleItem[V](
+            Section[V](_format_summary(case), accessory = _OpenCaseButton(manager, case.id)),
+            label       = case.action_type.readable,
+            description = f"Case ID: #{case.id}",
+            expanded    = True,
+        ),
+    )
 
 
 def build_case_view(bot : Cordex, case : Case) -> View:
