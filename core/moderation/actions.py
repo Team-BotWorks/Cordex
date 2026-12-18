@@ -345,9 +345,7 @@ class Actions:
                     description = f"Case ID: #{case.id}",
                     expanded    = True,
                 ),
-            )
-            for channel in channels
-            if (case := case_by_channel.get(channel.id)) is not None
+            ) for channel in channels if (case := case_by_channel.get(channel.id)) is not None
         ]
 
         class LockdownPaginator(UnnamedPaginator):
@@ -488,8 +486,7 @@ class Actions:
                         description = f"Case ID: #{case.id}",
                         expanded    = True,
                     ),
-                )
-                for case in db_cases
+                ) for case in db_cases
             ],
             *[
                 Collapsible[UnnamedPaginator](
@@ -503,8 +500,7 @@ class Actions:
                         description = "Case ID: N/A (Ban is not managed by Cordex)",
                         expanded    = True,
                     ),
-                )
-                for entry in api_cases
+                ) for entry in api_cases
             ],
         ]
 
@@ -688,8 +684,7 @@ class Actions:
                     description = f"Case ID: #{case.id}",
                     expanded    = True,
                 ),
-            )
-            for case in cases
+            ) for case in cases
         ]
 
         class QuarantinePaginator(UnnamedPaginator):
@@ -845,8 +840,7 @@ class Actions:
                         description = f"Case ID: #{case.id}",
                         expanded    = True,
                     ),
-                )
-                for case in db_cases
+                ) for case in db_cases
             ],
             *[
                 Collapsible[UnnamedPaginator](
@@ -860,8 +854,7 @@ class Actions:
                         description = "Case ID: N/A (Timeout is not managed by Cordex)",
                         expanded    = True,
                     ),
-                )
-                for member in api_members
+                ) for member in api_members
             ],
         ]
 
