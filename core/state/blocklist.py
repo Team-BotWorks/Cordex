@@ -237,9 +237,12 @@ class BlocklistManager:
         items : list[Collapsible[UnnamedPaginator]] = [
             Collapsible[UnnamedPaginator](
                 CollapsibleItem[UnnamedPaginator](
-                    TextDisplay[UnnamedPaginator](f"`{entry.target_id}`{"" if target else " (unavailable)"}"),
-                    label       = entry.label,
-                    description = kind.title(),
+                    TextDisplay[UnnamedPaginator](
+                        f"{f"<@{entry.target_id}>" if kind == "user" else f"**{entry.label}**"}"
+                        f"{"" if target else " (unavailable)"}",
+                    ),
+                    label       = kind.title(),
+                    description = f"ID: {entry.target_id}",
                     expanded    = True,
                 ),
             ) for entry, kind, target in zip(entries, kinds, targets, strict = True)

@@ -188,7 +188,7 @@ class Case:
         container = Container[View](TextDisplay(f"# {title} | #{self.id}"), color = color)
 
         if related_button is not None:
-            container.add_item(Section[View](f"Related Case: #{self.related_case_id}", accessory = related_button))
+            container.add_item(Section[View](f"**Related Case:** #{self.related_case_id}", accessory = related_button))
 
         collapsible = Collapsible[View]()
 
