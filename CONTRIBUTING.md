@@ -1,0 +1,1 @@
+It's probably best that you do not contribute, though if you absolutely cannot control yourself, just don't use AI.
