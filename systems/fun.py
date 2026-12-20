@@ -15,7 +15,20 @@ from core.responses import FormatOverride, MessageType, PunctuationOverride, for
 # Fun
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-GREETINGS = ["hey", "hi", "hello", "yo", "wassup", "sup", "howdy", "greetings", "salutations", "hola", "ciao", "bonjour"]
+GREETINGS = [
+    "hey",
+    "hi",
+    "hello",
+    "yo",
+    "wassup",
+    "sup",
+    "howdy",
+    "greetings",
+    "salutations",
+    "hola",
+    "ciao",
+    "bonjour",
+]
 RESPONSES = [
     "Hello, human.",
     "Oh, hello.",
@@ -34,10 +47,10 @@ RESPONSES = [
 class Fun(Cog):
     """Who doesn't like a little bit of fun? Responds to messages greeting the bot, and does a rare, joke rejection for some commands."""
 
-    def __init__(self, bot : Cordex) -> None:
+    def __init__(self, bot: Cordex) -> None:
         self.bot = bot
 
-        self.rejected_members : dict[Member | User, tuple[str, int]] = {}
+        self.rejected_members: dict[Member | User, tuple[str, int]] = {}
 
         self._loop_fun.start()
 
@@ -45,7 +58,7 @@ class Fun(Cog):
     async def cog_unload(self) -> None:
         self._loop_fun.cancel()
 
-    @loop(minutes = 10)
+    @loop(minutes=10)
     async def _loop_fun(self) -> None:
         today = datetime.now(UTC).date()
         age = today.year - 2026
@@ -54,33 +67,37 @@ class Fun(Cog):
         thanksgiving_day = 22 + (3 - november_first_weekday) % 7
 
         holidays = {
-            (2, 14)                :  "Happy Valentine's Day!",
-            (6, 9)                 : f"Happy birthday to me! Today, I am {age} years old.",
-            (7, 4)                 :  "Happy 4th of July!",
-            (10, 31)               :  "Happy Halloween!",
-            (11, thanksgiving_day) :  "Happy Thanksgiving!",
-            (12, 25)               :  "Happy Holidays!",
-            (12, 31)               :  "Happy New Year's Eve!",
-            (1, 1)                 :  "Happy New Year!",
+            (2, 14): "Happy Valentine's Day!",
+            (6, 9): f"Happy birthday to me! Today, I am {age} years old.",
+            (7, 4): "Happy 4th of July!",
+            (10, 31): "Happy Halloween!",
+            (11, thanksgiving_day): "Happy Thanksgiving!",
+            (12, 25): "Happy Holidays!",
+            (12, 31): "Happy New Year's Eve!",
+            (1, 1): "Happy New Year!",
         }
 
         target_text = holidays.get((today.month, today.day))
         activity = self.bot.activity
-        activity_text = (activity.name or activity.state) if isinstance(activity, CustomActivity) else None
+        activity_text = (
+            (activity.name or activity.state)
+            if isinstance(activity, CustomActivity)
+            else None
+        )
 
         if target_text is not None:
             if activity_text != target_text:
-                await self.bot.change_presence(activity = CustomActivity(target_text))
+                await self.bot.change_presence(activity=CustomActivity(target_text))
         elif activity is not None:
-            await self.bot.change_presence(activity = None)
+            await self.bot.change_presence(activity=None)
 
     @_loop_fun.before_loop
     async def _beforeloop_fun(self) -> None:
         await self.bot.wait_until_ready()
 
     @Cog.listener("on_interaction")
-    async def _listener_fun_command(self, interaction : Interaction) -> None:
-        user    = interaction.user
+    async def _listener_fun_command(self, interaction: Interaction) -> None:
+        user = interaction.user
         command = interaction.command
         if not command:
             return
@@ -102,18 +119,20 @@ class Fun(Cog):
                     await format_send(
                         interaction,
                         MessageType.error,
-                        title    = "run command",
-                        subtitle = "Mmm mmm. 🙂‍↔️",
-                        footer   = "Hehe. Okay okay, run the command again",
-                        override = FormatOverride(punctuation = PunctuationOverride(subtitle = False)),
+                        title="run command",
+                        subtitle="Mmm mmm. 🙂‍↔️",
+                        footer="Hehe. Okay okay, run the command again",
+                        override=FormatOverride(
+                            punctuation=PunctuationOverride(subtitle=False),
+                        ),
                     )
                 elif count == 3:
                     await format_send(
                         interaction,
                         MessageType.error,
-                        title    = "run command",
-                        subtitle = "Nuh uh!",
-                        footer   = "Alright I'm done. Bye!",
+                        title="run command",
+                        subtitle="Nuh uh!",
+                        footer="Alright I'm done. Bye!",
                     )
                     del self.rejected_members[user]
                 return
@@ -123,18 +142,17 @@ class Fun(Cog):
             await format_send(
                 interaction,
                 MessageType.error,
-                title    = "run command",
-                subtitle = "No",
-                footer   = "I'm just kidding! Run the command again",
+                title="run command",
+                subtitle="No",
+                footer="I'm just kidding! Run the command again",
             )
             return
 
     @Cog.listener("on_message")
-    async def _listener_fun_message(self, message : Message) -> None:
+    async def _listener_fun_message(self, message: Message) -> None:
         reference = (
             message.reference.resolved
-            if message.reference
-            and isinstance(message.reference.resolved, Message)
+            if message.reference and isinstance(message.reference.resolved, Message)
             else None
         )
 
@@ -150,8 +168,8 @@ class Fun(Cog):
             if greetings:
                 async with message.channel.typing():
                     await sleep(1)
-                    await message.reply(content = choice(RESPONSES))
+                    await message.reply(content=choice(RESPONSES))
 
 
-async def setup(bot : Cordex) -> None:  # ruff: ignore[undocumented-public-function]
+async def setup(bot: Cordex) -> None:  # ruff: ignore[undocumented-public-function]
     await bot.add_cog(Fun(bot))

@@ -5,7 +5,7 @@ from constants import ACCEPTED_EMOJI, DENIED_EMOJI
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def format_permission(name : str, *, value : bool) -> str:
+def format_permission(name: str, *, value: bool) -> str:
     label = name.replace("_", " ").title()
     emoji = ACCEPTED_EMOJI if value else DENIED_EMOJI
     return f"- {emoji} {label}"

@@ -27,13 +27,7 @@ from core.state import (
 from .ui import Button, Modal, SimpleView, View, button
 
 type _InspectableObject = (
-    ModuleType
-    | type
-    | MethodType
-    | FunctionType
-    | TracebackType
-    | FrameType
-    | CodeType
+    ModuleType | type | MethodType | FunctionType | TracebackType | FrameType | CodeType
 )
 type _Callback = Callable[[Interaction], Awaitable[None]]
 type _Check = Callable[[object], bool]
@@ -51,83 +45,98 @@ if TYPE_CHECKING:
 class Context(BaseContext["Cordex"]):
     async def format_send(
         self,
-        msg_type     : MessageType,
+        msg_type: MessageType,
         /,
         *,
-        title        : str,
-        subtitle     : str             | None = None,
-        footer       : str             | None = None,
-        reply        : bool                   = True,
-        delete_after : float           | None = None,
-        mentions     : AllowedMentions | None = None,
-        override     : FormatOverride  | None = None,
+        title: str,
+        subtitle: str | None = None,
+        footer: str | None = None,
+        reply: bool = True,
+        delete_after: float | None = None,
+        mentions: AllowedMentions | None = None,
+        override: FormatOverride | None = None,
     ) -> Message:
         from core.responses import format_message  # ruff: ignore[import-outside-top-level]
 
         content = format_message(
             msg_type,
-            title    = title,
-            subtitle = subtitle,
-            footer   = footer,
-            override = override,
+            title=title,
+            subtitle=subtitle,
+            footer=footer,
+            override=override,
         )
 
         if reply:
             if delete_after is not None:
                 return await self.reply(
-                    content          = content,
-                    delete_after     = delete_after,
-                    allowed_mentions = mentions or AllowedMentions.all(),
+                    content=content,
+                    delete_after=delete_after,
+                    allowed_mentions=mentions or AllowedMentions.all(),
                 )
 
             return await self.reply(
-                content          = content,
-                allowed_mentions = mentions or AllowedMentions.all(),
+                content=content,
+                allowed_mentions=mentions or AllowedMentions.all(),
             )
 
         if delete_after is not None:
             return await self.send(
-                content          = content,
-                delete_after     = delete_after,
-                allowed_mentions = mentions or AllowedMentions.all(),
+                content=content,
+                delete_after=delete_after,
+                allowed_mentions=mentions or AllowedMentions.all(),
             )
 
         return await self.send(
-            content          = content,
-            allowed_mentions = mentions or AllowedMentions.all(),
+            content=content,
+            allowed_mentions=mentions or AllowedMentions.all(),
         )
 
     async def send_file(
         self,
-        content      : str | None = None,
+        content: str | None = None,
         /,
         *,
-        file_content : str,
-        file_name    : str,
+        file_content: str,
+        file_name: str,
     ) -> Message:
-        return await self.send(content = content, file = File(BytesIO(file_content.encode()), filename = file_name))
+        return await self.send(
+            content=content,
+            file=File(BytesIO(file_content.encode()), filename=file_name),
+        )
 
-    async def safe_send(self, content : str) -> Message:
+    async def safe_send(self, content: str) -> Message:
         if len(content) < 2000:
             return await self.send(content)
 
-        return await self.send_file(file_content = content, file_name = "content.txt")
+        return await self.send_file(file_content=content, file_name="content.txt")
 
-    async def send_button(self, callback : _Callback, /, *, restricted : bool = True) -> Message:
+    async def send_button(
+        self,
+        callback: _Callback,
+        /,
+        *,
+        restricted: bool = True,
+    ) -> Message:
         @final
         class _ViewButton(SimpleView):
             def __init__(self) -> None:
-                super().__init__(timeout = None)
-                self.callback   = callback
+                super().__init__(timeout=None)
+                self.callback = callback
                 self.restricted = restricted
 
-            @button(label = "Click me!")
-            async def btn_basic(self, interaction : Interaction, _button : Button[Self]) -> None:
-                if self.restricted and interaction.user not in interaction.client.developers:
+            @button(label="Click me!")
+            async def btn_basic(
+                self,
+                interaction: Interaction,
+                _button: Button[Self],
+            ) -> None:
+                if (
+                    self.restricted
+                    and interaction.user not in interaction.client.developers
+                ):
                     await interaction.response.send_message(
-                       f"{DENIED_EMOJI} **Go away.**\n"
-                        "You're not a bot owner!",
-                        ephemeral = True,
+                        f"{DENIED_EMOJI} **Go away.**\nYou're not a bot owner!",
+                        ephemeral=True,
                     )
                     return
 
@@ -136,45 +145,45 @@ class Context(BaseContext["Cordex"]):
                 except Exception as e:
                     if not interaction.response.is_done():
                         await interaction.response.send_message(
-                           f"{DENIED_EMOJI} **Error! :[**\n"
-                            "```py\n"
-                           f"{e}\n"
-                            "```",
-                            ephemeral = True,
+                            f"{DENIED_EMOJI} **Error! :[**\n```py\n{e}\n```",
+                            ephemeral=True,
                         )
                     else:
                         await interaction.followup.send(
-                           f"{DENIED_EMOJI} **Error! :[**\n"
-                            "```py\n"
-                           f"{e}\n"
-                            "```",
-                            ephemeral = True,
+                            f"{DENIED_EMOJI} **Error! :[**\n```py\n{e}\n```",
+                            ephemeral=True,
                         )
 
-        return await self.send(view = _ViewButton())
+        return await self.send(view=_ViewButton())
 
-    async def send_embed(self, embed : Embed, /) -> Message:
-        return await self.send(embed = embed)
+    async def send_embed(self, embed: Embed, /) -> Message:
+        return await self.send(embed=embed)
 
-    async def send_view(self, view : View | SimpleView | type[View | SimpleView], /) -> Message:
-        return await self.send(view = view if isinstance(view, View | SimpleView) else view())
+    async def send_view(
+        self,
+        view: View | SimpleView | type[View | SimpleView],
+        /,
+    ) -> Message:
+        return await self.send(
+            view=view if isinstance(view, View | SimpleView) else view(),
+        )
 
-    async def send_modal(self, modal : Modal, /) -> Message:
-        async def func(interaction : Interaction) -> None:
+    async def send_modal(self, modal: Modal, /) -> Message:
+        async def func(interaction: Interaction) -> None:
             await interaction.response.send_modal(modal)
 
         return await self.send_button(func)
 
     async def show_attrs(
         self,
-        target   : object,
-        check    : _Check | None = None,
+        target: object,
+        check: _Check | None = None,
         /,
         *,
-        dunders  : bool          = False,
-        privates : bool          = False,
+        dunders: bool = False,
+        privates: bool = False,
     ) -> Message:
-        def _filter(attribute : str) -> bool:
+        def _filter(attribute: str) -> bool:
             if attribute.startswith("__") and attribute.endswith("__"):
                 return dunders
             if attribute.startswith("_"):
@@ -183,18 +192,15 @@ class Context(BaseContext["Cordex"]):
 
         if check is not None:
             attributes = [
-                attribute for attribute in dir(target)
-                if _filter(attribute) and
-                check(cast("object", getattr_static(target, attribute)))
+                attribute
+                for attribute in dir(target)
+                if _filter(attribute)
+                and check(cast("object", getattr_static(target, attribute)))
             ]
         else:
             attributes = [attribute for attribute in dir(target) if _filter(attribute)]
 
-        output = (
-            "```py\n"
-           f"{",\n".join(attributes)}\n"
-            "```"
-        )
+        output = f"```py\n{',\n'.join(attributes)}\n```"
 
         if len(output) < 2000:
             return await self.send(output)
@@ -206,9 +212,12 @@ class Context(BaseContext["Cordex"]):
         ).replace(".", "/")
 
         filename = f"{module.split('/')[-1]}.py"
-        return await self.send_file(file_content = ",\n".join(attributes), file_name = filename)
+        return await self.send_file(
+            file_content=",\n".join(attributes),
+            file_name=filename,
+        )
 
-    async def show_def(self, target : _InspectableObject, /) -> Message:
+    async def show_def(self, target: _InspectableObject, /) -> Message:
         if isinstance(target, property):
             fget = target.fget
             if not fget:
@@ -219,7 +228,11 @@ class Context(BaseContext["Cordex"]):
         source = getsource(target)
 
         is_module = isinstance(target, ModuleType)
-        module = getattr(target, "__module__", target.__name__ if is_module else "global").replace(".", "/")
+        module = getattr(
+            target,
+            "__module__",
+            target.__name__ if is_module else "global",
+        ).replace(".", "/")
 
         if is_module:
             directory = f"```{module}```"
@@ -227,28 +240,23 @@ class Context(BaseContext["Cordex"]):
             qualified_name = getattr(target, "__qualname__", "object")
             directory = f"```{module}/{qualified_name}```"
 
-        definition = (
-           f"{directory}\n"
-            "```py\n"
-           f"{source}\n"
-            "```"
-        )
+        definition = f"{directory}\n```py\n{source}\n```"
 
         if len(definition) < 2000:
             return await self.send(definition)
 
         filename = f"{module.split('/')[-1]}.py"
-        return await self.send_file(directory, file_content = source, file_name = filename)
+        return await self.send_file(directory, file_content=source, file_name=filename)
 
 
 class Tree(CommandTree):
     @override
-    async def interaction_check(self, interaction : Interaction) -> bool:  # pyright: ignore[reportIncompatibleMethodOverride]
-        command   = interaction.command
-        client    = interaction.client
+    async def interaction_check(self, interaction: Interaction) -> bool:  # pyright: ignore[reportIncompatibleMethodOverride]
+        command = interaction.command
+        client = interaction.client
         blocklist = client.blocklist
-        guild     = interaction.guild
-        user      = interaction.user
+        guild = interaction.guild
+        user = interaction.user
 
         if isinstance(command, ContextMenu | None):
             return True
@@ -257,19 +265,19 @@ class Tree(CommandTree):
 
         if await blocklist.is_blocklisted(user):
             await interaction.response.send_message(
-               f"{DENIED_EMOJI} **Failed to run command!**\n"
+                f"{DENIED_EMOJI} **Failed to run command!**\n"
                 "You have been blocklisted from using this bot and all of its features.\n"
                 "-# Bad request. Contact support if this was a mistake.",
-                ephemeral = True,
+                ephemeral=True,
             )
             return False
 
         if guild and await blocklist.is_blocklisted(guild):
             await interaction.response.send_message(
-               f"{DENIED_EMOJI} **Failed to run command!**\n"
+                f"{DENIED_EMOJI} **Failed to run command!**\n"
                 "This guild has been blocklisted from using this bot and all of its features.\n"
                 "-# Bad request. Contact support if this was a mistake.",
-                ephemeral = True,
+                ephemeral=True,
             )
             return False
 
@@ -288,9 +296,9 @@ class Tree(CommandTree):
         if restriction is None:
             if is_restriction_required(command):
                 await interaction.response.send_message(
-                   f"{DENIED_EMOJI} **Failed to run command!**\n"
+                    f"{DENIED_EMOJI} **Failed to run command!**\n"
                     "This command requires restriction, but none have been configured.\n",
-                    ephemeral = True,
+                    ephemeral=True,
                 )
                 return False
             return True
@@ -299,13 +307,13 @@ class Tree(CommandTree):
             return True
 
         await interaction.response.send_message(
-           f"{DENIED_EMOJI} **Failed to run command!**\n"
+            f"{DENIED_EMOJI} **Failed to run command!**\n"
             "You are not authorized to run this command.\n"
             "-# Bad request.",
-            ephemeral = True,
+            ephemeral=True,
         )
         return False
 
 
-Interaction          = BaseInteraction["Cordex"]
+Interaction = BaseInteraction["Cordex"]
 ContextOrInteraction = Interaction | Context

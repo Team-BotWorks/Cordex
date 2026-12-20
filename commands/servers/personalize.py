@@ -56,28 +56,44 @@ type _ImageTypes = Literal["avatar", "banner"]
 
 type _StyleDetails = tuple[str, str, str | None]
 
-_FONT_DETAILS   : dict[DisplayNameFont, _StyleDetails]   = {
-    DisplayNameFont.cherry_bomb   : ("Sakura",      "Sakura font.",            SAKURA_FONT_EMOJI),
-    DisplayNameFont.chicle        : ("Jellybean",   "Jellybean font.",         JELLYBEAN_FONT_EMOJI),
-    DisplayNameFont.museo_moderno : ("Modern",      "Modern font.",            MODERN_FONT_EMOJI),
-    DisplayNameFont.neo_castel    : ("Medieval",    "Medieval font.",          MEDIEVAL_FONT_EMOJI),
-    DisplayNameFont.pixelify      : ("8Bit",        "8Bit font.",              EIGHTBIT_FONT_EMOJI),
-    DisplayNameFont.sinistre      : ("Vampyre",     "Vampyre font.",           VAMPYRE_FONT_EMOJI),
-    DisplayNameFont.default       : ("GG Sans",     "Discord's GG Sans font.", GG_SANS_FONT_EMOJI),
-    DisplayNameFont.zilla_slab    : ("Tempo",       "Tempo font.",             TEMPO_FONT_EMOJI),
-    DisplayNameFont.playpen_sans  : ("Monkey Bars", "Monkey Bars font.",       MONKEY_BARS_FONT_EMOJI),
-    DisplayNameFont.orbitron      : ("Mainframe",   "Mainframe font.",         MAINFRAME_FONT_EMOJI),
-    DisplayNameFont.new_rocker    : ("Headbang",    "Headbang font.",          HEADBANG_FONT_EMOJI),
-    DisplayNameFont.kalam         : ("Journal",     "Journal font.",           JOURNAL_FONT_EMOJI),
+_FONT_DETAILS: dict[DisplayNameFont, _StyleDetails] = {
+    DisplayNameFont.cherry_bomb: ("Sakura", "Sakura font.", SAKURA_FONT_EMOJI),
+    DisplayNameFont.chicle: ("Jellybean", "Jellybean font.", JELLYBEAN_FONT_EMOJI),
+    DisplayNameFont.museo_moderno: ("Modern", "Modern font.", MODERN_FONT_EMOJI),
+    DisplayNameFont.neo_castel: ("Medieval", "Medieval font.", MEDIEVAL_FONT_EMOJI),
+    DisplayNameFont.pixelify: ("8Bit", "8Bit font.", EIGHTBIT_FONT_EMOJI),
+    DisplayNameFont.sinistre: ("Vampyre", "Vampyre font.", VAMPYRE_FONT_EMOJI),
+    DisplayNameFont.default: ("GG Sans", "Discord's GG Sans font.", GG_SANS_FONT_EMOJI),
+    DisplayNameFont.zilla_slab: ("Tempo", "Tempo font.", TEMPO_FONT_EMOJI),
+    DisplayNameFont.playpen_sans: (
+        "Monkey Bars",
+        "Monkey Bars font.",
+        MONKEY_BARS_FONT_EMOJI,
+    ),
+    DisplayNameFont.orbitron: ("Mainframe", "Mainframe font.", MAINFRAME_FONT_EMOJI),
+    DisplayNameFont.new_rocker: ("Headbang", "Headbang font.", HEADBANG_FONT_EMOJI),
+    DisplayNameFont.kalam: ("Journal", "Journal font.", JOURNAL_FONT_EMOJI),
 }
-_EFFECT_DETAILS : dict[DisplayNameEffect, _StyleDetails] = {
-    DisplayNameEffect.solid    : ("Solid",    "1 color with no effect.",                                             None),
-    DisplayNameEffect.gradient : ("Gradient", "1-5 colors with a static gradient.",                                  None),
-    DisplayNameEffect.neon     : ("Neon",     "1 color with a neon glow.",                                           None),
-    DisplayNameEffect.toon     : ("Toon",     "1 color with a subtle vertical gradient and stroke around the name.", None),
-    DisplayNameEffect.pop      : ("Pop",      "1 color with a colored dropshadow.",                                  None),
-    DisplayNameEffect.prism    : ("Prism",    "1-5 colors with a horizontally-moving gradient.",                     None),
-    DisplayNameEffect.gummy    : ("Gummy",    "1-5 colors that squash and stretch.",                                 None),
+_EFFECT_DETAILS: dict[DisplayNameEffect, _StyleDetails] = {
+    DisplayNameEffect.solid: ("Solid", "1 color with no effect.", None),
+    DisplayNameEffect.gradient: (
+        "Gradient",
+        "1-5 colors with a static gradient.",
+        None,
+    ),
+    DisplayNameEffect.neon: ("Neon", "1 color with a neon glow.", None),
+    DisplayNameEffect.toon: (
+        "Toon",
+        "1 color with a subtle vertical gradient and stroke around the name.",
+        None,
+    ),
+    DisplayNameEffect.pop: ("Pop", "1 color with a colored dropshadow.", None),
+    DisplayNameEffect.prism: (
+        "Prism",
+        "1-5 colors with a horizontally-moving gradient.",
+        None,
+    ),
+    DisplayNameEffect.gummy: ("Gummy", "1-5 colors that squash and stretch.", None),
 }
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -85,14 +101,18 @@ _EFFECT_DETAILS : dict[DisplayNameEffect, _StyleDetails] = {
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def _style_options(details : dict[DisplayNameFont, _StyleDetails] | dict[DisplayNameEffect, _StyleDetails]) -> list[SelectOption]:
+def _style_options(
+    details: dict[DisplayNameFont, _StyleDetails]
+    | dict[DisplayNameEffect, _StyleDetails],
+) -> list[SelectOption]:
     return [
         SelectOption(
-            label       = label,
-            value       = str(style.value),
-            description = description,
-            emoji       = emoji,
-        ) for style, (label, description, emoji) in details.items()
+            label=label,
+            value=str(style.value),
+            description=description,
+            emoji=emoji,
+        )
+        for style, (label, description, emoji) in details.items()
     ]
 
 
@@ -100,71 +120,77 @@ def _style_options(details : dict[DisplayNameFont, _StyleDetails] | dict[Display
 class _FontSelect(Select["_PersonalizationView"]):
     def __init__(self) -> None:
         super().__init__(
-            placeholder = "Select a font...",
-            options     = _style_options(_FONT_DETAILS),
+            placeholder="Select a font...",
+            options=_style_options(_FONT_DETAILS),
         )
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         if not self.view:
             return
 
-        await self.view.apply(interaction, font = DisplayNameFont(int(self.values[0])))
+        await self.view.apply(interaction, font=DisplayNameFont(int(self.values[0])))
 
 
 @final
 class _EffectSelect(Select["_PersonalizationView"]):
     def __init__(self) -> None:
         super().__init__(
-            placeholder = "Select an effect...",
-            options     = _style_options(_EFFECT_DETAILS),
+            placeholder="Select an effect...",
+            options=_style_options(_EFFECT_DETAILS),
         )
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         if not self.view:
             return
 
-        await self.view.apply(interaction, effect = DisplayNameEffect(int(self.values[0])))
+        await self.view.apply(
+            interaction,
+            effect=DisplayNameEffect(int(self.values[0])),
+        )
 
 
 @final
-class _ColorsModal(Modal, title = "Editing Effect Colors"):
-    def __init__(self, view : _PersonalizationView) -> None:
+class _ColorsModal(Modal, title="Editing Effect Colors"):
+    def __init__(self, view: _PersonalizationView) -> None:
         super().__init__()
         self.view = view
 
         self._pickers = [
             ColorPicker[Self](
-                required = i == 0,
-                default  = view.name_colors[i] if i < len(view.name_colors) else None,
-            ) for i in range(5)
+                required=i == 0,
+                default=view.name_colors[i] if i < len(view.name_colors) else None,
+            )
+            for i in range(5)
         ]
 
-        for i, picker in enumerate(self._pickers, start = 1):
+        for i, picker in enumerate(self._pickers, start=1):
             self.add_item(
                 Label[Self](
-                    text        = f"Color {i}",
-                    description =  "Used by every effect." if i == 1 else "Only for Prism, Gradient, and Gummy.",
-                    component   = picker,
+                    text=f"Color {i}",
+                    description="Used by every effect."
+                    if i == 1
+                    else "Only for Prism, Gradient, and Gummy.",
+                    component=picker,
                 ),
             )
 
     @override
-    async def on_submit(self, interaction : Interaction) -> None:
+    async def on_submit(self, interaction: Interaction) -> None:
         await self.view.apply(
             interaction,
-            colors = [picker.value for picker in self._pickers if picker.value],
+            colors=[picker.value for picker in self._pickers if picker.value],
         )
 
 
 @final
 class _ColorsButton(Button["_PersonalizationView"]):
     def __init__(self) -> None:
-        super().__init__(label = "Edit Effect Colors")
+        super().__init__(label="Edit Effect Colors")
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         if not self.view:
             return
 
@@ -173,22 +199,22 @@ class _ColorsButton(Button["_PersonalizationView"]):
 
 @final
 class _ImageModal(Modal):
-    def __init__(self, view : _PersonalizationView, target : _ImageTypes) -> None:
-        super().__init__(title = f"Editing {target.title()}")
-        self.view   = view
+    def __init__(self, view: _PersonalizationView, target: _ImageTypes) -> None:
+        super().__init__(title=f"Editing {target.title()}")
+        self.view = view
         self.target = target
 
         self._upload = FileUpload[Self]()
-        self.upload  = Label[Self](
-            text        = target.title(),
-            description = f"The new {target} image (PNG, JPG, or GIF).",
-            component   = self._upload,
+        self.upload = Label[Self](
+            text=target.title(),
+            description=f"The new {target} image (PNG, JPG, or GIF).",
+            component=self._upload,
         )
 
         self.add_item(self.upload)
 
     @override
-    async def on_submit(self, interaction : Interaction) -> None:
+    async def on_submit(self, interaction: Interaction) -> None:
         guild = interaction.guild
         if not guild:
             return
@@ -202,34 +228,38 @@ class _ImageModal(Modal):
         try:
             data = await attachment.read()
             if self.target == "avatar":
-                member = await me.edit(avatar = data)
+                member = await me.edit(avatar=data)
             else:
-                member = await me.edit(banner = data)
+                member = await me.edit(banner=data)
         except HTTPException:
-            await send_bad_operation(interaction, title = f"set {self.target}")
+            await send_bad_operation(interaction, title=f"set {self.target}")
             return
 
         if not member:
             return
 
         if self.target == "avatar":
-            self.view.avatar_url = member.guild_avatar.url if member.guild_avatar else None
+            self.view.avatar_url = (
+                member.guild_avatar.url if member.guild_avatar else None
+            )
         if self.target == "banner":
-            self.view.banner_url = member.guild_banner.url if member.guild_banner else None
+            self.view.banner_url = (
+                member.guild_banner.url if member.guild_banner else None
+            )
 
         self.view.update_pages()
 
-        await interaction.response.edit_message(view = self.view)
+        await interaction.response.edit_message(view=self.view)
 
 
 @final
 class _ImageButton(Button["_PersonalizationView"]):
-    def __init__(self, target : _ImageTypes) -> None:
-        super().__init__(label = f"Edit {target.title()}")
-        self.target : _ImageTypes = target
+    def __init__(self, target: _ImageTypes) -> None:
+        super().__init__(label=f"Edit {target.title()}")
+        self.target: _ImageTypes = target
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         if not self.view:
             return
 
@@ -237,28 +267,28 @@ class _ImageButton(Button["_PersonalizationView"]):
 
 
 @final
-class _BioModal(Modal, title = "Editing Biography"):
-    def __init__(self, view : _PersonalizationView) -> None:
+class _BioModal(Modal, title="Editing Biography"):
+    def __init__(self, view: _PersonalizationView) -> None:
         super().__init__()
         self.view = view
 
         self._bio = TextInput[Self](
-            style       = TextStyle.paragraph,
-            placeholder = "Write a short biography...",
-            default     = view.biography or view.default_biography,
-            required    = False,
-            max_length  = 300,
+            style=TextStyle.paragraph,
+            placeholder="Write a short biography...",
+            default=view.biography or view.default_biography,
+            required=False,
+            max_length=300,
         )
-        self.bio  = Label[Self](
-            text        = "Biography",
-            description = "The bot's server biography. Leave blank to remove it.",
-            component   = self._bio,
+        self.bio = Label[Self](
+            text="Biography",
+            description="The bot's server biography. Leave blank to remove it.",
+            component=self._bio,
         )
 
         self.add_item(self.bio)
 
     @override
-    async def on_submit(self, interaction : Interaction) -> None:
+    async def on_submit(self, interaction: Interaction) -> None:
         guild = interaction.guild
         if not guild:
             return
@@ -272,30 +302,30 @@ class _BioModal(Modal, title = "Editing Biography"):
         if biography is not None and (violation := find_violation(biography)):
             await send_bad_argument(
                 interaction,
-                title    = "set biography",
-                subtitle = {"biography" : violation},
+                title="set biography",
+                subtitle={"biography": violation},
             )
             return
 
         try:
-            await me.edit(bio = biography)
+            await me.edit(bio=biography)
         except HTTPException:
-            await send_bad_operation(interaction, title = "set biography")
+            await send_bad_operation(interaction, title="set biography")
             return
 
         self.view.biography = biography
         self.view.update_pages()
 
-        await interaction.response.edit_message(view = self.view)
+        await interaction.response.edit_message(view=self.view)
 
 
 @final
 class _BioButton(Button["_PersonalizationView"]):
     def __init__(self) -> None:
-        super().__init__(label = "Edit Biography")
+        super().__init__(label="Edit Biography")
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         if not self.view:
             return
 
@@ -306,67 +336,67 @@ class _BioButton(Button["_PersonalizationView"]):
 class _PersonalizationView(NamedPaginator):
     def __init__(
         self,
-        style             : DisplayNameStyles | None,
+        style: DisplayNameStyles | None,
         *,
-        avatar_url        : str               | None,
-        banner_url        : str               | None,
-        biography         : str               | None,
-        default_biography : str,
+        avatar_url: str | None,
+        banner_url: str | None,
+        biography: str | None,
+        default_biography: str,
     ) -> None:
-        self.name_font         = style.font         if style else DisplayNameFont.default
-        self.name_effect       = style.effect       if style else DisplayNameEffect.solid
-        self.name_colors       = list(style.colors) if style else []
-        self.avatar_url        = avatar_url
-        self.banner_url        = banner_url
-        self.biography         = biography
+        self.name_font = style.font if style else DisplayNameFont.default
+        self.name_effect = style.effect if style else DisplayNameEffect.solid
+        self.name_colors = list(style.colors) if style else []
+        self.avatar_url = avatar_url
+        self.banner_url = banner_url
+        self.biography = biography
         self.default_biography = default_biography
 
-        self.font_select      = _FontSelect()
-        self.effect_select    = _EffectSelect()
-        self.color_button     = _ColorsButton()
-        self.avatar_button    = _ImageButton("avatar")
-        self.banner_button    = _ImageButton("banner")
+        self.font_select = _FontSelect()
+        self.effect_select = _EffectSelect()
+        self.color_button = _ColorsButton()
+        self.avatar_button = _ImageButton("avatar")
+        self.banner_button = _ImageButton("banner")
         self.biography_button = _BioButton()
 
         self.reset_handler = ResetHandler(
-            candidates = self._reset_candidates,
-            apply      = self._reset_apply,
-            refresh    = self.update_pages,
+            candidates=self._reset_candidates,
+            apply=self._reset_apply,
+            refresh=self.update_pages,
         )
 
-        self.style_reset_button     = ResetButton("Name Style", self.reset_handler)
-        self.media_reset_button     = ResetButton("Avatar & Banner", self.reset_handler)
+        self.style_reset_button = ResetButton("Name Style", self.reset_handler)
+        self.media_reset_button = ResetButton("Avatar & Banner", self.reset_handler)
         self.biography_reset_button = ResetButton("Biography", self.reset_handler)
 
         initial_pages = [
             PageData(
-                name        = "Name Style",
-                emoji       = MEMBER_EMOJI,
-                description = "Personalize my display name style's font, effect, and colors.",
-                content     = [],
+                name="Name Style",
+                emoji=MEMBER_EMOJI,
+                description="Personalize my display name style's font, effect, and colors.",
+                content=[],
             ),
             PageData(
-                name        = "Avatar & Banner",
-                emoji       = MEDIA_EMOJI,
-                description = "Personalize my avatar and banner.",
-                content     = [],
+                name="Avatar & Banner",
+                emoji=MEDIA_EMOJI,
+                description="Personalize my avatar and banner.",
+                content=[],
             ),
             PageData(
-                name        = "Biography",
-                emoji       = QUERY_EMOJI,
-                description = "Personalize my biography.",
-                content     = [],
+                name="Biography",
+                emoji=QUERY_EMOJI,
+                description="Personalize my biography.",
+                content=[],
             ),
         ]
 
-        super().__init__(initial_pages, container = True)
+        super().__init__(initial_pages, container=True)
         self.update_pages()
 
-    def _reset_candidates(self, category : str) -> list[ResetCandidate]:
+    def _reset_candidates(self, category: str) -> list[ResetCandidate]:
         match category:
             case "Name Style":
                 return [
-                    ("font",   "Font",   self.name_font   != DisplayNameFont.default),
+                    ("font", "Font", self.name_font != DisplayNameFont.default),
                     ("effect", "Effect", self.name_effect != DisplayNameEffect.solid),
                     ("colors", "Colors", bool(self.name_colors)),
                 ]
@@ -380,7 +410,7 @@ class _PersonalizationView(NamedPaginator):
             case _:
                 return []
 
-    async def _reset_apply(self, interaction : Interaction, keys : set[str]) -> None:
+    async def _reset_apply(self, interaction: Interaction, keys: set[str]) -> None:
         guild = interaction.guild
         if not guild:
             return
@@ -390,9 +420,9 @@ class _PersonalizationView(NamedPaginator):
             return
 
         if keys & {"font", "effect", "colors"}:
-            font   = DisplayNameFont.default if "font"   in keys else self.name_font
+            font = DisplayNameFont.default if "font" in keys else self.name_font
             effect = DisplayNameEffect.solid if "effect" in keys else self.name_effect
-            colors = []                      if "colors" in keys else list(self.name_colors)
+            colors = [] if "colors" in keys else list(self.name_colors)
 
             if effect not in {
                 DisplayNameEffect.prism,
@@ -402,30 +432,30 @@ class _PersonalizationView(NamedPaginator):
                 colors = colors[:1]
 
             await me.edit(
-                display_name_font   = font,
-                display_name_effect = effect,
-                display_name_colors = [*colors],
+                display_name_font=font,
+                display_name_effect=effect,
+                display_name_colors=[*colors],
             )
-            self.name_font   = font
+            self.name_font = font
             self.name_effect = effect
             self.name_colors = colors
         if "avatar" in keys:
-            await me.edit(avatar = None)
+            await me.edit(avatar=None)
             self.avatar_url = None
         if "banner" in keys:
-            await me.edit(banner = None)
+            await me.edit(banner=None)
             self.banner_url = None
         if "biography" in keys:
-            await me.edit(bio = None)
+            await me.edit(bio=None)
             self.biography = None
 
     async def apply(
         self,
-        interaction : Interaction,
+        interaction: Interaction,
         *,
-        font        : DisplayNameFont   | None = None,
-        effect      : DisplayNameEffect | None = None,
-        colors      : list[Color]       | None = None,
+        font: DisplayNameFont | None = None,
+        effect: DisplayNameEffect | None = None,
+        colors: list[Color] | None = None,
     ) -> None:
         guild = interaction.guild
         if not guild:
@@ -435,8 +465,8 @@ class _PersonalizationView(NamedPaginator):
         if not me:
             return
 
-        font       = font   if font   is not None else self.name_font
-        effect     = effect if effect is not None else self.name_effect
+        font = font if font is not None else self.name_font
+        effect = effect if effect is not None else self.name_effect
         color_list = colors if colors is not None else self.name_colors
 
         multi_color = effect in {
@@ -452,8 +482,10 @@ class _PersonalizationView(NamedPaginator):
             if colors is not None:
                 await send_bad_argument(
                     interaction,
-                    title    = "set display name style",
-                    subtitle = {"colors" : "Only Prism, Gradient, and Gummy accept multiple colors."},
+                    title="set display name style",
+                    subtitle={
+                        "colors": "Only Prism, Gradient, and Gummy accept multiple colors.",
+                    },
                 )
                 return
 
@@ -461,24 +493,26 @@ class _PersonalizationView(NamedPaginator):
 
         try:
             await me.edit(
-                display_name_font   = font,
-                display_name_effect = effect,
-                display_name_colors = [*color_list],
+                display_name_font=font,
+                display_name_effect=effect,
+                display_name_colors=[*color_list],
             )
         except HTTPException:
-            await send_bad_operation(interaction, title = "set display name style")
+            await send_bad_operation(interaction, title="set display name style")
             return
 
-        self.name_font   = font
+        self.name_font = font
         self.name_effect = effect
         self.name_colors = color_list
 
         self.update_pages()
 
-        await interaction.response.edit_message(view = self)
+        await interaction.response.edit_message(view=self)
 
     def update_pages(self) -> None:
-        colors = "-".join(f"`{color.value:06X}`" for color in self.name_colors) or "None"
+        colors = (
+            "-".join(f"`{color.value:06X}`" for color in self.name_colors) or "None"
+        )
 
         for option in self.font_select.options:
             option.default = option.value == str(self.name_font.value)
@@ -488,87 +522,75 @@ class _PersonalizationView(NamedPaginator):
 
         s = "s" if len(self.name_colors) > 1 else ""
         txt_colors = (
-           f"**Color{s}**\n"
-           f"{colors}\n"
+            f"**Color{s}**\n"
+            f"{colors}\n"
             "Set one color, or up to five for Prism, Gradient, and Gummy."
         )
 
         txt_avatar = (
-            (
-                f"**Avatar**\n"
-                f"[View current avatar.]({self.avatar_url})"
-            ) if self.avatar_url else (
-                "**Avatar**\n"
-                "No server avatar is set."
-            )
+            (f"**Avatar**\n[View current avatar.]({self.avatar_url})")
+            if self.avatar_url
+            else ("**Avatar**\nNo server avatar is set.")
         )
 
         txt_banner = (
-            (
-                f"**Banner**\n"
-                f"[View current banner.]({self.banner_url})"
-            ) if self.banner_url else (
-                "**Banner**\n"
-                "No server banner is set."
-            )
+            (f"**Banner**\n[View current banner.]({self.banner_url})")
+            if self.banner_url
+            else ("**Banner**\nNo server banner is set.")
         )
 
         biography = self.biography or self.default_biography
         txt_biography = (
-            (
-                "**Biography**\n"
-                f">>> {biography}"
-            ) if biography else (
-                "**Biography**\n"
-                "No server biography is set."
-            )
+            (f"**Biography**\n>>> {biography}")
+            if biography
+            else ("**Biography**\nNo server biography is set.")
         )
 
         self.style_reset_button.disabled = not (
-            self.name_font      != DisplayNameFont.default
+            self.name_font != DisplayNameFont.default
             or self.name_effect != DisplayNameEffect.solid
             or self.name_colors
         )
-        self.media_reset_button.disabled     = not (self.avatar_url or self.banner_url)
+        self.media_reset_button.disabled = not (self.avatar_url or self.banner_url)
         self.biography_reset_button.disabled = not self.biography
 
         self.pages = [
             PageData(
-                name        = "Name Style",
-                emoji       = MEMBER_EMOJI,
-                description = "Personalize my display name style's font, effect, and colors.",
-                content     = [
-                    Section("# Name Style", accessory = self.style_reset_button),
+                name="Name Style",
+                emoji=MEMBER_EMOJI,
+                description="Personalize my display name style's font, effect, and colors.",
+                content=[
+                    Section("# Name Style", accessory=self.style_reset_button),
                     TextDisplay("**Font**"),
                     ActionRow(self.font_select),
                     TextDisplay("**Effect**"),
                     ActionRow(self.effect_select),
-                    Section(txt_colors, accessory = self.color_button),
+                    Section(txt_colors, accessory=self.color_button),
                 ],
             ),
             PageData(
-                name        = "Avatar & Banner",
-                emoji       = MEDIA_EMOJI,
-                description = "Personalize my avatar and banner.",
-                content     = [
-                    Section("# Avatar & Banner", accessory = self.media_reset_button),
-                    Section(txt_avatar, accessory = self.avatar_button),
-                    Section(txt_banner, accessory = self.banner_button),
+                name="Avatar & Banner",
+                emoji=MEDIA_EMOJI,
+                description="Personalize my avatar and banner.",
+                content=[
+                    Section("# Avatar & Banner", accessory=self.media_reset_button),
+                    Section(txt_avatar, accessory=self.avatar_button),
+                    Section(txt_banner, accessory=self.banner_button),
                 ],
             ),
             PageData(
-                name        = "Biography",
-                emoji       = QUERY_EMOJI,
-                description = "Personalize my biography.",
-                content     = [
-                    Section("# Biography", accessory = self.biography_reset_button),
-                    Section(txt_biography, accessory = self.biography_button),
+                name="Biography",
+                emoji=QUERY_EMOJI,
+                description="Personalize my biography.",
+                content=[
+                    Section("# Biography", accessory=self.biography_reset_button),
+                    Section(txt_biography, accessory=self.biography_button),
                 ],
             ),
         ]
 
 
-async def run_server_personalize(interaction : Interaction) -> None:
+async def run_server_personalize(interaction: Interaction) -> None:
     """
     Personalize Cordex's avatar, banner, biography, and display name style.
 
@@ -585,7 +607,7 @@ async def run_server_personalize(interaction : Interaction) -> None:
     if not me:
         return
 
-    biography         = await interaction.client.get_biography(guild, fallback = False)
+    biography = await interaction.client.get_biography(guild, fallback=False)
     default_biography = (await interaction.client.application_info()).description
 
     avatar = me.guild_avatar
@@ -593,11 +615,11 @@ async def run_server_personalize(interaction : Interaction) -> None:
 
     view = _PersonalizationView(
         me.display_name_styles,
-        avatar_url        = avatar.url if avatar else None,
-        banner_url        = banner.url if banner else None,
-        biography         = biography,
-        default_biography = default_biography,
+        avatar_url=avatar.url if avatar else None,
+        banner_url=banner.url if banner else None,
+        biography=biography,
+        default_biography=default_biography,
     )
     view.user = interaction.user
-    await interaction.response.send_message(view = view)
+    await interaction.response.send_message(view=view)
     view.message = await interaction.original_response()

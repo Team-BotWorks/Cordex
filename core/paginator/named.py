@@ -24,7 +24,7 @@ from core.exceptions import DependentParameterError, send_bad_operation
 __all__ = ["NamedPaginator", "PageData"]
 
 
-@dataclass(slots = True)
+@dataclass(slots=True)
 class PageData:
     """
     A page to be used in a NamedPaginator.
@@ -41,10 +41,10 @@ class PageData:
         The description displayed under the page's select option.
     """
 
-    name        : str
-    content     : list[str | Item[NamedPaginator]]
-    emoji       : str | Emoji | PartialEmoji | None = None
-    description : str                        | None = None
+    name: str
+    content: list[str | Item[NamedPaginator]]
+    emoji: str | Emoji | PartialEmoji | None = None
+    description: str | None = None
 
 
 type _ItemsList = list[Item[NamedPaginator]]
@@ -56,22 +56,23 @@ type _ItemsList = list[Item[NamedPaginator]]
 
 @final
 class _PageSelect(Select["NamedPaginator"]):
-    def __init__(self, paginator : NamedPaginator) -> None:
+    def __init__(self, paginator: NamedPaginator) -> None:
         super().__init__(
-            options = [
+            options=[
                 SelectOption(
-                    label       = page.name,
-                    value       = str(i),
-                    description = page.description,
-                    emoji       = page.emoji,
-                    default     = i == paginator.current_page,
-                ) for i, page in enumerate(paginator.pages)
+                    label=page.name,
+                    value=str(i),
+                    description=page.description,
+                    emoji=page.emoji,
+                    default=i == paginator.current_page,
+                )
+                for i, page in enumerate(paginator.pages)
             ],
         )
         self.paginator = paginator
 
     @override
-    async def callback(self, interaction : Interaction) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
+    async def callback(self, interaction: Interaction) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
         await self.paginator._turn(interaction, int(self.values[0]))
 
 
@@ -104,20 +105,20 @@ class NamedPaginator(InteractiveView):
 
     def __init__(
         self,
-        data      : list[PageData],
+        data: list[PageData],
         /,
         *,
-        color     : Color            | None = None,
-        container : bool                    = False,
-        force     : bool                    = False,
-        timeout   : int | NOT_PASSED | None = NOT_PASSED,
+        color: Color | None = None,
+        container: bool = False,
+        force: bool = False,
+        timeout: int | NOT_PASSED | None = NOT_PASSED,
     ) -> None:
-        super().__init__(timeout = timeout if timeout is not NOT_PASSED else 600)
-        self._data      : list[PageData]          = data
-        self._color     : Color            | None = color
-        self._container : bool                    = container
-        self._force     : bool                    = force
-        self._timeout   : int | NOT_PASSED | None = timeout
+        super().__init__(timeout=timeout if timeout is not NOT_PASSED else 600)
+        self._data: list[PageData] = data
+        self._color: Color | None = color
+        self._container: bool = container
+        self._force: bool = force
+        self._timeout: int | NOT_PASSED | None = timeout
 
         if len(data) == 1:
             error = "data must contain more than one page"
@@ -127,13 +128,13 @@ class NamedPaginator(InteractiveView):
             error = "data cannot contain more than 25 pages"
             raise ValueError(error)
 
-        self._pages       : list[PageData] = data
-        self.current_page : int            = 0
+        self._pages: list[PageData] = data
+        self.current_page: int = 0
 
-        self._above_items : _ItemsList = []
-        self._over_items  : _ItemsList = []
-        self._under_items : _ItemsList = []
-        self._below_items : _ItemsList = []
+        self._above_items: _ItemsList = []
+        self._over_items: _ItemsList = []
+        self._under_items: _ItemsList = []
+        self._below_items: _ItemsList = []
 
         if color and not container:
             parameter_1 = "color"
@@ -148,7 +149,7 @@ class NamedPaginator(InteractiveView):
         return self._pages
 
     @pages.setter
-    def pages(self, value : list[PageData]) -> None:
+    def pages(self, value: list[PageData]) -> None:
         if len(value) > 25:
             error = "pages cannot contain more than 25 pages"
             raise ValueError(error)
@@ -165,8 +166,8 @@ class NamedPaginator(InteractiveView):
         if self._timeout is not NOT_PASSED and not self.message:
             warn(
                 "timeout was passed but there is no message to edit.",
-                category   = UserWarning,
-                stacklevel = 2,
+                category=UserWarning,
+                stacklevel=2,
             )
 
         if self.timeout is not None:
@@ -176,7 +177,7 @@ class NamedPaginator(InteractiveView):
     # add_above
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def add_above(self, *items : Item[Self]) -> None:
+    def add_above(self, *items: Item[Self]) -> None:
         """
         Add items above the paginator.
 
@@ -192,7 +193,7 @@ class NamedPaginator(InteractiveView):
     # add_over
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def add_over(self, *items : Item[Self]) -> None:
+    def add_over(self, *items: Item[Self]) -> None:
         """
         Add items over the title of the paginator.
 
@@ -208,7 +209,7 @@ class NamedPaginator(InteractiveView):
     # add_under
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def add_under(self, *items : Item[Self]) -> None:
+    def add_under(self, *items: Item[Self]) -> None:
         """
         Add items under the footer of the paginator.
 
@@ -224,7 +225,7 @@ class NamedPaginator(InteractiveView):
     # add_below
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def add_below(self, *items : Item[Self]) -> None:
+    def add_below(self, *items: Item[Self]) -> None:
         """
         Add items below the paginator.
 
@@ -247,16 +248,15 @@ class NamedPaginator(InteractiveView):
 
         page = self.pages[self.current_page]
 
-        page_items : _ItemsList = []
+        page_items: _ItemsList = []
 
         if self._force:
             page_items = [
-                TextDisplay(item)
-                if isinstance(item, str) else item
+                TextDisplay(item) if isinstance(item, str) else item
                 for item in page.content
             ]
         else:
-            accumulated : list[str] = []
+            accumulated: list[str] = []
 
             for item in page.content:
                 if isinstance(item, str):
@@ -270,7 +270,7 @@ class NamedPaginator(InteractiveView):
             if accumulated:
                 page_items.append(TextDisplay("\n".join(accumulated)))
 
-        items : _ItemsList = [*self._over_items, *page_items, Separator()]
+        items: _ItemsList = [*self._over_items, *page_items, Separator()]
 
         if len(self.pages) >= 2:
             items.append(ActionRow(_PageSelect(self)))
@@ -278,7 +278,7 @@ class NamedPaginator(InteractiveView):
         items.extend(self._under_items)
 
         if self._container:
-            self.add_item(Container(*items, color = self._color))
+            self.add_item(Container(*items, color=self._color))
         else:
             self.append_items(items)
 
@@ -288,7 +288,7 @@ class NamedPaginator(InteractiveView):
     # turn
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def _turn(self, interaction : Interaction, target : int) -> None:
+    async def _turn(self, interaction: Interaction, target: int) -> None:
         if 0 <= target < len(self.pages):
             previous_page = self.current_page
 
@@ -297,12 +297,12 @@ class NamedPaginator(InteractiveView):
 
             try:
                 if interaction.response.is_done():
-                    await interaction.edit_original_response(view = self)
+                    await interaction.edit_original_response(view=self)
                 else:
-                    await interaction.response.edit_message(view = self)
+                    await interaction.response.edit_message(view=self)
             except Exception:
                 self.current_page = previous_page
                 self._render()
 
-                await send_bad_operation(interaction, title = "turn page")
+                await send_bad_operation(interaction, title="turn page")
                 raise

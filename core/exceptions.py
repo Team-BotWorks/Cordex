@@ -17,6 +17,7 @@ from .utilities import format_table
 class UnconfiguredQuarantine(CheckFailure):
     """The exception raised when a user tries to run a quarantine command, but the server has not configured quarantine."""
 
+
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Internal
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -35,8 +36,10 @@ class DependentParameterError(Exception):
     /
     """
 
-    def __init__(self, parameter : str, depends_on : str, /) -> None:
-        super().__init__(f"Parameter '{parameter}' is dependent on parameter '{depends_on}'")
+    def __init__(self, parameter: str, depends_on: str, /) -> None:
+        super().__init__(
+            f"Parameter '{parameter}' is dependent on parameter '{depends_on}'",
+        )
 
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -45,12 +48,12 @@ class DependentParameterError(Exception):
 
 
 async def send_bad_operation(
-    target   : ContextOrInteraction,
+    target: ContextOrInteraction,
     /,
     *,
-    title    : str = "run command",
-    subtitle : str = "An exception occurred while processing this request",
-    footer   : str = "Bad operation",
+    title: str = "run command",
+    subtitle: str = "An exception occurred while processing this request",
+    footer: str = "Bad operation",
 ) -> Message | None:
     """
     Warn a user when an operation executed fails.
@@ -76,10 +79,11 @@ async def send_bad_operation(
     return await format_send(
         target,
         MessageType.error,
-        title    = title,
-        subtitle = subtitle,
-        footer   = footer,
+        title=title,
+        subtitle=subtitle,
+        footer=footer,
     )
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Bad Request Exception
@@ -87,12 +91,12 @@ async def send_bad_operation(
 
 
 async def send_bad_request(
-    target   : ContextOrInteraction,
+    target: ContextOrInteraction,
     /,
     *,
-    title    : str = "run command",
-    subtitle : str = "The requested operation is invalid",
-    footer   : str = "Bad request",
+    title: str = "run command",
+    subtitle: str = "The requested operation is invalid",
+    footer: str = "Bad request",
 ) -> Message | None:
     """
     Warn a user when they request an invalid operation.
@@ -118,10 +122,11 @@ async def send_bad_request(
     return await format_send(
         target,
         MessageType.warning,
-        title    = title,
-        subtitle = subtitle,
-        footer   = footer,
+        title=title,
+        subtitle=subtitle,
+        footer=footer,
     )
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Bad Argument Exception
@@ -129,12 +134,12 @@ async def send_bad_request(
 
 
 async def send_bad_argument(
-    target   : ContextOrInteraction,
+    target: ContextOrInteraction,
     /,
     *,
-    title    : str = "run command",
-    subtitle : dict[str | tuple[str, ...] | None, str] | str,
-    footer   : str = "Bad argument",
+    title: str = "run command",
+    subtitle: dict[str | tuple[str, ...] | None, str] | str,
+    footer: str = "Bad argument",
 ) -> Message | None:
     """
     Warn a user when they pass one or more invalid arguments.
@@ -166,25 +171,25 @@ async def send_bad_argument(
         The formatted and sent message. Possibly `None` if `target` is `Interaction`.
     """
     if isinstance(subtitle, str):
-        subtitle = {None : subtitle}
+        subtitle = {None: subtitle}
 
-    argument_none  : str | None     = subtitle.pop(None, None)
-    argument_table : dict[str, str] = {
-        ", ".join(argument)
-        if isinstance(argument, tuple) else argument : notice
+    argument_none: str | None = subtitle.pop(None, None)
+    argument_table: dict[str, str] = {
+        ", ".join(argument) if isinstance(argument, tuple) else argument: notice
         for argument, notice in subtitle.items()
         if argument is not None
     }
 
-    table = format_table(argument_table, padding = 0 if len(argument_table) == 1 else 1)
+    table = format_table(argument_table, padding=0 if len(argument_table) == 1 else 1)
     return await format_send(
         target,
         MessageType.warning,
-        title    = title,
-        subtitle = "\n".join(filter(None, (argument_none, table))),
-        footer   = footer,
-        override = FormatOverride(punctuation = PunctuationOverride(subtitle = False)),
+        title=title,
+        subtitle="\n".join(filter(None, (argument_none, table))),
+        footer=footer,
+        override=FormatOverride(punctuation=PunctuationOverride(subtitle=False)),
     )
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Unimplemented Command Exception
@@ -195,7 +200,7 @@ class UnimplementedCommand(CheckFailure):
     """The exception raised when a command is unimplemented."""
 
 
-async def send_unimplemented_command(target : ContextOrInteraction, /) -> Message | None:
+async def send_unimplemented_command(target: ContextOrInteraction, /) -> Message | None:
     """
     Warn a user when they run a command that is not implemented.
 
@@ -213,10 +218,11 @@ async def send_unimplemented_command(target : ContextOrInteraction, /) -> Messag
     return await format_send(
         target,
         MessageType.error,
-        title    = "run command",
-        subtitle = "This command is currently unimplemented",
-        footer   = "Bad request",
+        title="run command",
+        subtitle="This command is currently unimplemented",
+        footer="Bad request",
     )
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Bad Permissions Command Exception
@@ -231,7 +237,10 @@ class BadPermissionsCommand(CheckFailure):
     """The exception raised when a user runs a command they are not authorized to use."""
 
 
-async def send_bad_permissions_command(target : ContextOrInteraction, /) -> Message | None:
+async def send_bad_permissions_command(
+    target: ContextOrInteraction,
+    /,
+) -> Message | None:
     """
     Warn a user when they run a command when they are not authorized to do so.
 
@@ -249,10 +258,11 @@ async def send_bad_permissions_command(target : ContextOrInteraction, /) -> Mess
     return await format_send(
         target,
         MessageType.error,
-        title    = "run command",
-        subtitle = "You are not authorized to run this command",
-        footer   = "Bad request",
+        title="run command",
+        subtitle="You are not authorized to run this command",
+        footer="Bad request",
     )
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Bad Environment Guild Only Exception
@@ -263,7 +273,10 @@ class BadEnvironmentGuildOnly(CheckFailure):
     """The exception raised when a user runs a command in DMs when they must do so in a guild."""
 
 
-async def send_bad_environment_guildonly(target : ContextOrInteraction, /) -> Message | None:
+async def send_bad_environment_guildonly(
+    target: ContextOrInteraction,
+    /,
+) -> Message | None:
     """
     Warn a user when they run a command in DMs when they must do so in a guild.
 
@@ -281,10 +294,11 @@ async def send_bad_environment_guildonly(target : ContextOrInteraction, /) -> Me
     return await format_send(
         target,
         MessageType.warning,
-        title    = "run command",
-        subtitle = "This command can only be run in a guild",
-        footer   = "Bad environment",
+        title="run command",
+        subtitle="This command can only be run in a guild",
+        footer="Bad environment",
     )
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Bad Environment DMs Only Exception
@@ -295,7 +309,10 @@ class BadEnvironmentDMsOnly(CheckFailure):
     """The exception raised when a user runs a command in guild when they must do so in DMs."""
 
 
-async def send_bad_environment_dmsonly(target : ContextOrInteraction, /) -> Message | None:
+async def send_bad_environment_dmsonly(
+    target: ContextOrInteraction,
+    /,
+) -> Message | None:
     """
     Warn a user when they run a command in a guild when they must do so in DMs.
 
@@ -313,7 +330,7 @@ async def send_bad_environment_dmsonly(target : ContextOrInteraction, /) -> Mess
     return await format_send(
         target,
         MessageType.warning,
-        title    = "run command",
-        subtitle = "This command can only be run in DMs",
-        footer   = "Bad environment",
+        title="run command",
+        subtitle="This command can only be run in DMs",
+        footer="Bad environment",
     )

@@ -27,11 +27,11 @@ from .permissions import PermissionsFilter, run_role_permissions
 
 @final
 @guild_only
-@allowed_installs(guilds = True, users = False)
+@allowed_installs(guilds=True, users=False)
 class RoleCommands(
     GroupCog,
-    name        = "role",
-    description = "Role commands.",
+    name="role",
+    description="Role commands.",
 ):
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # /role compare Command
@@ -39,22 +39,22 @@ class RoleCommands(
 
     @requires_restriction
     @command(
-        name        = "compare",
-        description = "List all differing permissions for two selected roles.",
+        name="compare",
+        description="List all differing permissions for two selected roles.",
     )
     @rename(
-        role_1 = "role-1",
-        role_2 = "role-2",
+        role_1="role-1",
+        role_2="role-2",
     )
     @describe(
-        role_1 = "The first role to compare.",
-        role_2 = "The second role to compare.",
+        role_1="The first role to compare.",
+        role_2="The second role to compare.",
     )
     async def cmd_role_compare(
         self,
-        interaction : Interaction,
-        role_1      : Role,
-        role_2      : Role,
+        interaction: Interaction,
+        role_1: Role,
+        role_2: Role,
     ) -> None:
         await run_role_compare(interaction, role_1, role_2)
 
@@ -63,14 +63,14 @@ class RoleCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @command(
-        name        = "info",
-        description = "View information for a role.",
+        name="info",
+        description="View information for a role.",
     )
-    @describe(role = "The role to view information for.")
+    @describe(role="The role to view information for.")
     async def cmd_role_info(
         self,
-        interaction   : Interaction,
-        role          : Role,
+        interaction: Interaction,
+        role: Role,
     ) -> None:
         await run_role_info(interaction, role)
 
@@ -79,34 +79,34 @@ class RoleCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @command(
-        name        = "members",
-        description = "List members based on role possession and human/bot filtering.",
+        name="members",
+        description="List members based on role possession and human/bot filtering.",
     )
     @describe(
-        role          = "The role to view members or the lack thereof for.",
-        role_filter   = "Whether to check who has or who doesn't have the role selected. Defaults to \"member of\".",
-        person_filter = "Whether to show humans or bots. Defaults to both.",
+        role="The role to view members or the lack thereof for.",
+        role_filter='Whether to check who has or who doesn\'t have the role selected. Defaults to "member of".',
+        person_filter="Whether to show humans or bots. Defaults to both.",
     )
     @rename(
-        role_filter   = "role-filter",
-        person_filter = "person-filter",
+        role_filter="role-filter",
+        person_filter="person-filter",
     )
     @choices(
-        role_filter = [
-            Choice(name = "Member of",       value = "In"),
-            Choice(name = "Not a Member of", value = "Not In"),
+        role_filter=[
+            Choice(name="Member of", value="In"),
+            Choice(name="Not a Member of", value="Not In"),
         ],
-        person_filter = [
-            Choice(name = "Humans", value = "Humans"),
-            Choice(name = "Bots",   value = "Bots"),
+        person_filter=[
+            Choice(name="Humans", value="Humans"),
+            Choice(name="Bots", value="Bots"),
         ],
     )
     async def cmd_role_members(
         self,
-        interaction   : Interaction,
-        role          : Role,
-        role_filter   : RoleFilter   = "In",
-        person_filter : PersonFilter = "Both",
+        interaction: Interaction,
+        role: Role,
+        role_filter: RoleFilter = "In",
+        person_filter: PersonFilter = "Both",
     ) -> None:
         await run_role_members(interaction, role, role_filter, person_filter)
 
@@ -116,28 +116,28 @@ class RoleCommands(
 
     @requires_restriction
     @command(
-        name        = "permissions",
-        description = "List permissions for a selected role.",
+        name="permissions",
+        description="List permissions for a selected role.",
     )
-    @rename(permissions_filter = "filter")
+    @rename(permissions_filter="filter")
     @describe(
-        role               = "The role to list permissions for.",
-        permissions_filter = "Whether to show enabled or disabled permissions. Defaults to both.",
+        role="The role to list permissions for.",
+        permissions_filter="Whether to show enabled or disabled permissions. Defaults to both.",
     )
     @choices(
-        permissions_filter = [
-            Choice(name = "Enabled",  value = "Enabled"),
-            Choice(name = "Disabled", value = "Disabled"),
+        permissions_filter=[
+            Choice(name="Enabled", value="Enabled"),
+            Choice(name="Disabled", value="Disabled"),
         ],
     )
     async def cmd_role_permissions(
         self,
-        interaction        : Interaction,
-        role               : Role,
-        permissions_filter : PermissionsFilter = "Both",
+        interaction: Interaction,
+        role: Role,
+        permissions_filter: PermissionsFilter = "Both",
     ) -> None:
         await run_role_permissions(interaction, role, permissions_filter)
 
 
-async def setup(bot : Cordex) -> None:
+async def setup(bot: Cordex) -> None:
     await bot.add_cog(RoleCommands())

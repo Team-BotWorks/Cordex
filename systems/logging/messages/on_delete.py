@@ -23,16 +23,16 @@ from ._base import attachments_display, channel_display, clean_and_truncate
 class MessageDeleteLogging(Cog):
     """Logs message deletion for guilds with it enabled."""
 
-    def __init__(self, bot : Cordex) -> None:
+    def __init__(self, bot: Cordex) -> None:
         self.bot = bot
 
     @Cog.listener("on_message_delete")
-    async def _listener_delete_messagedelete(self, message : Message) -> None:
-        content     = message.content
+    async def _listener_delete_messagedelete(self, message: Message) -> None:
+        content = message.content
         attachments = message.attachments
-        author      = message.author
-        channel     = message.channel
-        guild       = message.guild
+        author = message.author
+        channel = message.channel
+        guild = message.guild
 
         if author.bot:
             return
@@ -41,7 +41,10 @@ class MessageDeleteLogging(Cog):
             return
 
         log_channel = await self.bot.config(guild).get_messages_delete_logging_channel()
-        if log_channel is None or not log_channel.permissions_for(guild.me).send_messages:
+        if (
+            log_channel is None
+            or not log_channel.permissions_for(guild.me).send_messages
+        ):
             return
 
         if content.startswith(".eval") and is_bot_owner(author):
@@ -50,24 +53,23 @@ class MessageDeleteLogging(Cog):
         @final
         class DeleteView(View):
             container = Container[Self](
-                TextDisplay(f"# Message Deleted | {format_dt(utcnow(), "F")}"),
+                TextDisplay(f"# Message Deleted | {format_dt(utcnow(), 'F')}"),
                 TextDisplay(
                     format_table(
                         {
-                            "Author"  : f"{author.mention} | {author.id}",
-                            "Channel" : channel_display(channel),
+                            "Author": f"{author.mention} | {author.id}",
+                            "Channel": channel_display(channel),
                         },
                     ),
                 ),
-                color = COLOR_RED,
+                color=COLOR_RED,
             )
 
             if attachments:
                 container.add_items(
                     Separator(),
                     TextDisplay(
-                        "### Attachments\n"
-                       f"{attachments_display(attachments)}",
+                        f"### Attachments\n{attachments_display(attachments)}",
                     ),
                 )
 
@@ -75,18 +77,25 @@ class MessageDeleteLogging(Cog):
                 Separator(),
                 TextDisplay(
                     "### Content\n"
-                   f"{clean_and_truncate(content or "[No content, likely an embed or attachment]")}",
+                    f"{clean_and_truncate(content or '[No content, likely an embed or attachment]')}",
                 ),
             )
 
             if len(clean_and_truncate(content)) > 1500:
-                container.add_item(File(DiscordFile(BytesIO(content.encode(encoding = "utf-8")), filename = "deleted.txt")))
+                container.add_item(
+                    File(
+                        DiscordFile(
+                            BytesIO(content.encode(encoding="utf-8")),
+                            filename="deleted.txt",
+                        ),
+                    ),
+                )
 
         await log_channel.send(
-            view             = DeleteView(),
-            allowed_mentions = AllowedMentions.none(),
+            view=DeleteView(),
+            allowed_mentions=AllowedMentions.none(),
         )
 
 
-async def setup(bot : Cordex) -> None:  # ruff: ignore[undocumented-public-function]
+async def setup(bot: Cordex) -> None:  # ruff: ignore[undocumented-public-function]
     await bot.add_cog(MessageDeleteLogging(bot))

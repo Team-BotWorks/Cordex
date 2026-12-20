@@ -34,29 +34,43 @@ class LockdownManager:
 
     __slots__ = ("bot", "guild")
 
-    def __init__(self, bot : Cordex, guild : Guild) -> None:
-        self.bot   = bot
+    def __init__(self, bot: Cordex, guild: Guild) -> None:
+        self.bot = bot
         self.guild = guild
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # _log_failure
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def _log_failure(self, msg : str, /, *, rate_limited : bool = False) -> None:
+    def _log_failure(self, msg: str, /, *, rate_limited: bool = False) -> None:
         rate_limited_msg = " — Rate-limited" if rate_limited else ""
-        log.exception("Failure during %s in guild %s, %s%s", msg, self.guild.name, self.guild.id, rate_limited_msg)
+        log.exception(
+            "Failure during %s in guild %s, %s%s",
+            msg,
+            self.guild.name,
+            self.guild.id,
+            rate_limited_msg,
+        )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # get
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @overload
-    async def get(self, *, by_id : Literal[True]) -> set[int]: ...
+    async def get(self, *, by_id: Literal[True]) -> set[int]: ...
 
     @overload
-    async def get(self, *, by_id : Literal[False] = False) -> set[GuildMessageableChannel]: ...
+    async def get(
+        self,
+        *,
+        by_id: Literal[False] = False,
+    ) -> set[GuildMessageableChannel]: ...
 
-    async def get(self, *, by_id : bool = False) -> set[GuildMessageableChannel] | set[int]:
+    async def get(
+        self,
+        *,
+        by_id: bool = False,
+    ) -> set[GuildMessageableChannel] | set[int]:
         """
         Fetch every channel in lockdown found in the database.
 
@@ -83,16 +97,17 @@ class LockdownManager:
             return channel_ids
 
         return {
-            channel for channel_id in channel_ids
-            if (channel := self.guild.get_channel(channel_id)) and
-            isinstance(channel, GuildMessageableChannel)
+            channel
+            for channel_id in channel_ids
+            if (channel := self.guild.get_channel(channel_id))
+            and isinstance(channel, GuildMessageableChannel)
         }
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # add
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def add(self, channel : GuildMessageableChannel, /) -> None:
+    async def add(self, channel: GuildMessageableChannel, /) -> None:
         """
         Mark a channel as locked down in the database.
 
@@ -112,7 +127,7 @@ class LockdownManager:
     # remove
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def remove(self, channel : GuildMessageableChannel, /) -> None:
+    async def remove(self, channel: GuildMessageableChannel, /) -> None:
         """
         Unmark a channel as locked down in the database.
 
@@ -142,7 +157,7 @@ class LockdownManager:
     # is_locked_down
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def is_locked_down(self, channel : GuildMessageableChannel, /) -> bool:
+    async def is_locked_down(self, channel: GuildMessageableChannel, /) -> bool:
         """
         Check whether a channel is currently locked down.
 
@@ -157,7 +172,9 @@ class LockdownManager:
         `bool`
             Whether the channel is locked down or not.
         """
-        return any(channel.id == channel_id for channel_id in await self.get(by_id = True))
+        return any(
+            channel.id == channel_id for channel_id in await self.get(by_id=True)
+        )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # enforce
@@ -193,16 +210,20 @@ class LockdownManager:
             try:
                 await channel.set_permissions(
                     everyone,
-                    overwrite = overwrites,
-                    reason    = "Lockdown enforcement.",
+                    overwrite=overwrites,
+                    reason="Lockdown enforcement.",
                 )
             except Forbidden:
                 pass
             except HTTPException as e:
-                rate_limited = (e.status == RATE_LIMITED)
-                self._log_failure("channel lockdown enforcement", rate_limited = rate_limited)
+                rate_limited = e.status == RATE_LIMITED
+                self._log_failure(
+                    "channel lockdown enforcement",
+                    rate_limited=rate_limited,
+                )
                 if rate_limited:
                     raise
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Quarantine Manager
@@ -224,29 +245,35 @@ class QuarantineManager:
 
     __slots__ = ("bot", "guild")
 
-    def __init__(self, bot : Cordex, guild : Guild) -> None:
-        self.bot   = bot
+    def __init__(self, bot: Cordex, guild: Guild) -> None:
+        self.bot = bot
         self.guild = guild
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # _log_failure
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def _log_failure(self, msg : str, /, *, rate_limited : bool = False) -> None:
+    def _log_failure(self, msg: str, /, *, rate_limited: bool = False) -> None:
         rate_limited_msg = " — Rate-limited" if rate_limited else ""
-        log.exception("Failure during %s in guild %s, %s%s", msg, self.guild.name, self.guild.id, rate_limited_msg)
+        log.exception(
+            "Failure during %s in guild %s, %s%s",
+            msg,
+            self.guild.name,
+            self.guild.id,
+            rate_limited_msg,
+        )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # get
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @overload
-    async def get(self, *, by_id : Literal[True]) -> set[int]: ...
+    async def get(self, *, by_id: Literal[True]) -> set[int]: ...
 
     @overload
-    async def get(self, *, by_id : Literal[False] = False) -> set[Member]: ...
+    async def get(self, *, by_id: Literal[False] = False) -> set[Member]: ...
 
-    async def get(self, *, by_id : bool = False) -> set[Member] | set[int]:
+    async def get(self, *, by_id: bool = False) -> set[Member] | set[int]:
         """
         Fetch every quarantined member found in the database.
 
@@ -273,7 +300,8 @@ class QuarantineManager:
             return member_ids
 
         return {
-            member for member_id in member_ids
+            member
+            for member_id in member_ids
             if (member := self.guild.get_member(member_id))
         }
 
@@ -281,7 +309,7 @@ class QuarantineManager:
     # add
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def add(self, member : Member, /) -> None:
+    async def add(self, member: Member, /) -> None:
         """
         Mark a member as quarantined in the database, saving their current roles.
 
@@ -292,7 +320,7 @@ class QuarantineManager:
         /
         """
         current_roles = [role for role in member.roles if not role.is_default()]
-        roles_str     = ",".join(str(role.id) for role in current_roles)
+        roles_str = ",".join(str(role.id) for role in current_roles)
 
         await self.bot.db.execute(
             t"INSERT INTO Quarantines (member_id, guild_id, old_roles) VALUES ({member.id}, {self.guild.id}, {roles_str}) "
@@ -304,7 +332,7 @@ class QuarantineManager:
     # remove
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def remove(self, member : Member, /) -> list[Role] | None:
+    async def remove(self, member: Member, /) -> list[Role] | None:
         """
         Unmark a member as quarantined in the database.
 
@@ -335,7 +363,8 @@ class QuarantineManager:
         await self.bot.db.commit()
 
         return [
-            role for role_id_str in roles_str.split(",")
+            role
+            for role_id_str in roles_str.split(",")
             if role_id_str and (role := member.guild.get_role(int(role_id_str)))
         ]
 
@@ -354,7 +383,7 @@ class QuarantineManager:
     # is_quarantined
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def is_quarantined(self, member : Member, /) -> bool:
+    async def is_quarantined(self, member: Member, /) -> bool:
         """
         Check whether a member is currently quarantined.
 
@@ -369,14 +398,16 @@ class QuarantineManager:
         `bool`
             Whether the member is quarantined or not.
         """
-        return any(member.id == member_id for member_id in await self.get(by_id = True))
+        return any(member.id == member_id for member_id in await self.get(by_id=True))
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # enforce
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def _enforce_channels(self, quarantine_role : Role, /) -> None:
-        wants_enforcement = await self.bot.config(self.guild).get_whether_moderation_quarantine_enforce_channels()
+    async def _enforce_channels(self, quarantine_role: Role, /) -> None:
+        wants_enforcement = await self.bot.config(
+            self.guild,
+        ).get_whether_moderation_quarantine_enforce_channels()
         if not wants_enforcement:
             return
 
@@ -388,30 +419,35 @@ class QuarantineManager:
             overwrites = channel.overwrites_for(quarantine_role)
 
             overwrites.update(
-                send_messages_in_threads = False,
-                create_instant_invite    = False,
-                send_messages            = False,
-                create_public_threads    = False,
-                create_private_threads   = False,
-                read_messages            = False,
+                send_messages_in_threads=False,
+                create_instant_invite=False,
+                send_messages=False,
+                create_public_threads=False,
+                create_private_threads=False,
+                read_messages=False,
             )
 
             try:
                 await channel.set_permissions(
                     quarantine_role,
-                    overwrite = overwrites,
-                    reason    = "Quarantine enforcement.",
+                    overwrite=overwrites,
+                    reason="Quarantine enforcement.",
                 )
             except Forbidden:
                 pass
             except HTTPException as e:
-                rate_limited = (e.status == RATE_LIMITED)
-                self._log_failure("channel quarantine enforcement", rate_limited = rate_limited)
+                rate_limited = e.status == RATE_LIMITED
+                self._log_failure(
+                    "channel quarantine enforcement",
+                    rate_limited=rate_limited,
+                )
                 if rate_limited:
                     raise
 
-    async def _enforce_role(self, quarantine_role : Role, /) -> None:
-        wants_enforcement = await self.bot.config(self.guild).get_whether_moderation_quarantine_enforce_roles()
+    async def _enforce_role(self, quarantine_role: Role, /) -> None:
+        wants_enforcement = await self.bot.config(
+            self.guild,
+        ).get_whether_moderation_quarantine_enforce_roles()
         if not wants_enforcement:
             return
 
@@ -422,27 +458,33 @@ class QuarantineManager:
         my_role = me.top_role
         if quarantine_role.permissions.value != 0:
             try:
-                await quarantine_role.edit(permissions = Permissions.none())
+                await quarantine_role.edit(permissions=Permissions.none())
             except Forbidden:
                 pass
             except HTTPException as e:
-                rate_limited = (e.status == RATE_LIMITED)
-                self._log_failure("role quarantine enforcement", rate_limited = rate_limited)
+                rate_limited = e.status == RATE_LIMITED
+                self._log_failure(
+                    "role quarantine enforcement",
+                    rate_limited=rate_limited,
+                )
                 if rate_limited:
                     raise
 
         if my_role.position > 1 and quarantine_role.position != my_role.position - 1:
             try:
-                await quarantine_role.edit(position = my_role.position - 1)
+                await quarantine_role.edit(position=my_role.position - 1)
             except Forbidden:
                 pass
             except HTTPException as e:
-                rate_limited = (e.status == RATE_LIMITED)
-                self._log_failure("role quarantine enforcement", rate_limited = rate_limited)
+                rate_limited = e.status == RATE_LIMITED
+                self._log_failure(
+                    "role quarantine enforcement",
+                    rate_limited=rate_limited,
+                )
                 if rate_limited:
                     raise
 
-    async def _enforce_members(self, quarantine_role : Role, /) -> None:
+    async def _enforce_members(self, quarantine_role: Role, /) -> None:
         me = self.guild.me
         if not me or not me.guild_permissions.manage_roles:
             return
@@ -452,7 +494,10 @@ class QuarantineManager:
 
         for member in true_quarantined:
             if member.roles != [quarantine_role]:
-                await member.edit(roles = [quarantine_role], reason = "Quarantine enforcement.")
+                await member.edit(
+                    roles=[quarantine_role],
+                    reason="Quarantine enforcement.",
+                )
 
         # ⸻ Role members matches quarantined members. Exit.
 
@@ -461,31 +506,43 @@ class QuarantineManager:
 
         # ⸻ Some role members have the quarantine role but are not quarantined. Remove the role.
 
-        for member in (role_quarantined - true_quarantined):
+        for member in role_quarantined - true_quarantined:
             try:
-                await member.remove_roles(quarantine_role, reason = "Quarantine enforcement.")
+                await member.remove_roles(
+                    quarantine_role,
+                    reason="Quarantine enforcement.",
+                )
             except Forbidden:
                 pass
             except HTTPException as e:
-                rate_limited = (e.status == RATE_LIMITED)
-                self._log_failure("member quarantine enforcement (removal)", rate_limited = rate_limited)
+                rate_limited = e.status == RATE_LIMITED
+                self._log_failure(
+                    "member quarantine enforcement (removal)",
+                    rate_limited=rate_limited,
+                )
                 if rate_limited:
                     raise
 
         # ⸻ Some quarantined members are missing the quarantine role. Add the role.
 
-        for member in (true_quarantined - role_quarantined):
+        for member in true_quarantined - role_quarantined:
             try:
-                await member.add_roles(quarantine_role, reason = "Quarantine enforcement.")
+                await member.add_roles(
+                    quarantine_role,
+                    reason="Quarantine enforcement.",
+                )
             except Forbidden:
                 pass
             except HTTPException as e:
-                rate_limited = (e.status == RATE_LIMITED)
-                self._log_failure("member quarantine enforcement (addition)", rate_limited = rate_limited)
+                rate_limited = e.status == RATE_LIMITED
+                self._log_failure(
+                    "member quarantine enforcement (addition)",
+                    rate_limited=rate_limited,
+                )
                 if rate_limited:
                     raise
 
-    async def enforce(self, enforce_type : EnforceTypes = "Members", /) -> None:
+    async def enforce(self, enforce_type: EnforceTypes = "Members", /) -> None:
         """
         Enforces quarantine operations.
 
@@ -513,9 +570,9 @@ class QuarantineManager:
                 await format_send(
                     channel,
                     MessageType.error,
-                    title    = "The quarantine role was deleted",
-                    subtitle = "All quarantined members are no longer being contained! This cannot be undone",
-                    override = FormatOverride(prefix = False),
+                    title="The quarantine role was deleted",
+                    subtitle="All quarantined members are no longer being contained! This cannot be undone",
+                    override=FormatOverride(prefix=False),
                 )
             return
 

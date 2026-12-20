@@ -31,7 +31,7 @@ class MessageType(StrEnum):
 
     success = "success"
     warning = "warning"
-    error   = "error"
+    error = "error"
 
     @property
     def emoji(self) -> str:
@@ -55,7 +55,7 @@ class MessageType(StrEnum):
 
 
 @final
-@dataclass(kw_only = True)
+@dataclass(kw_only=True)
 class PunctuationOverride:
     """
     Override punctuation suffixing behavior for message titles, subtitles, and footers.
@@ -71,9 +71,9 @@ class PunctuationOverride:
         Whether the footer should have punctuation forcefully suffixed to it or not (or automatically if `None` or not passed).
     """
 
-    title    : bool | None = None
-    subtitle : bool | None = None
-    footer   : bool | None = None
+    title: bool | None = None
+    subtitle: bool | None = None
+    footer: bool | None = None
 
     @classmethod
     def all_true(cls) -> Self:
@@ -85,7 +85,7 @@ class PunctuationOverride:
         `Self`
             A new `PunctuationOverride` instance with all overrides set to `True`.
         """
-        return cls(title = True, subtitle = True, footer = True)
+        return cls(title=True, subtitle=True, footer=True)
 
     @classmethod
     def all_false(cls) -> Self:
@@ -97,11 +97,11 @@ class PunctuationOverride:
         `Self`
             A new `PunctuationOverride` instance with all overrides set to `False`.
         """
-        return cls(title = False, subtitle = False, footer = False)
+        return cls(title=False, subtitle=False, footer=False)
 
 
 @final
-@dataclass(kw_only = True)
+@dataclass(kw_only=True)
 class FormatOverride:
     """
     Override formatting options for formatted messages.
@@ -117,9 +117,9 @@ class FormatOverride:
         The punctuation rules to apply to the formatter.
     """
 
-    prefix      : bool                = True
-    emoji       : bool                = True
-    punctuation : PunctuationOverride = field(default_factory = PunctuationOverride)
+    prefix: bool = True
+    emoji: bool = True
+    punctuation: PunctuationOverride = field(default_factory=PunctuationOverride)
 
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -127,7 +127,7 @@ class FormatOverride:
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def _apply_punctuation(text : str, default : str, *, setting : bool | None) -> str:
+def _apply_punctuation(text: str, default: str, *, setting: bool | None) -> str:
     if setting is False:
         return text
 
@@ -140,18 +140,22 @@ def _apply_punctuation(text : str, default : str, *, setting : bool | None) -> s
     return text + default
 
 
-def _build_title(msg_type : MessageType, title : str, config : FormatOverride) -> str:
-    prefix       = msg_type.prefix if config.prefix else ""
-    emoji        = f"{msg_type.emoji} " if config.emoji else ""
-    default_punc =  "!" if msg_type in {MessageType.warning, MessageType.error} else "."
-    clean_title  = _apply_punctuation(title, default_punc, setting = config.punctuation.title)
+def _build_title(msg_type: MessageType, title: str, config: FormatOverride) -> str:
+    prefix = msg_type.prefix if config.prefix else ""
+    emoji = f"{msg_type.emoji} " if config.emoji else ""
+    default_punc = "!" if msg_type in {MessageType.warning, MessageType.error} else "."
+    clean_title = _apply_punctuation(
+        title,
+        default_punc,
+        setting=config.punctuation.title,
+    )
 
     if prefix:
         return f"{emoji}**{prefix} {clean_title}**"
     return f"{emoji}**{clean_title}**"
 
 
-def _build_subtitle(subtitle : str | None, config : FormatOverride) -> str | None:
+def _build_subtitle(subtitle: str | None, config: FormatOverride) -> str | None:
     if subtitle is None:
         return None
 
@@ -159,13 +163,14 @@ def _build_subtitle(subtitle : str | None, config : FormatOverride) -> str | Non
     if setting is None and subtitle.endswith("```"):
         setting = False
 
-    return _apply_punctuation(subtitle, ".", setting = setting)
+    return _apply_punctuation(subtitle, ".", setting=setting)
 
 
-def _build_footer(footer : str | None, config : FormatOverride) -> str | None:
+def _build_footer(footer: str | None, config: FormatOverride) -> str | None:
     if footer is None:
         return None
-    return _apply_punctuation(footer, ".", setting = config.punctuation.footer)
+    return _apply_punctuation(footer, ".", setting=config.punctuation.footer)
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Message Builders
@@ -173,13 +178,13 @@ def _build_footer(footer : str | None, config : FormatOverride) -> str | None:
 
 
 def format_message(
-    msg_type : MessageType,
+    msg_type: MessageType,
     /,
     *,
-    title    : str,
-    subtitle : str            | None = None,
-    footer   : str            | None = None,
-    override : FormatOverride | None = None,
+    title: str,
+    subtitle: str | None = None,
+    footer: str | None = None,
+    override: FormatOverride | None = None,
 ) -> str:
     """
     Format a message with an emoji corresponding to `msg_type`, a bolded title, and context-aware suffixed punctuation for `title`, `subtitle`, and `footer`.
@@ -205,7 +210,7 @@ def format_message(
         The formatted message.
     """
     config = override or FormatOverride()
-    lines : list[str] = [_build_title(msg_type, title, config)]
+    lines: list[str] = [_build_title(msg_type, title, config)]
 
     subtitle_text = _build_subtitle(subtitle, config)
     if subtitle_text:
@@ -219,16 +224,16 @@ def format_message(
 
 
 async def format_send(
-    target    : _SendTarget,
-    msg_type  : MessageType,
+    target: _SendTarget,
+    msg_type: MessageType,
     /,
     *,
-    title     : str,
-    subtitle  : str             | None = None,
-    footer    : str             | None = None,
-    ephemeral : bool                   = True,
-    mentions  : AllowedMentions | None = None,
-    override  : FormatOverride  | None = None,
+    title: str,
+    subtitle: str | None = None,
+    footer: str | None = None,
+    ephemeral: bool = True,
+    mentions: AllowedMentions | None = None,
+    override: FormatOverride | None = None,
 ) -> Message | None:
     """
     Format and then send a message with an emoji corresponding to `msg_type`, a bolded title, and context-aware suffixed punctuation for `title`, `subtitle`, and `footer`.
@@ -261,28 +266,28 @@ async def format_send(
     """
     content = format_message(
         msg_type,
-        title    = title,
-        subtitle = subtitle,
-        footer   = footer,
-        override = override,
+        title=title,
+        subtitle=subtitle,
+        footer=footer,
+        override=override,
     )
 
     if isinstance(target, Interaction):
         if target.response.is_done():
             return await target.followup.send(
-                content          = content,
-                ephemeral        = ephemeral,
-                allowed_mentions = mentions or AllowedMentions.all(),
+                content=content,
+                ephemeral=ephemeral,
+                allowed_mentions=mentions or AllowedMentions.all(),
             )
 
         await target.response.send_message(
-            content          = content,
-            ephemeral        = ephemeral,
-            allowed_mentions = mentions or AllowedMentions.all(),
+            content=content,
+            ephemeral=ephemeral,
+            allowed_mentions=mentions or AllowedMentions.all(),
         )
         return await target.original_response()
 
     return await target.send(
-        content          = content,
-        allowed_mentions = mentions or AllowedMentions.all(),
+        content=content,
+        allowed_mentions=mentions or AllowedMentions.all(),
     )

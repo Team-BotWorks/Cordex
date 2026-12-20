@@ -17,7 +17,9 @@ from bot.ui import (
     View,
 )
 
-MESSAGE_LINK_PATTERN = regex_compile(r"https://discord(?:app)?\.com/channels/(\d+|@me)/(\d+)/(\d+)")
+MESSAGE_LINK_PATTERN = regex_compile(
+    r"https://discord(?:app)?\.com/channels/(\d+|@me)/(\d+)/(\d+)",
+)
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Preview Handling
@@ -26,9 +28,12 @@ MESSAGE_LINK_PATTERN = regex_compile(r"https://discord(?:app)?\.com/channels/(\d
 
 @final
 class _PreviewView(View):
-    def __init__(self, message : Message, link : str, names : list[str]) -> None:
+    def __init__(self, message: Message, link: str, names: list[str]) -> None:
         super().__init__()
-        container = Container[Self](TextDisplay(f"{message.author.mention}: {link}"), Separator())
+        container = Container[Self](
+            TextDisplay(f"{message.author.mention}: {link}"),
+            Separator(),
+        )
 
         if message.content:
             container.add_text(message.content)
@@ -52,12 +57,12 @@ class _PreviewView(View):
 class Preview(Cog):
     """Provides message previews for Discord message links."""
 
-    def __init__(self, bot : Cordex) -> None:
+    def __init__(self, bot: Cordex) -> None:
         self.bot = bot
 
-    async def _process_message_preview(self, message : Message) -> None:
+    async def _process_message_preview(self, message: Message) -> None:
         content = message.content
-        author  = message.author
+        author = message.author
 
         if author.bot:
             return
@@ -73,7 +78,8 @@ class Preview(Cog):
 
             try:
                 if not isinstance(
-                    target_channel := self.bot.get_channel(channel_id) or await self.bot.fetch_channel(channel_id),
+                    target_channel := self.bot.get_channel(channel_id)
+                    or await self.bot.fetch_channel(channel_id),
                     Messageable,
                 ):
                     continue
@@ -85,19 +91,23 @@ class Preview(Cog):
             except Forbidden, NotFound:
                 continue
             else:
-                if not target_message.content and not target_message.attachments:  # ⸻ Message has no content or attachments. Perhaps an embed?
+                if (
+                    not target_message.content and not target_message.attachments
+                ):  # ⸻ Message has no content or attachments. Perhaps an embed?
                     continue
 
             files = await gather(
                 *(
-                    attachment.to_file() for attachment in [
-                        attachment for attachment in target_message.attachments
+                    attachment.to_file()
+                    for attachment in [
+                        attachment
+                        for attachment in target_message.attachments
                         if attachment.content_type
                         and not attachment.content_type.startswith(("image/", "video/"))
                     ]
                 ),
             )
-            view  = _PreviewView(
+            view = _PreviewView(
                 target_message,
                 match.group(0),
                 [file.filename for file in files],
@@ -106,18 +116,30 @@ class Preview(Cog):
             if i == 0:
                 async with message.channel.typing():
                     await sleep(0.5)
-                    await message.reply(files = files, view = view, allowed_mentions = AllowedMentions.none())
+                    await message.reply(
+                        files=files,
+                        view=view,
+                        allowed_mentions=AllowedMentions.none(),
+                    )
             else:
-                await message.reply(files = files, view = view, allowed_mentions = AllowedMentions.none())
+                await message.reply(
+                    files=files,
+                    view=view,
+                    allowed_mentions=AllowedMentions.none(),
+                )
 
     @Cog.listener("on_message")
-    async def _listener_preview_message(self, message : Message) -> None:
+    async def _listener_preview_message(self, message: Message) -> None:
         await self._process_message_preview(message)
 
     @Cog.listener("on_message_edit")
-    async def _listener_preview_messageedit(self, _before : Message, after : Message) -> None:
+    async def _listener_preview_messageedit(
+        self,
+        _before: Message,
+        after: Message,
+    ) -> None:
         await self._process_message_preview(after)
 
 
-async def setup(bot : Cordex) -> None:  # ruff: ignore[undocumented-public-function]
+async def setup(bot: Cordex) -> None:  # ruff: ignore[undocumented-public-function]
     await bot.add_cog(Preview(bot))

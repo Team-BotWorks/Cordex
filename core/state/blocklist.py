@@ -14,11 +14,11 @@ if TYPE_CHECKING:
     from core.paginator import UnnamedPaginator
 
 type Blocklistable = User | Member | Guild
-type TargetType    = Literal["user", "guild"]
+type TargetType = Literal["user", "guild"]
 
 
 @final
-@dataclass(frozen = True, slots = True)
+@dataclass(frozen=True, slots=True)
 class Block:
     """
     A single blocklisted target.
@@ -33,16 +33,16 @@ class Block:
         The resolved target, or `None` if it could not be resolved (e.g. the bot has left the guild).
     """
 
-    target_id   : int
-    target_type : TargetType
-    target      : User | Guild | None = None
+    target_id: int
+    target_type: TargetType
+    target: User | Guild | None = None
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # from_target
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @classmethod
-    def from_target(cls, target : User | Guild, /) -> Self:
+    def from_target(cls, target: User | Guild, /) -> Self:
         """
         Build a block from an already resolved target.
 
@@ -83,6 +83,7 @@ class Block:
         """A description of the target including its type, label, and ID."""
         return f"{self.target_type} {self.label} ({self.target_id})"
 
+
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Blocklist State
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -99,7 +100,7 @@ class BlocklistManager:
         The bot instance.
     """
 
-    def __init__(self, bot : Cordex) -> None:
+    def __init__(self, bot: Cordex) -> None:
         self.bot = bot
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -107,12 +108,20 @@ class BlocklistManager:
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @overload
-    async def get(self, *, by_id : Literal[True]) -> set[tuple[type[User | Guild], int]]: ...
+    async def get(
+        self,
+        *,
+        by_id: Literal[True],
+    ) -> set[tuple[type[User | Guild], int]]: ...
 
     @overload
-    async def get(self, *, by_id : Literal[False] = False) -> set[User | Guild]: ...
+    async def get(self, *, by_id: Literal[False] = False) -> set[User | Guild]: ...
 
-    async def get(self, *, by_id : bool = False) -> set[User | Guild] | set[tuple[type[User | Guild], int]]:
+    async def get(
+        self,
+        *,
+        by_id: bool = False,
+    ) -> set[User | Guild] | set[tuple[type[User | Guild], int]]:
         """
         Fetch every blocklisted user/guild found in the database.
 
@@ -129,7 +138,9 @@ class BlocklistManager:
         `by_id = True -> set[tuple[type[User | Guild], int]]`
             Tuples of the type and ID of every blocklisted user/guild found in the database.
         """
-        async with self.bot.db.execute(t"SELECT target_id, target_type FROM Blocklists") as cursor:
+        async with self.bot.db.execute(
+            t"SELECT target_id, target_type FROM Blocklists",
+        ) as cursor:
             rows = await cursor.fetchall()
 
         if by_id:
@@ -139,15 +150,26 @@ class BlocklistManager:
             }
 
         return {
-            target for row in rows
-            if (target := await self.resolve(cast("int", row[0]), "guild" if row[1] == "guild" else "user"))
+            target
+            for row in rows
+            if (
+                target := await self.resolve(
+                    cast("int", row[0]),
+                    "guild" if row[1] == "guild" else "user",
+                )
+            )
         }
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # resolve
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def resolve(self, target_id : int, target_type : TargetType | None = None, /) -> User | Guild | None:
+    async def resolve(
+        self,
+        target_id: int,
+        target_type: TargetType | None = None,
+        /,
+    ) -> User | Guild | None:
         """
         Resolve an ID into a complete user/guild object.
 
@@ -188,7 +210,7 @@ class BlocklistManager:
     # add
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def add(self, target : Blocklistable, /) -> bool:
+    async def add(self, target: Blocklistable, /) -> bool:
         """
         Add a target to the blocklist database.
 
@@ -205,7 +227,9 @@ class BlocklistManager:
         """
         target_type = "guild" if isinstance(target, Guild) else "user"
 
-        async with self.bot.db.execute(t"INSERT INTO Blocklists (target_id, target_type) VALUES ({target.id}, {target_type}) ON CONFLICT DO NOTHING") as cursor:
+        async with self.bot.db.execute(
+            t"INSERT INTO Blocklists (target_id, target_type) VALUES ({target.id}, {target_type}) ON CONFLICT DO NOTHING",
+        ) as cursor:
             added = cursor.rowcount > 0
 
         await self.bot.db.commit()
@@ -224,39 +248,50 @@ class BlocklistManager:
         `BlocklistPaginator | None`
             The paginator displaying all blocklists, or `None` if nothing is blocklisted.
         """
-        blocks = sorted(await self.get(by_id = True), key = itemgetter(1))
+        blocks = sorted(await self.get(by_id=True), key=itemgetter(1))
         if not blocks:
             return None
 
-        kinds : list[TargetType] = ["guild" if block[0] is Guild else "user" for block in blocks]
-        targets = await async_gather(*(self.resolve(block[1], kind) for block, kind in zip(blocks, kinds, strict = True)))
-        entries = [Block(block[1], kind, target) for block, kind, target in zip(blocks, kinds, targets, strict = True)]
+        kinds: list[TargetType] = [
+            "guild" if block[0] is Guild else "user" for block in blocks
+        ]
+        targets = await async_gather(
+            *(
+                self.resolve(block[1], kind)
+                for block, kind in zip(blocks, kinds, strict=True)
+            ),
+        )
+        entries = [
+            Block(block[1], kind, target)
+            for block, kind, target in zip(blocks, kinds, targets, strict=True)
+        ]
 
         from core.paginator import Footer, UnnamedPaginator  # ruff: ignore[import-outside-top-level]
 
-        items : list[Collapsible[UnnamedPaginator]] = [
+        items: list[Collapsible[UnnamedPaginator]] = [
             Collapsible[UnnamedPaginator](
                 CollapsibleItem[UnnamedPaginator](
                     TextDisplay[UnnamedPaginator](
-                        f"{f"<@{entry.target_id}>" if kind == "user" else f"**{entry.label}**"}"
-                        f"{"" if target else " (unavailable)"}",
+                        f"{f'<@{entry.target_id}>' if kind == 'user' else f'**{entry.label}**'}"
+                        f"{'' if target else ' (unavailable)'}",
                     ),
-                    label       = kind.title(),
-                    description = f"ID: {entry.target_id}",
-                    expanded    = True,
+                    label=kind.title(),
+                    description=f"ID: {entry.target_id}",
+                    expanded=True,
                 ),
-            ) for entry, kind, target in zip(entries, kinds, targets, strict = True)
+            )
+            for entry, kind, target in zip(entries, kinds, targets, strict=True)
         ]
 
         class BlocklistPaginator(UnnamedPaginator):
             def __init__(self) -> None:
                 super().__init__(
                     items,
-                    title     = "# Blocklist",
-                    footer    = Footer.from_name("Block"),
-                    per_page  = 15,
-                    color     = COLOR_BLACK,
-                    container = True,
+                    title="# Blocklist",
+                    footer=Footer.from_name("Block"),
+                    per_page=15,
+                    color=COLOR_BLACK,
+                    container=True,
                 )
 
         return BlocklistPaginator()
@@ -265,7 +300,7 @@ class BlocklistManager:
     # remove
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def remove(self, target_id : int, /) -> TargetType | None:
+    async def remove(self, target_id: int, /) -> TargetType | None:
         """
         Remove a target from the blocklist database by its ID.
 
@@ -280,7 +315,9 @@ class BlocklistManager:
         `Literal["user", "guild"] | None`
             The type of the removed target, or `None` if the ID was not blocklisted.
         """
-        async with self.bot.db.execute(t"DELETE FROM Blocklists WHERE target_id = {target_id} RETURNING target_type") as cursor:
+        async with self.bot.db.execute(
+            t"DELETE FROM Blocklists WHERE target_id = {target_id} RETURNING target_type",
+        ) as cursor:
             row = await cursor.fetchone()
 
         await self.bot.db.commit()
@@ -293,7 +330,7 @@ class BlocklistManager:
     # is_blocklisted
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def is_blocklisted(self, target : Blocklistable, /) -> bool:
+    async def is_blocklisted(self, target: Blocklistable, /) -> bool:
         """
         Check whether a target is currently blocklisted.
 
@@ -308,5 +345,7 @@ class BlocklistManager:
         `bool`
             Whether the target is blocklisted.
         """
-        async with self.bot.db.execute(t"SELECT 1 FROM Blocklists WHERE target_id = {target.id} LIMIT 1") as cursor:
+        async with self.bot.db.execute(
+            t"SELECT 1 FROM Blocklists WHERE target_id = {target.id} LIMIT 1",
+        ) as cursor:
             return await cursor.fetchone() is not None

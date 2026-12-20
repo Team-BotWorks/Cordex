@@ -15,9 +15,9 @@ from ._base import Scope
 
 
 async def run_member_avatar(
-    interaction : Interaction,
-    member      : Member | None = None,
-    scope       : Scope  | None = "global",
+    interaction: Interaction,
+    member: Member | None = None,
+    scope: Scope | None = "global",
 ) -> None:
     """
     View the avatar of a member.
@@ -42,25 +42,27 @@ async def run_member_avatar(
     # ⸻ Determine avatar based on server parameter.
 
     fetched_target = await interaction.client.fetch_user(target.id)
-    guild_target   = guild.get_member(target.id) or await guild.fetch_member(target.id)
+    guild_target = guild.get_member(target.id) or await guild.fetch_member(target.id)
 
-    avatar = (guild_target.guild_avatar if scope == "guild" else None) or fetched_target.avatar
+    avatar = (
+        guild_target.guild_avatar if scope == "guild" else None
+    ) or fetched_target.avatar
 
     if target == interaction.user:
         subtitle = "You do not have an avatar set."
-        mention  = "Your"
-        name     = "your"
+        mention = "Your"
+        name = "your"
     elif target == interaction.client.user:
         subtitle = "I do not have an avatar set."
-        mention  = "My"
-        name     = "my"
+        mention = "My"
+        name = "my"
     else:
         subtitle = f"{target.mention} does not have an avatar set."
-        mention  = f"{target.mention}'s"
-        name     = f"{target.name}'s"
+        mention = f"{target.mention}'s"
+        name = f"{target.name}'s"
 
     if not avatar:
-        await send_bad_argument(interaction, subtitle = {"member" : subtitle})
+        await send_bad_argument(interaction, subtitle={"member": subtitle})
         return
 
     @final
@@ -69,7 +71,10 @@ async def run_member_avatar(
             TextDisplay(f"### {mention} Avatar"),
             TextDisplay(f"View {name} avatar [here]({avatar.url})."),
             MediaGallery(MediaGalleryItem(avatar.url)),
-            color = target.color if target.color.value else COLOR_GREY,
+            color=target.color if target.color.value else COLOR_GREY,
         )
 
-    await interaction.followup.send(view = AvatarView(), allowed_mentions = AllowedMentions.none())
+    await interaction.followup.send(
+        view=AvatarView(),
+        allowed_mentions=AllowedMentions.none(),
+    )

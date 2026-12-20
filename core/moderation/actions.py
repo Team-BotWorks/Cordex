@@ -31,19 +31,19 @@ from .payloads import (
 class ActionType(Enum):
     """Represents all moderation actions."""
 
-    lockdown_add      = "lockdown_add"
-    lockdown_remove   = "lockdown_remove"
-    ban_add           = "ban_add"
-    ban_remove        = "ban_remove"
-    kick              = "kick"
-    quarantine_add    = "quarantine_add"
+    lockdown_add = "lockdown_add"
+    lockdown_remove = "lockdown_remove"
+    ban_add = "ban_add"
+    ban_remove = "ban_remove"
+    kick = "kick"
+    quarantine_add = "quarantine_add"
     quarantine_remove = "quarantine_remove"
-    timeout_add       = "timeout_add"
-    timeout_remove    = "timeout_remove"
-    purge             = "purge"
+    timeout_add = "timeout_add"
+    timeout_remove = "timeout_remove"
+    purge = "purge"
 
     @classmethod
-    def from_sql(cls, value : str, /) -> Self:
+    def from_sql(cls, value: str, /) -> Self:
         """
         Get a moderation action from its SQL form.
 
@@ -148,14 +148,14 @@ class ActionType(Enum):
         return self.value.replace("_", "")
 
 
-@dataclass(frozen = True, slots = True)
+@dataclass(frozen=True, slots=True)
 class ActionResult[T = None]:
     """The result of a moderation aaction."""
 
-    failed  : bool
-    logged  : bool
-    dmed    : bool | None
-    data    : T    | None = None
+    failed: bool
+    logged: bool
+    dmed: bool | None
+    data: T | None = None
 
 
 type DMActions = (
@@ -188,72 +188,74 @@ class Actions:
 
     __slots__ = ("bot", "cases", "config", "guild", "lockdown", "quarantine")
 
-    def __init__(self, bot : Cordex, guild : Guild) -> None:
-        self.bot    = bot
-        self.guild  = guild
+    def __init__(self, bot: Cordex, guild: Guild) -> None:
+        self.bot = bot
+        self.guild = guild
         self.config = self.bot.config(guild)
 
-        self.cases      = bot.cases(guild)
-        self.lockdown   = LockdownManager(bot, guild)
+        self.cases = bot.cases(guild)
+        self.lockdown = LockdownManager(bot, guild)
         self.quarantine = QuarantineManager(bot, guild)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # _log_failure
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def _log_failure(self, msg : str, /) -> None:
-        log.exception("Failure during %s in guild %s, %s", msg, self.guild.name, self.guild.id)
+    def _log_failure(self, msg: str, /) -> None:
+        log.exception(
+            "Failure during %s in guild %s, %s",
+            msg,
+            self.guild.name,
+            self.guild.id,
+        )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # _dm_target
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def _dm_target(self, action : DMActions, /) -> bool:
+    async def _dm_target(self, action: DMActions, /) -> bool:
         moderator = action.moderator
-        target    = action.target
+        target = action.target
 
         guild_name = f"'{self.guild.name}'"
 
-        type_map : dict[type[DMActions], str] = {
-            BanAddPayload           : f"# {WARNING_EMOJI} You have been banned in the server {guild_name}.",
-            BanRemovePayload        : f"# {WARNING_EMOJI} You have been un-banned from the server {guild_name}.",
-            KickPayload             : f"# {WARNING_EMOJI} You have been kicked from the server {guild_name}.",
-            QuarantineAddPayload    : f"# {WARNING_EMOJI} You have been placed in quarantine in the server {guild_name}.",
-            QuarantineRemovePayload : f"# {WARNING_EMOJI} You have been removed from quarantine in the server {guild_name}.",
-            TimeoutAddPayload       : f"# {WARNING_EMOJI} You have been placed in timeout in the server {guild_name}.",
-            TimeoutRemovePayload    : f"# {WARNING_EMOJI} You have been removed from timeout in the server {guild_name}.",
+        type_map: dict[type[DMActions], str] = {
+            BanAddPayload: f"# {WARNING_EMOJI} You have been banned in the server {guild_name}.",
+            BanRemovePayload: f"# {WARNING_EMOJI} You have been un-banned from the server {guild_name}.",
+            KickPayload: f"# {WARNING_EMOJI} You have been kicked from the server {guild_name}.",
+            QuarantineAddPayload: f"# {WARNING_EMOJI} You have been placed in quarantine in the server {guild_name}.",
+            QuarantineRemovePayload: f"# {WARNING_EMOJI} You have been removed from quarantine in the server {guild_name}.",
+            TimeoutAddPayload: f"# {WARNING_EMOJI} You have been placed in timeout in the server {guild_name}.",
+            TimeoutRemovePayload: f"# {WARNING_EMOJI} You have been removed from timeout in the server {guild_name}.",
         }
 
-        title  = type_map[type(action)]
+        title = type_map[type(action)]
 
         undone_at = ""
         if isinstance(action, TimeoutAddPayload):
-            end_time = utcnow() + timedelta(seconds = action.length)
-            undone_at = f"-# This action will be undone {format_dt(end_time, style = "F")} | {format_dt(end_time, style = "R")}."
+            end_time = utcnow() + timedelta(seconds=action.length)
+            undone_at = f"-# This action will be undone {format_dt(end_time, style='F')} | {format_dt(end_time, style='R')}."
 
         moderation_table = format_table(
             {
-                "Moderator" : f"{moderator.mention} | {moderator.id}",
-                "Reason"    : action.reason,
+                "Moderator": f"{moderator.mention} | {moderator.id}",
+                "Reason": action.reason,
             },
         )
 
         view = View()
         view.add_items(
             TextDisplay[view](
-                f"{title}\n"
-                f"-# You were moderated at {format_dt(utcnow())}!\n",
+                f"{title}\n-# You were moderated at {format_dt(utcnow())}!\n",
             ),
             Separator[view](),
             TextDisplay[view](
-               f"{moderation_table}\n"
-                "\n"
-               f"{undone_at}",
+                f"{moderation_table}\n\n{undone_at}",
             ),
         )
 
         try:
-            await target.send(view = view)
+            await target.send(view=view)
         except Forbidden, HTTPException:
             return False
         else:
@@ -263,7 +265,7 @@ class Actions:
     # lockdown_add
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def lockdown_add(self, action : LockdownAddPayload, /) -> ActionResult:
+    async def lockdown_add(self, action: LockdownAddPayload, /) -> ActionResult:
         """
         Place a channel in lockdown.
 
@@ -278,8 +280,8 @@ class Actions:
         `ActionResult`
             The result of the lockdown addition.
         """
-        channel   = action.channel
-        everyone  = self.guild.default_role
+        channel = action.channel
+        everyone = self.guild.default_role
         overwrite = channel.overwrites_for(everyone)
 
         await self.lockdown.add(channel)
@@ -288,8 +290,8 @@ class Actions:
             overwrite.send_messages = False
             await channel.set_permissions(
                 everyone,
-                overwrite = overwrite,
-                reason    = f"Locked down by {action.moderator.name}: {action.reason}",
+                overwrite=overwrite,
+                reason=f"Locked down by {action.moderator.name}: {action.reason}",
             )
         except Forbidden:
             failed = True
@@ -304,9 +306,9 @@ class Actions:
         case = await self.cases.create(action)
 
         return ActionResult(
-            failed = failed,
-            logged = case.successful,
-            dmed   = None,
+            failed=failed,
+            logged=case.successful,
+            dmed=None,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -327,36 +329,40 @@ class Actions:
             return None
 
         cases = await self.cases.filter_by(
-            action_type = ActionType.lockdown_add,
-            expired     = False,
+            action_type=ActionType.lockdown_add,
+            expired=False,
         )
 
-        case_by_channel = {case.channel.id : case for case in cases if case.channel is not None}
+        case_by_channel = {
+            case.channel.id: case for case in cases if case.channel is not None
+        }
 
-        entries : list[Collapsible[UnnamedPaginator]] = [
+        entries: list[Collapsible[UnnamedPaginator]] = [
             Collapsible[UnnamedPaginator](
                 CollapsibleItem[UnnamedPaginator](
                     TextDisplay[UnnamedPaginator](
                         f"**{channel.mention} | {case.moderator.mention}**\n"
                         f"*{escape_markdown(case.reason)}*\n"
-                        f"-# Locked down at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.",
+                        f"-# Locked down at {format_dt(case.created_at, 'F')}, {format_dt(case.created_at, 'R')}.",
                     ),
-                    label       = ActionType.lockdown_add.readable,
-                    description = f"Case ID: #{case.id}",
-                    expanded    = True,
+                    label=ActionType.lockdown_add.readable,
+                    description=f"Case ID: #{case.id}",
+                    expanded=True,
                 ),
-            ) for channel in channels if (case := case_by_channel.get(channel.id)) is not None
+            )
+            for channel in channels
+            if (case := case_by_channel.get(channel.id)) is not None
         ]
 
         class LockdownPaginator(UnnamedPaginator):
             def __init__(self) -> None:
                 super().__init__(
                     entries,
-                    title     = "# Server Lockdowns",
-                    footer    = Footer.from_name("Lockdown"),
-                    per_page  = 10,
-                    color     = COLOR_GREY,
-                    container = True,
+                    title="# Server Lockdowns",
+                    footer=Footer.from_name("Lockdown"),
+                    per_page=10,
+                    color=COLOR_GREY,
+                    container=True,
                 )
 
         return LockdownPaginator()
@@ -365,7 +371,7 @@ class Actions:
     # lockdown_remove
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def lockdown_remove(self, action : LockdownRemovePayload, /) -> ActionResult:
+    async def lockdown_remove(self, action: LockdownRemovePayload, /) -> ActionResult:
         """
         Remove a channel from lockdown.
 
@@ -380,7 +386,7 @@ class Actions:
         `ActionResult`
             The result of the lockdown removal.
         """
-        channel  = action.channel
+        channel = action.channel
         everyone = self.guild.default_role
 
         try:
@@ -389,8 +395,8 @@ class Actions:
 
             await channel.set_permissions(
                 everyone,
-                overwrite = overwrite,
-                reason    = f"Unlocked by {action.moderator.name}: {action.reason}",
+                overwrite=overwrite,
+                reason=f"Unlocked by {action.moderator.name}: {action.reason}",
             )
         except Forbidden:
             failed = True
@@ -404,16 +410,16 @@ class Actions:
         case = await self.cases.create(action)
 
         return ActionResult(
-            failed = failed,
-            logged = case.successful,
-            dmed   = None,
+            failed=failed,
+            logged=case.successful,
+            dmed=None,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # ban_add
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def ban_add(self, action : BanAddPayload, /) -> ActionResult:
+    async def ban_add(self, action: BanAddPayload, /) -> ActionResult:
         """
         Ban a member from the server. This also removes the target's quarantine, if applicable.
 
@@ -432,8 +438,8 @@ class Actions:
 
         try:
             await action.target.ban(
-                reason                 = f"Banned by {action.moderator.name}: {action.reason}",
-                delete_message_seconds = action.seconds_to_delete,
+                reason=f"Banned by {action.moderator.name}: {action.reason}",
+                delete_message_seconds=action.seconds_to_delete,
             )
         except Forbidden:
             failed = True
@@ -446,9 +452,9 @@ class Actions:
         case = await self.cases.create(action)
 
         return ActionResult(
-            failed = failed,
-            logged = case.successful,
-            dmed   = success,
+            failed=failed,
+            logged=case.successful,
+            dmed=success,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -465,42 +471,44 @@ class Actions:
             The paginator displaying all banned members, or `None` if no members are banned.
         """
         db_cases = await self.cases.filter_by(
-            action_type = ActionType.ban_add,
-            expired     = False,
+            action_type=ActionType.ban_add,
+            expired=False,
         )
 
         api_cases = [case async for case in self.guild.bans()]
         if not db_cases and not api_cases:
             return None
 
-        entries : list[Collapsible[UnnamedPaginator]] = [
+        entries: list[Collapsible[UnnamedPaginator]] = [
             *[
                 Collapsible[UnnamedPaginator](
                     CollapsibleItem[UnnamedPaginator](
                         TextDisplay[UnnamedPaginator](
-                            f"**{case.target.mention if case.target else "Unknown Member"} | {case.moderator.mention}**\n"
-                            f"*{escape_markdown(case.reason or "No reason provided")}*\n"
-                            f"-# Banned at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.",
+                            f"**{case.target.mention if case.target else 'Unknown Member'} | {case.moderator.mention}**\n"
+                            f"*{escape_markdown(case.reason or 'No reason provided')}*\n"
+                            f"-# Banned at {format_dt(case.created_at, 'F')}, {format_dt(case.created_at, 'R')}.",
                         ),
-                        label       = ActionType.ban_add.readable,
-                        description = f"Case ID: #{case.id}",
-                        expanded    = True,
+                        label=ActionType.ban_add.readable,
+                        description=f"Case ID: #{case.id}",
+                        expanded=True,
                     ),
-                ) for case in db_cases
+                )
+                for case in db_cases
             ],
             *[
                 Collapsible[UnnamedPaginator](
                     CollapsibleItem[UnnamedPaginator](
                         TextDisplay[UnnamedPaginator](
-                            f"**{entry.user.mention if entry.user else "Unknown Member"} | Unknown Moderator**\n"
-                            f"*{escape_markdown(entry.reason or "No reason provided")}*\n"
+                            f"**{entry.user.mention if entry.user else 'Unknown Member'} | Unknown Moderator**\n"
+                            f"*{escape_markdown(entry.reason or 'No reason provided')}*\n"
                             "-# Banned at Unknown Time.",
                         ),
-                        label       = ActionType.ban_add.readable,
-                        description = "Case ID: N/A (Ban is not managed by Cordex)",
-                        expanded    = True,
+                        label=ActionType.ban_add.readable,
+                        description="Case ID: N/A (Ban is not managed by Cordex)",
+                        expanded=True,
                     ),
-                ) for entry in api_cases
+                )
+                for entry in api_cases
             ],
         ]
 
@@ -508,11 +516,11 @@ class Actions:
             def __init__(self) -> None:
                 super().__init__(
                     entries,
-                    title     = "# Server Bans",
-                    footer    = Footer.from_name("Ban"),
-                    per_page  = 10,
-                    color     = COLOR_BLACK,
-                    container = True,
+                    title="# Server Bans",
+                    footer=Footer.from_name("Ban"),
+                    per_page=10,
+                    color=COLOR_BLACK,
+                    container=True,
                 )
 
         return BanPaginator()
@@ -521,7 +529,7 @@ class Actions:
     # ban_remove
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def ban_remove(self, action : BanRemovePayload, /) -> ActionResult:
+    async def ban_remove(self, action: BanRemovePayload, /) -> ActionResult:
         """
         Remove a ban from a member.
 
@@ -541,7 +549,7 @@ class Actions:
         try:
             await self.guild.unban(
                 action.target,
-                reason = f"Unbanned by {action.moderator.name}: {action.reason}",
+                reason=f"Unbanned by {action.moderator.name}: {action.reason}",
             )
         except Forbidden:
             failed = True
@@ -554,16 +562,16 @@ class Actions:
         case = await self.cases.create(action)
 
         return ActionResult(
-            failed = failed,
-            logged = case.successful,
-            dmed   = success,
+            failed=failed,
+            logged=case.successful,
+            dmed=success,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # kick
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def kick(self, action : KickPayload, /) -> ActionResult:
+    async def kick(self, action: KickPayload, /) -> ActionResult:
         """
         Kick a member from the server.
 
@@ -583,7 +591,7 @@ class Actions:
         try:
             await self.guild.kick(
                 action.target,
-                reason = f"Kicked by {action.moderator.name}: {action.reason}",
+                reason=f"Kicked by {action.moderator.name}: {action.reason}",
             )
         except Forbidden:
             failed = True
@@ -596,16 +604,16 @@ class Actions:
         case = await self.cases.create(action)
 
         return ActionResult(
-            failed = failed,
-            logged = case.successful,
-            dmed   = success,
+            failed=failed,
+            logged=case.successful,
+            dmed=success,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # quarantine_add
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def quarantine_add(self, action : QuarantineAddPayload, /) -> ActionResult:
+    async def quarantine_add(self, action: QuarantineAddPayload, /) -> ActionResult:
         """
         Place a member in quarantine.
 
@@ -623,9 +631,9 @@ class Actions:
         quarantine_role = await self.config.get_moderation_quarantine_role()
         if not quarantine_role:
             return ActionResult(
-                failed = True,
-                logged = False,
-                dmed   = False,
+                failed=True,
+                logged=False,
+                dmed=False,
             )
 
         success = await self._dm_target(action) if action.dm_user else None
@@ -633,8 +641,8 @@ class Actions:
         try:
             await self.quarantine.add(action.target)
             await action.target.edit(
-                roles  = [quarantine_role],
-                reason = f"Quarantined by {action.moderator.name}: {action.reason}",
+                roles=[quarantine_role],
+                reason=f"Quarantined by {action.moderator.name}: {action.reason}",
             )
         except Forbidden:
             failed = True
@@ -647,9 +655,9 @@ class Actions:
         case = await self.cases.create(action)
 
         return ActionResult(
-            failed = failed,
-            logged = case.successful,
-            dmed   = success,
+            failed=failed,
+            logged=case.successful,
+            dmed=success,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -666,36 +674,37 @@ class Actions:
             The paginator displaying all quarantined members, or `None` if no members are quarantined.
         """
         cases = await self.cases.filter_by(
-            action_type = ActionType.quarantine_add,
-            expired     = False,
+            action_type=ActionType.quarantine_add,
+            expired=False,
         )
         if not cases:
             return None
 
-        entries : list[Collapsible[UnnamedPaginator]] = [
+        entries: list[Collapsible[UnnamedPaginator]] = [
             Collapsible[UnnamedPaginator](
                 CollapsibleItem[UnnamedPaginator](
                     TextDisplay[UnnamedPaginator](
-                        f"**{case.target.mention if case.target else "Unknown Member"} | {case.moderator.mention}**\n"
+                        f"**{case.target.mention if case.target else 'Unknown Member'} | {case.moderator.mention}**\n"
                         f"*{escape_markdown(case.reason)}*\n"
-                        f"-# Quarantined at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.",
+                        f"-# Quarantined at {format_dt(case.created_at, 'F')}, {format_dt(case.created_at, 'R')}.",
                     ),
-                    label       = ActionType.quarantine_add.readable,
-                    description = f"Case ID: #{case.id}",
-                    expanded    = True,
+                    label=ActionType.quarantine_add.readable,
+                    description=f"Case ID: #{case.id}",
+                    expanded=True,
                 ),
-            ) for case in cases
+            )
+            for case in cases
         ]
 
         class QuarantinePaginator(UnnamedPaginator):
             def __init__(self) -> None:
                 super().__init__(
                     entries,
-                    title     = "# Server Quarantines",
-                    footer    = Footer.from_name("Quarantine"),
-                    per_page  = 10,
-                    color     = COLOR_ORANGE,
-                    container = True,
+                    title="# Server Quarantines",
+                    footer=Footer.from_name("Quarantine"),
+                    per_page=10,
+                    color=COLOR_ORANGE,
+                    container=True,
                 )
 
         return QuarantinePaginator()
@@ -704,7 +713,11 @@ class Actions:
     # quarantine_remove
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def quarantine_remove(self, action : QuarantineRemovePayload, /) -> ActionResult:
+    async def quarantine_remove(
+        self,
+        action: QuarantineRemovePayload,
+        /,
+    ) -> ActionResult:
         """
         Remove a member from quarantine.
 
@@ -722,9 +735,9 @@ class Actions:
         quarantine_role = await self.config.get_moderation_quarantine_role()
         if not quarantine_role:
             return ActionResult(
-                failed = True,
-                logged = False,
-                dmed   = False,
+                failed=True,
+                logged=False,
+                dmed=False,
             )
 
         success = await self._dm_target(action) if action.dm_user else None
@@ -734,13 +747,13 @@ class Actions:
         try:
             if roles is not None:
                 await action.target.edit(
-                    roles  = roles,
-                    reason = f"Unquarantined by {action.moderator.name}: {action.reason}",
+                    roles=roles,
+                    reason=f"Unquarantined by {action.moderator.name}: {action.reason}",
                 )
             else:
                 await action.target.remove_roles(
                     quarantine_role,
-                    reason = f"Unquarantined by {action.moderator.name}: {action.reason}",
+                    reason=f"Unquarantined by {action.moderator.name}: {action.reason}",
                 )
         except Forbidden:
             failed = True
@@ -753,16 +766,16 @@ class Actions:
         case = await self.cases.create(action)
 
         return ActionResult(
-            failed = failed,
-            logged = case.successful,
-            dmed   = success,
+            failed=failed,
+            logged=case.successful,
+            dmed=success,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # timeout_add
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def timeout_add(self, action : TimeoutAddPayload, /) -> ActionResult:
+    async def timeout_add(self, action: TimeoutAddPayload, /) -> ActionResult:
         """
         Place a member in timeout.
 
@@ -781,8 +794,8 @@ class Actions:
 
         try:
             await action.target.edit(
-                timed_out_until = utcnow() + timedelta(seconds = action.length),
-                reason          = f"Timed out by {action.moderator.name}: {action.reason}",
+                timed_out_until=utcnow() + timedelta(seconds=action.length),
+                reason=f"Timed out by {action.moderator.name}: {action.reason}",
             )
         except Forbidden:
             failed = True
@@ -795,9 +808,9 @@ class Actions:
         case = await self.cases.create(action)
 
         return ActionResult(
-            failed = failed,
-            logged = case.successful,
-            dmed   = success,
+            failed=failed,
+            logged=case.successful,
+            dmed=success,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -814,33 +827,35 @@ class Actions:
             The paginator displaying all members in timeout, or `None` if no members are timed out.
         """
         db_cases = await self.cases.filter_by(
-            action_type = ActionType.timeout_add,
-            expired     = False,
+            action_type=ActionType.timeout_add,
+            expired=False,
         )
 
         db_target_ids = {case.target.id for case in db_cases if case.target}
-        api_members   = [
-            member async for member in self.guild.fetch_members()
+        api_members = [
+            member
+            async for member in self.guild.fetch_members()
             if member.is_timed_out() and member.id not in db_target_ids
         ]
 
         if not db_cases and not api_members:
             return None
 
-        entries : list[Collapsible[UnnamedPaginator]] = [
+        entries: list[Collapsible[UnnamedPaginator]] = [
             *[
                 Collapsible[UnnamedPaginator](
                     CollapsibleItem[UnnamedPaginator](
                         TextDisplay[UnnamedPaginator](
-                            f"**{case.target.mention if case.target else "Unknown Member"} | {case.moderator.mention}**\n"
-                            f"*{escape_markdown(case.reason or "No reason provided")}*\n"
-                            f"-# Timed out at {format_dt(case.created_at, "F")}, {format_dt(case.created_at, "R")}.",
+                            f"**{case.target.mention if case.target else 'Unknown Member'} | {case.moderator.mention}**\n"
+                            f"*{escape_markdown(case.reason or 'No reason provided')}*\n"
+                            f"-# Timed out at {format_dt(case.created_at, 'F')}, {format_dt(case.created_at, 'R')}.",
                         ),
-                        label       = ActionType.timeout_add.readable,
-                        description = f"Case ID: #{case.id}",
-                        expanded    = True,
+                        label=ActionType.timeout_add.readable,
+                        description=f"Case ID: #{case.id}",
+                        expanded=True,
                     ),
-                ) for case in db_cases
+                )
+                for case in db_cases
             ],
             *[
                 Collapsible[UnnamedPaginator](
@@ -848,13 +863,14 @@ class Actions:
                         TextDisplay[UnnamedPaginator](
                             f"**{member.mention} | Unknown Moderator**\n"
                             "*No reason provided*\n"
-                            f"-# Timed out until {f"{format_dt(member.timed_out_until, "F")}, {format_dt(member.timed_out_until, "R")}" if member.timed_out_until else "Unknown Time"}.",
+                            f"-# Timed out until {f'{format_dt(member.timed_out_until, "F")}, {format_dt(member.timed_out_until, "R")}' if member.timed_out_until else 'Unknown Time'}.",
                         ),
-                        label       = ActionType.timeout_add.readable,
-                        description = "Case ID: N/A (Timeout is not managed by Cordex)",
-                        expanded    = True,
+                        label=ActionType.timeout_add.readable,
+                        description="Case ID: N/A (Timeout is not managed by Cordex)",
+                        expanded=True,
                     ),
-                ) for member in api_members
+                )
+                for member in api_members
             ],
         ]
 
@@ -862,11 +878,11 @@ class Actions:
             def __init__(self) -> None:
                 super().__init__(
                     entries,
-                    title     = "# Server Timeouts",
-                    footer    = Footer.from_name("Timeout"),
-                    per_page  = 10,
-                    color     = COLOR_YELLOW,
-                    container = True,
+                    title="# Server Timeouts",
+                    footer=Footer.from_name("Timeout"),
+                    per_page=10,
+                    color=COLOR_YELLOW,
+                    container=True,
                 )
 
         return TimeoutPaginator()
@@ -875,7 +891,7 @@ class Actions:
     # timeout_remove
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def timeout_remove(self, action : TimeoutRemovePayload, /) -> ActionResult:
+    async def timeout_remove(self, action: TimeoutRemovePayload, /) -> ActionResult:
         """
         Remove a member from timeout.
 
@@ -894,8 +910,8 @@ class Actions:
 
         try:
             await action.target.edit(
-                timed_out_until = None,
-                reason          = f"Untimed out by {action.moderator.name}: {action.reason}",
+                timed_out_until=None,
+                reason=f"Untimed out by {action.moderator.name}: {action.reason}",
             )
         except Forbidden:
             failed = True
@@ -908,16 +924,16 @@ class Actions:
         case = await self.cases.create(action)
 
         return ActionResult(
-            failed = failed,
-            logged = case.successful,
-            dmed   = success,
+            failed=failed,
+            logged=case.successful,
+            dmed=success,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # purge
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def purge(self, action : PurgePayload, /) -> ActionResult[int]:
+    async def purge(self, action: PurgePayload, /) -> ActionResult[int]:
         """
         Purge messages.
 
@@ -932,24 +948,24 @@ class Actions:
         `ActionResult`
             The result of the purge.
         """
-        target  = action.target
-        reason  = action.reason
+        target = action.target
+        reason = action.reason
         channel = action.channel
-        amount  = action.amount
+        amount = action.amount
 
         async def _purge() -> list[Message]:
             if not target:
-                return await channel.purge(limit = amount, reason = reason)
+                return await channel.purge(limit=amount, reason=reason)
 
             if not action.force:
                 return await channel.purge(
-                    limit  = amount,
-                    check  = lambda m : m.author == target,
-                    reason = reason,
+                    limit=amount,
+                    check=lambda m: m.author == target,
+                    reason=reason,
                 )
 
-            messages : list[Message] = []
-            async for message in channel.history(limit = 1000):
+            messages: list[Message] = []
+            async for message in channel.history(limit=1000):
                 if message.author == target:
                     messages.append(message)
                     if len(messages) == amount:
@@ -959,19 +975,19 @@ class Actions:
                 return []
 
             return await channel.purge(
-                limit  = 1000,
-                after  = messages[-1].created_at,
-                check  = lambda m : m in messages,
-                reason = reason,
+                limit=1000,
+                after=messages[-1].created_at,
+                check=lambda m: m in messages,
+                reason=reason,
             )
 
         try:
             deleted = await _purge()
         except Forbidden:
-            failed  = True
+            failed = True
             deleted = []
         except HTTPException:
-            failed  = True
+            failed = True
             deleted = []
             self._log_failure("purge")
         else:
@@ -980,8 +996,8 @@ class Actions:
         case = await self.cases.create(action)
 
         return ActionResult(
-            failed = failed,
-            logged = case.successful,
-            dmed   = None,
-            data   = len(deleted),
+            failed=failed,
+            logged=case.successful,
+            dmed=None,
+            data=len(deleted),
         )

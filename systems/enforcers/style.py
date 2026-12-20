@@ -16,17 +16,17 @@ from constants import COLOR_BLACK, COLOR_WHITE
 class StyleEnforcer(Cog):
     """Sets the bot's name style upon joining a guild."""
 
-    def __init__(self, bot : Cordex) -> None:
+    def __init__(self, bot: Cordex) -> None:
         self.bot = bot
 
     @Cog.listener("on_guild_join")
-    async def _listener_styleenforce_guildjoin(self, guild : Guild) -> None:
+    async def _listener_styleenforce_guildjoin(self, guild: Guild) -> None:
         await guild.me.edit(
-            display_name_font   = DisplayNameFont.zilla_slab,
-            display_name_effect = DisplayNameEffect.gradient,
-            display_name_colors = [COLOR_WHITE, COLOR_BLACK],
+            display_name_font=DisplayNameFont.zilla_slab,
+            display_name_effect=DisplayNameEffect.gradient,
+            display_name_colors=[COLOR_WHITE, COLOR_BLACK],
         )
 
 
-async def setup(bot : Cordex) -> None:  # ruff: ignore[undocumented-public-function]
+async def setup(bot: Cordex) -> None:  # ruff: ignore[undocumented-public-function]
     await bot.add_cog(StyleEnforcer(bot))

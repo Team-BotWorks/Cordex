@@ -9,7 +9,10 @@ from core.moderation import ActionType
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_moderation_quarantine_remove(interaction : Interaction, target : Member) -> None:
+async def run_moderation_quarantine_remove(
+    interaction: Interaction,
+    target: Member,
+) -> None:
     """
     Remove a member from quarantine.
 

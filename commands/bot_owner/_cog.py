@@ -28,21 +28,21 @@ from .sync import run_botowner_sync
 
 @final
 class BotOwnerCommands(Cog):
-    def __init__(self, bot : Cordex) -> None:
+    def __init__(self, bot: Cordex) -> None:
         self.bot = bot
 
         for command in self.walk_commands():
             command.extras["is_bot_owner_only"] = True
 
     @override
-    async def cog_check(self, ctx : Context) -> bool:  # pyright: ignore[reportIncompatibleMethodOverride]
+    async def cog_check(self, ctx: Context) -> bool:  # pyright: ignore[reportIncompatibleMethodOverride]
         if not is_bot_owner(ctx.author):
             raise BadPermissionsPrefixCommand
 
         return True
 
     @Cog.listener("on_message_edit")
-    async def listener_messageedit(self, before : Message, after : Message) -> None:
+    async def listener_messageedit(self, before: Message, after: Message) -> None:
         author = before.author
         if author.bot:
             return
@@ -64,7 +64,11 @@ class BotOwnerCommands(Cog):
         await self.bot.process_commands(after)
 
     @Cog.listener("on_reaction_add")
-    async def listener_reactionadd(self, reaction : Reaction, user : Member | User) -> None:
+    async def listener_reactionadd(
+        self,
+        reaction: Reaction,
+        user: Member | User,
+    ) -> None:
         message = reaction.message
 
         if not is_bot_owner(user):
@@ -78,62 +82,62 @@ class BotOwnerCommands(Cog):
     # .eval Command
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    @prefix_command(name = "eval")
-    async def cmd_botowner_eval(self, ctx : Context, *, body : str) -> None:
+    @prefix_command(name="eval")
+    async def cmd_botowner_eval(self, ctx: Context, *, body: str) -> None:
         await run_botowner_eval(ctx, body)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # .restart Command
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    @prefix_command(name = "restart")
-    async def cmd_botowner_restart(self, ctx : Context) -> None:
+    @prefix_command(name="restart")
+    async def cmd_botowner_restart(self, ctx: Context) -> None:
         await run_botowner_restart(ctx)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # .shutdown Command
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    @prefix_command(name = "shutdown")
-    async def cmd_botowner_shutdown(self, ctx : Context) -> None:
+    @prefix_command(name="shutdown")
+    async def cmd_botowner_shutdown(self, ctx: Context) -> None:
         await run_botowner_shutdown(ctx)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # .sql Command
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    @prefix_command(name = "sql")
-    async def cmd_botowner_sql(self, ctx : Context, *, body : str) -> None:
+    @prefix_command(name="sql")
+    async def cmd_botowner_sql(self, ctx: Context, *, body: str) -> None:
         await run_botowner_sql(ctx, body)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # .sync Command
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    @prefix_command(name = "sync")
-    async def cmd_botowner_sync(self, ctx : Context) -> None:
+    @prefix_command(name="sync")
+    async def cmd_botowner_sync(self, ctx: Context) -> None:
         await run_botowner_sync(ctx)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # .blocklist Commands
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    @prefix_group(name = "blocklist")
-    async def cmd_botowner_blocklist(self, _ctx : Context) -> None:
+    @prefix_group(name="blocklist")
+    async def cmd_botowner_blocklist(self, _ctx: Context) -> None:
         pass
 
-    @cmd_botowner_blocklist.command(name = "add")
-    async def cmd_botowner_blocklist_add(self, ctx : Context, target_id : int) -> None:
+    @cmd_botowner_blocklist.command(name="add")
+    async def cmd_botowner_blocklist_add(self, ctx: Context, target_id: int) -> None:
         await run_botowner_blocklist_add(ctx, target_id)
 
-    @cmd_botowner_blocklist.command(name = "view")
-    async def cmd_botowner_blocklist_view(self, ctx : Context) -> None:
+    @cmd_botowner_blocklist.command(name="view")
+    async def cmd_botowner_blocklist_view(self, ctx: Context) -> None:
         await run_botowner_blocklist_view(ctx)
 
-    @cmd_botowner_blocklist.command(name = "remove")
-    async def cmd_botowner_blocklist_remove(self, ctx : Context, target_id : int) -> None:
+    @cmd_botowner_blocklist.command(name="remove")
+    async def cmd_botowner_blocklist_remove(self, ctx: Context, target_id: int) -> None:
         await run_botowner_blocklist_remove(ctx, target_id)
 
 
-async def setup(bot : Cordex) -> None:
+async def setup(bot: Cordex) -> None:
     await bot.add_cog(BotOwnerCommands(bot))

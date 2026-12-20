@@ -14,9 +14,9 @@ from discord import Member, Role
 
 
 def hierarchy(
-    actor      : Member,
-    comparison : Literal[">", "<", "==", ">=", "<="],
-    target     : Member,
+    actor: Member,
+    comparison: Literal[">", "<", "==", ">=", "<="],
+    target: Member,
     /,
 ) -> bool:
     # ⸻ Actor vs Themselves
@@ -34,12 +34,12 @@ def hierarchy(
     if target == target.guild.owner:
         return comparison in {"<", "<="}
 
-    operators : dict[str, Callable[[Role, Role], bool]] = {
-        ">"  : gt,
-        "<"  : lt,
-        "="  : eq,
-        ">=" : ge,
-        "<=" : le,
+    operators: dict[str, Callable[[Role, Role], bool]] = {
+        ">": gt,
+        "<": lt,
+        "=": eq,
+        ">=": ge,
+        "<=": le,
     }
 
     return operators[comparison](actor.top_role, target.top_role)

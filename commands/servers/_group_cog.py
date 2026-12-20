@@ -18,11 +18,11 @@ from .personalize import run_server_personalize
 
 @final
 @guild_only
-@allowed_installs(guilds = True, users = False)
+@allowed_installs(guilds=True, users=False)
 class ServerCommands(
     GroupCog,
-    name        = "server",
-    description = "Server commands.",
+    name="server",
+    description="Server commands.",
 ):
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # /server commands Command
@@ -30,10 +30,10 @@ class ServerCommands(
 
     @requires_restriction
     @command(
-        name        = "commands",
-        description = "Configure guild commands.",
+        name="commands",
+        description="Configure guild commands.",
     )
-    async def cmd_server_commands(self, interaction : Interaction) -> None:
+    async def cmd_server_commands(self, interaction: Interaction) -> None:
         await run_server_commands(interaction)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -42,10 +42,10 @@ class ServerCommands(
 
     @requires_restriction
     @command(
-        name        = "configure",
-        description = "Configure guild settings.",
+        name="configure",
+        description="Configure guild settings.",
     )
-    async def cmd_server_configure(self, interaction : Interaction) -> None:
+    async def cmd_server_configure(self, interaction: Interaction) -> None:
         await run_server_configure(interaction)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -53,10 +53,10 @@ class ServerCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @command(
-        name        = "info",
-        description = "View information for this guild.",
+        name="info",
+        description="View information for this guild.",
     )
-    async def cmd_server_info(self, interaction : Interaction) -> None:
+    async def cmd_server_info(self, interaction: Interaction) -> None:
         await run_server_info(interaction)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -65,12 +65,12 @@ class ServerCommands(
 
     @requires_restriction
     @command(
-        name        = "personalize",
-        description = "Personalize my avatar, banner, biography, and display name style.",
+        name="personalize",
+        description="Personalize my avatar, banner, biography, and display name style.",
     )
-    async def cmd_server_personalize(self, interaction : Interaction) -> None:
+    async def cmd_server_personalize(self, interaction: Interaction) -> None:
         await run_server_personalize(interaction)
 
 
-async def setup(bot : Cordex) -> None:
+async def setup(bot: Cordex) -> None:
     await bot.add_cog(ServerCommands())

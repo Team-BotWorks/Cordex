@@ -53,7 +53,7 @@ from core.utilities import codeblock, format_command, format_table, truncate
 class ErrorLogger(Cog):
     """Logs when Cordex errors."""
 
-    def __init__(self, bot : Cordex) -> None:
+    def __init__(self, bot: Cordex) -> None:
         self.bot = bot
         self.bot.tree.error(self._command_error_handler)
 
@@ -69,15 +69,16 @@ class ErrorLogger(Cog):
     async def _send_error(
         self,
         *,
-        title     : str,
-        user      : User | Member        | None = None,
-        guild     : Guild                | None = None,
-        context   : ContextOrInteraction | None = None,
-        error     : str                  | None = None,
-        traceback : str                  | None = None,
+        title: str,
+        user: User | Member | None = None,
+        guild: Guild | None = None,
+        context: ContextOrInteraction | None = None,
+        error: str | None = None,
+        traceback: str | None = None,
     ) -> None:
         if not isinstance(
-            channel := self.bot.get_channel(BOT_ERRORS_LOG_CHANNEL_ID) or await self.bot.fetch_channel(BOT_ERRORS_LOG_CHANNEL_ID),
+            channel := self.bot.get_channel(BOT_ERRORS_LOG_CHANNEL_ID)
+            or await self.bot.fetch_channel(BOT_ERRORS_LOG_CHANNEL_ID),
             TextChannel,
         ):
             return
@@ -86,100 +87,99 @@ class ErrorLogger(Cog):
 
         container = Container[view](
             TextDisplay(
-                f"# {title}\n"
-                f"{BOTWORKS_MENTION}, an unexpected exception has occurred.",
+                f"# {title}\n{BOTWORKS_MENTION}, an unexpected exception has occurred.",
             ),
-            color = COLOR_RED,
+            color=COLOR_RED,
         )
 
         if error:
             container.add_items(
                 Separator(),
                 TextDisplay(
-                    "## Error\n"
-                   f"{codeblock(error)}",
+                    f"## Error\n{codeblock(error)}",
                 ),
             )
 
         if user:
             table = format_table(
                 {
-                    "User"     : user.mention,
-                    "Username" : user.name,
-                    "User ID"  : user.id,
+                    "User": user.mention,
+                    "Username": user.name,
+                    "User ID": user.id,
                 },
             )
 
             container.add_items(
                 Separator(),
                 TextDisplay(
-                    "## User\n"
-                   f"{table}",
+                    f"## User\n{table}",
                 ),
             )
 
         if guild:
             table = format_table(
                 {
-                    "Guild Name" : guild.name,
-                    "Guild ID"   : guild.id,
+                    "Guild Name": guild.name,
+                    "Guild ID": guild.id,
                 },
             )
 
             container.add_items(
                 Separator(),
                 TextDisplay(
-                    "## Guild\n"
-                   f"{table}",
+                    f"## Guild\n{table}",
                 ),
             )
 
         if context:
-            if isinstance(interaction := context, BaseInteraction) and interaction.command:
+            if (
+                isinstance(interaction := context, BaseInteraction)
+                and interaction.command
+            ):
                 command = interaction.command
 
                 qualified_name = command.qualified_name
-                command_id     = interaction.command_id
+                command_id = interaction.command_id
 
                 table = format_table(
                     {
-                        "Command"      : format_command(qualified_name),
-                        "Command Name" : f"/{qualified_name}",
-                        "Command ID"   : command_id,
+                        "Command": format_command(qualified_name),
+                        "Command Name": f"/{qualified_name}",
+                        "Command ID": command_id,
                     },
                 )
 
                 container.add_items(
                     Separator(),
                     TextDisplay(
-                        "## Command\n"
-                       f"{table}",
+                        f"## Command\n{table}",
                     ),
                 )
             if isinstance(ctx := context, Context) and ctx.command:
-                table = format_table({"Command" : ctx.command.qualified_name})
+                table = format_table({"Command": ctx.command.qualified_name})
 
                 container.add_items(
                     Separator(),
                     TextDisplay(
-                        "## Command\n"
-                       f"{table}",
+                        f"## Command\n{table}",
                     ),
                 )
 
         container.add_items(
             Separator(),
-            TextDisplay(f"{format_dt(utcnow())} | {format_dt(utcnow(), "R")}"),
+            TextDisplay(f"{format_dt(utcnow())} | {format_dt(utcnow(), 'R')}"),
         )
 
         view.add_item(container)
 
         await channel.send(
-            view             = view,
-            allowed_mentions = AllowedMentions(users = False, roles = True),
+            view=view,
+            allowed_mentions=AllowedMentions(users=False, roles=True),
         )
         if traceback:
-            await channel.send(file = File(BytesIO(traceback.encode()), filename = "exception.py"))
+            await channel.send(
+                file=File(BytesIO(traceback.encode()), filename="exception.py"),
+            )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # Discord Event Errors
@@ -188,23 +188,23 @@ class ErrorLogger(Cog):
     @Cog.listener("on_error")
     async def _error_handler(
         self,
-        event     : str,
-        *_args    : str,
-        **_kwargs : int,
+        event: str,
+        *_args: str,
+        **_kwargs: int,
     ) -> None:
         _, exception, _ = exc_info()
 
         if exception is None:
             await self._send_error(
-                title =  "Bot Event Error",
-                error = f"{event}: Unknown exception",
+                title="Bot Event Error",
+                error=f"{event}: Unknown exception",
             )
             return
 
         await self._send_error(
-            title     =  "Bot Event Error",
-            error     = f"{event}: {exception}",
-            traceback = "".join(format_exception(exception)),
+            title="Bot Event Error",
+            error=f"{event}: {exception}",
+            traceback="".join(format_exception(exception)),
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -213,19 +213,19 @@ class ErrorLogger(Cog):
 
     async def _command_error_handler(
         self,
-        interaction : Interaction,
-        error       : AppCommandError,
+        interaction: Interaction,
+        error: AppCommandError,
     ) -> None:
         if isinstance(error, BadPermissionsCommand):
             if randbelow(10) == 0:
                 await format_send(
                     interaction,
                     MessageType.error,
-                    title     = "I'm sorry, Dave,",
-                    subtitle  = "I'm afraid I can't do that",
-                    footer    = "You are not authorized to run this command — Bad request",
-                    override  = FormatOverride(prefix = False),
-                    ephemeral = False,
+                    title="I'm sorry, Dave,",
+                    subtitle="I'm afraid I can't do that",
+                    footer="You are not authorized to run this command — Bad request",
+                    override=FormatOverride(prefix=False),
+                    ephemeral=False,
                 )
             else:
                 await send_bad_permissions_command(interaction)
@@ -235,9 +235,9 @@ class ErrorLogger(Cog):
             await format_send(
                 interaction,
                 MessageType.error,
-                title    =  "run command",
-                subtitle = f"This command is on cooldown. Retry in {error.retry_after:2f}s",
-                footer   =  "Too many requests",
+                title="run command",
+                subtitle=f"This command is on cooldown. Retry in {error.retry_after:2f}s",
+                footer="Too many requests",
             )
 
         if isinstance(error, BadEnvironmentGuildOnly):
@@ -257,32 +257,34 @@ class ErrorLogger(Cog):
 
         if isinstance(error, BotMissingPermissions):
             if len(missing_permissions := error.missing_permissions) > 1:
-                s     = "s"
+                s = "s"
                 count = "several"
             else:
-                s     = ""
+                s = ""
                 count = "a"
 
             await format_send(
                 interaction,
                 MessageType.error,
-                title    = "run command",
-                subtitle = (
+                title="run command",
+                subtitle=(
                     f"This command requires {count} permission{s} to run that I lack:\n"
-                    f"{"\n".join(f"- `{permission.replace("_", " ").title()}`" for permission in missing_permissions)}"
+                    f"{'\n'.join(f'- `{permission.replace("_", " ").title()}`' for permission in missing_permissions)}"
                 ),
-                override = FormatOverride(punctuation = PunctuationOverride(subtitle = False)),
+                override=FormatOverride(
+                    punctuation=PunctuationOverride(subtitle=False),
+                ),
             )
             return
 
         await send_bad_operation(interaction)
         await self._send_error(
-            title     = "Command Error",
-            user      = interaction.user,
-            guild     = interaction.guild,
-            context   = interaction,
-            error     = str(error),
-            traceback = "".join(format_exception(error)),
+            title="Command Error",
+            user=interaction.user,
+            guild=interaction.guild,
+            context=interaction,
+            error=str(error),
+            traceback="".join(format_exception(error)),
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -290,12 +292,21 @@ class ErrorLogger(Cog):
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @Cog.listener("on_command_error")
-    async def _prefix_command_error_handler(self, ctx : Context, error : PrefixCommandError) -> None:
+    async def _prefix_command_error_handler(
+        self,
+        ctx: Context,
+        error: PrefixCommandError,
+    ) -> None:
         if isinstance(error, PrefixCommandNotFound):
             return
 
         if isinstance(error, MissingRequiredPrefixArgument):
-            await send_bad_argument(ctx, subtitle = {error.param.name : "This is a required argument that was omitted."})
+            await send_bad_argument(
+                ctx,
+                subtitle={
+                    error.param.name: "This is a required argument that was omitted.",
+                },
+            )
             return
 
         if isinstance(error, BadPermissionsPrefixCommand):
@@ -303,16 +314,19 @@ class ErrorLogger(Cog):
 
         traceback = "".join(format_exception(error))
         if ctx.command and ctx.command.extras.get("is_bot_owner_only"):
-            await send_bad_operation(ctx, subtitle = truncate(codeblock(traceback), limit = 1500))
+            await send_bad_operation(
+                ctx,
+                subtitle=truncate(codeblock(traceback), limit=1500),
+            )
         else:
             await send_bad_operation(ctx)
 
         await self._send_error(
-            title     = "Prefix Command Error",
-            user      = ctx.author,
-            guild     = ctx.guild,
-            error     = str(error),
-            traceback = traceback,
+            title="Prefix Command Error",
+            user=ctx.author,
+            guild=ctx.guild,
+            error=str(error),
+            traceback=traceback,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -321,26 +335,30 @@ class ErrorLogger(Cog):
 
     def _loop_exception_handler(
         self,
-        loop    : AbstractEventLoop,
-        context : dict[str, object],
+        loop: AbstractEventLoop,
+        context: dict[str, object],
     ) -> None:
         if loop.is_closed():
             return
 
-        exception   = context.get("exception")
-        message     = context.get("message")
+        exception = context.get("exception")
+        message = context.get("message")
         message_str = str(message) or "No message"
 
-        traceback = "".join(format_exception(exception)) if isinstance(exception, BaseException) else message_str
+        traceback = (
+            "".join(format_exception(exception))
+            if isinstance(exception, BaseException)
+            else message_str
+        )
 
         loop.create_task(
             self._send_error(
-                title     = "Asyncio Event Loop Error",
-                error     = message_str,
-                traceback = traceback,
+                title="Asyncio Event Loop Error",
+                error=message_str,
+                traceback=traceback,
             ),
         )
 
 
-async def setup(bot : Cordex) -> None:  # ruff: ignore[undocumented-public-function]
+async def setup(bot: Cordex) -> None:  # ruff: ignore[undocumented-public-function]
     await bot.add_cog(ErrorLogger(bot))

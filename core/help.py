@@ -1,4 +1,3 @@
-
 from collections.abc import Callable
 from dataclasses import dataclass
 from typing import cast
@@ -12,31 +11,31 @@ from discord.ext.commands import Cog
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-@dataclass(slots = True, kw_only = True)
+@dataclass(slots=True, kw_only=True)
 class HelpParameter:
     """Represents the mock-parameter of a command, replicated to that of `discord.app_commands.Parameter`, except with support for non-display help descriptions."""
 
-    name         : str
-    description  : str
-    required     : bool
-    type         : AppCommandOptionType
-    choices      : list[Choice[int | float | str]]
-    autocomplete : bool
+    name: str
+    description: str
+    required: bool
+    type: AppCommandOptionType
+    choices: list[Choice[int | float | str]]
+    autocomplete: bool
 
 
-@dataclass(slots = True, kw_only = True)
+@dataclass(slots=True, kw_only=True)
 class HelpCommand:
     """Represents a mock-command, replicated to that of `discord.app_commands.Command`, except with support for non-display help descriptions."""
 
-    name        : str
-    description : str
-    parameters  : list[HelpParameter]
+    name: str
+    description: str
+    parameters: list[HelpParameter]
 
 
-def command_help[GroupT : Group | Cog, **P, T](
+def command_help[GroupT: Group | Cog, **P, T](
     *,
-    description : str            | None = None,
-    parameters  : dict[str, str] | None = None,
+    description: str | None = None,
+    parameters: dict[str, str] | None = None,
 ) -> Callable[[Command[GroupT, P, T]], Command[GroupT, P, T]]:
     """
     Get help information for a command and it's parameters.
@@ -54,10 +53,11 @@ def command_help[GroupT : Group | Cog, **P, T](
     `Callable[[Command[GroupT, P, T]], Command[GroupT, P, T]]`
         The decorator applying these changes.
     """
-    def decorator(command : Command[GroupT, P, T], /) -> Command[GroupT, P, T]:
+
+    def decorator(command: Command[GroupT, P, T], /) -> Command[GroupT, P, T]:
         command.extras["__help_description__"] = description or command.description
 
-        parameter_overrides : dict[str, str] = {}
+        parameter_overrides: dict[str, str] = {}
         if parameters is not None:
             parameter_overrides.update(parameters)
 
@@ -67,7 +67,10 @@ def command_help[GroupT : Group | Cog, **P, T](
     return decorator
 
 
-def get_command_help[GroupT : Group | Cog, **P, T](command : Command[GroupT, P, T] | Group, /) -> HelpCommand:
+def get_command_help[GroupT: Group | Cog, **P, T](
+    command: Command[GroupT, P, T] | Group,
+    /,
+) -> HelpCommand:
     """
     Get help information for a command.
 
@@ -90,27 +93,33 @@ def get_command_help[GroupT : Group | Cog, **P, T](command : Command[GroupT, P, 
     if isinstance(command, Group):
         raise TypeError
 
-    extras              = command.extras
-    command_description = cast("str", extras.get("__help_description__", command.description))
+    extras = command.extras
+    command_description = cast(
+        "str",
+        extras.get("__help_description__", command.description),
+    )
     parameter_overrides = cast("dict[str, str]", extras.get("__help_parameters__", {}))
 
-    help_parameters : list[HelpParameter] = []
+    help_parameters: list[HelpParameter] = []
     for parameter in command.parameters:
-        parameter_description = parameter_overrides.get(parameter.name, parameter.description or "")
+        parameter_description = parameter_overrides.get(
+            parameter.name,
+            parameter.description or "",
+        )
 
         help_parameters.append(
             HelpParameter(
-                name         = parameter.display_name,
-                description  = parameter_description,
-                required     = parameter.required,
-                type         = parameter.type,
-                choices      = parameter.choices,
-                autocomplete = parameter.autocomplete,
+                name=parameter.display_name,
+                description=parameter_description,
+                required=parameter.required,
+                type=parameter.type,
+                choices=parameter.choices,
+                autocomplete=parameter.autocomplete,
             ),
         )
 
     return HelpCommand(
-        name        = command.qualified_name,
-        description = command_description,
-        parameters  = help_parameters,
+        name=command.qualified_name,
+        description=command_description,
+        parameters=help_parameters,
     )

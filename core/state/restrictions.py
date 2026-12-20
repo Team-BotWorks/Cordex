@@ -14,7 +14,7 @@ from discord.ext.commands import Cog, GroupCog
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-@dataclass(frozen = True, slots = True)
+@dataclass(frozen=True, slots=True)
 class Restriction:
     """
     Represents a command restriction.
@@ -27,10 +27,10 @@ class Restriction:
         The IDs of the roles allowed to use the command.
     """
 
-    user_ids : frozenset[int]
-    role_ids : frozenset[int]
+    user_ids: frozenset[int]
+    role_ids: frozenset[int]
 
-    def allows(self, member : Member) -> bool:
+    def allows(self, member: Member) -> bool:
         """
         Check if a member is allowed to use a command.
 
@@ -49,24 +49,29 @@ class Restriction:
 
         return any(role.id in self.role_ids for role in member.roles)
 
+
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Unrestrictable
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
 @overload
-def unrestrictable[GroupT : Group | Cog, **P, T](target : Command[GroupT, P, T], /) -> Command[GroupT, P, T]: ...
+def unrestrictable[GroupT: Group | Cog, **P, T](
+    target: Command[GroupT, P, T],
+    /,
+) -> Command[GroupT, P, T]: ...
+
 
 @overload
-def unrestrictable[CogT : type[GroupCog]](target : CogT, /) -> CogT: ...
+def unrestrictable[CogT: type[GroupCog]](target: CogT, /) -> CogT: ...
 
 
 def unrestrictable[
-    GroupT : Group | Cog,
-    CogT   : type[GroupCog],
+    GroupT: Group | Cog,
+    CogT: type[GroupCog],
     **P,
     T,
-](target : Command[GroupT, P, T] | CogT, /) -> Command[GroupT, P, T] | CogT:
+](target: Command[GroupT, P, T] | CogT, /) -> Command[GroupT, P, T] | CogT:
     """
     Mark a command or group of commands as unrestrictable.
 
@@ -91,7 +96,10 @@ def unrestrictable[
     return target
 
 
-def is_restrictable[GroupT : Group | Cog, **P, T](command : Command[GroupT, P, T], /) -> bool:
+def is_restrictable[GroupT: Group | Cog, **P, T](
+    command: Command[GroupT, P, T],
+    /,
+) -> bool:
     """
     Check if a command is restrictable.
 
@@ -108,24 +116,29 @@ def is_restrictable[GroupT : Group | Cog, **P, T](command : Command[GroupT, P, T
     """
     return command.extras.get("unrestrictable", False) is False
 
+
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Requires Restriction
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
 @overload
-def requires_restriction[GroupT : Group | Cog, **P, T](target : Command[GroupT, P, T], /) -> Command[GroupT, P, T]: ...
+def requires_restriction[GroupT: Group | Cog, **P, T](
+    target: Command[GroupT, P, T],
+    /,
+) -> Command[GroupT, P, T]: ...
+
 
 @overload
-def requires_restriction[CogT : type[GroupCog]](target : CogT, /) -> CogT: ...
+def requires_restriction[CogT: type[GroupCog]](target: CogT, /) -> CogT: ...
 
 
 def requires_restriction[
-    GroupT : Group | Cog,
-    CogT   : type[GroupCog],
+    GroupT: Group | Cog,
+    CogT: type[GroupCog],
     **P,
     T,
-](target : Command[GroupT, P, T] | CogT, /) -> Command[GroupT, P, T] | CogT:
+](target: Command[GroupT, P, T] | CogT, /) -> Command[GroupT, P, T] | CogT:
     """
     Mark a command or group of commands as requiring restriction.
 
@@ -150,7 +163,10 @@ def requires_restriction[
     return target
 
 
-def is_restriction_required[GroupT : Group | Cog, **P, T](command : Command[GroupT, P, T], /) -> bool:
+def is_restriction_required[GroupT: Group | Cog, **P, T](
+    command: Command[GroupT, P, T],
+    /,
+) -> bool:
     """
     Check if a command requires restriction.
 

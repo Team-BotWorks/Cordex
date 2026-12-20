@@ -15,8 +15,8 @@ from bot import cordex, log
 load_dotenv()
 
 basic_config(
-    level  = INFO,
-    format = "%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    level=INFO,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
 )
 
 TOKEN = getenv("TOKEN")

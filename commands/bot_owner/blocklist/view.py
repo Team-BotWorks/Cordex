@@ -6,7 +6,7 @@ from core.responses import FormatOverride, MessageType
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_botowner_blocklist_view(ctx : Context) -> None:
+async def run_botowner_blocklist_view(ctx: Context) -> None:
     guild = ctx.guild
     if not guild:
         return
@@ -15,9 +15,9 @@ async def run_botowner_blocklist_view(ctx : Context) -> None:
     if not paginator:
         await ctx.format_send(
             MessageType.success,
-            title    = "Nothing is blocklisted",
-            override = FormatOverride(prefix = False),
+            title="Nothing is blocklisted",
+            override=FormatOverride(prefix=False),
         )
         return
 
-    await ctx.send(view = paginator)
+    await ctx.send(view=paginator)

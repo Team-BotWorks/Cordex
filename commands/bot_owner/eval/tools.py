@@ -11,5 +11,5 @@ from core.utilities import codeblock
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def format_dict(dictionary : dict[str, object], /, *, indent : int = 4) -> str:
-    return codeblock(dumps(dictionary, indent = indent))
+def format_dict(dictionary: dict[str, object], /, *, indent: int = 4) -> str:
+    return codeblock(dumps(dictionary, indent=indent))

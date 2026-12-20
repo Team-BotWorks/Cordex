@@ -56,147 +56,129 @@ type Lambda = Callable[[], Awaitable[object]]
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_botowner_eval(ctx : Context, body : str) -> None:
-    env : dict[str, object] = {
-        "Cordex" : Cordex,
-
-        "bot"  : ctx.bot,
-        "ctx"  : ctx,
-        "tree" : ctx.bot.tree,
-
-        "guild"   : ctx.guild,
-        "channel" : ctx.channel,
-        "me"      : getattr(ctx.guild, "me", None),
-        "author"  : ctx.author,
-        "message" : ctx.message,
-
-        "Route" : Route,
-
-        "Context"              : Context,
-        "Interaction"          : Interaction,
-        "ContextOrInteraction" : ContextOrInteraction,
-
-        "commands"    : commands,
-        "constants"   : constants,
-        "core"        : core,
-        "exceptions"  : exceptions,
-        "ui"          : ui,
-        "asyncio"     : asyncio,
-        "typing"      : typing,
-        "extcommands" : ext_commands,
-        "appcommands" : app_commands,
-        "discord"     : discord,
-        "dabc"        : discord.abc,
-        "dutils"      : discord.utils,
-        "dui"         : discord.ui,
-
-        "ACCEPTED_EMOJI" : ACCEPTED_EMOJI,
-        "WARNING_EMOJI"  : WARNING_EMOJI,
-        "DENIED_EMOJI"   : DENIED_EMOJI,
-
-        "COLOR_BLUE"    : COLOR_BLUE,
-        "COLOR_GREEN"   : COLOR_GREEN,
-        "COLOR_YELLOW"  : COLOR_YELLOW,
-        "COLOR_ORANGE"  : COLOR_ORANGE,
-        "COLOR_RED"     : COLOR_RED,
-        "COLOR_GREY"    : COLOR_GREY,
-        "COLOR_BLACK"   : COLOR_BLACK,
-        "COLOR_WHITE"   : COLOR_WHITE,
-
-        "utcnow"         : utcnow,
-        "get"            : get,
-        "codeblock"      : codeblock,
-        "truncate"       : truncate,
-        "format_dt"      : format_dt,
-        "format_command" : format_command,
-        "format_values"  : format_values,
-        "format_message" : format_message,
-        "format_send"    : format_send,
-        "format_table"   : format_table,
-        "format_dict"    : format_dict,
-
-        "select"          : ui.select,
-        "button"          : ui.button,
-        "overflow_action" : ui.overflow_action,
-
-        "Button"            : ui.Button,
-        "Select"            : ui.Select,
-        "UserSelect"        : ui.UserSelect,
-        "RoleSelect"        : ui.RoleSelect,
-        "MentionableSelect" : ui.MentionableSelect,
-        "ChannelSelect"     : ui.ChannelSelect,
-        "TextInput"         : ui.TextInput,
-
-        "View"            : ui.View,
-        "SimpleView"      : ui.SimpleView,
-        "InteractiveView" : ui.InteractiveView,
-        "Confirmation"    : ui.Confirmation,
-        "Modal"           : ui.Modal,
-
-        "Container"       : ui.Container,
-        "Section"         : ui.Section,
-        "Separator"       : ui.Separator,
-        "ActionRow"       : ui.ActionRow,
-        "TextDisplay"     : ui.TextDisplay,
-        "Thumbnail"       : ui.Thumbnail,
-        "MediaGallery"    : ui.MediaGallery,
-        "File"            : ui.File,
-        "FileUpload"      : ui.FileUpload,
-        "Label"           : ui.Label,
-        "Collapsible"     : ui.Collapsible,
-        "CollapsibleItem" : ui.CollapsibleItem,
-        "ColorPicker"     : ui.ColorPicker,
-        "Overflow"        : ui.Overflow,
-        "OverflowAction"  : ui.OverflowAction,
-        "OverflowGroup"   : ui.OverflowGroup,
-
-        "RadioGroup"    : ui.RadioGroup,
-        "Checkbox"      : ui.Checkbox,
-        "CheckboxGroup" : ui.CheckboxGroup,
-
-        "SeparatorSpacing"    : ui.SeparatorSpacing,
-        "ThumbnailSize"       : ui.ThumbnailSize,
-        "OverflowActionStyle" : ui.OverflowActionStyle,
-        "MediaGalleryItem"    : ui.MediaGalleryItem,
-        "SelectOption"        : ui.SelectOption,
-        "ButtonStyle"         : ui.ButtonStyle,
-        "TextStyle"           : ui.TextStyle,
-        "RadioGroupOption"    : ui.RadioGroupOption,
-        "CheckboxGroupOption" : ui.CheckboxGroupOption,
-        "SelectDefaultValue"  : ui.SelectDefaultValue,
-
-        "Embed" : discord.Embed,
-        "Poll"  : discord.Poll,
-
-        "AllowedMentions" : discord.AllowedMentions,
-
-        "NamedPaginator"   : NamedPaginator,
-        "UnnamedPaginator" : UnnamedPaginator,
-        "PageData"         : PageData,
-
-        "MessageType"         : MessageType,
-        "FormatOverride"      : FormatOverride,
-        "PunctuationOverride" : PunctuationOverride,
-
-        "NOT_PASSED" : NOT_PASSED,
+async def run_botowner_eval(ctx: Context, body: str) -> None:
+    env: dict[str, object] = {
+        "Cordex": Cordex,
+        "bot": ctx.bot,
+        "ctx": ctx,
+        "tree": ctx.bot.tree,
+        "guild": ctx.guild,
+        "channel": ctx.channel,
+        "me": getattr(ctx.guild, "me", None),
+        "author": ctx.author,
+        "message": ctx.message,
+        "Route": Route,
+        "Context": Context,
+        "Interaction": Interaction,
+        "ContextOrInteraction": ContextOrInteraction,
+        "commands": commands,
+        "constants": constants,
+        "core": core,
+        "exceptions": exceptions,
+        "ui": ui,
+        "asyncio": asyncio,
+        "typing": typing,
+        "extcommands": ext_commands,
+        "appcommands": app_commands,
+        "discord": discord,
+        "dabc": discord.abc,
+        "dutils": discord.utils,
+        "dui": discord.ui,
+        "ACCEPTED_EMOJI": ACCEPTED_EMOJI,
+        "WARNING_EMOJI": WARNING_EMOJI,
+        "DENIED_EMOJI": DENIED_EMOJI,
+        "COLOR_BLUE": COLOR_BLUE,
+        "COLOR_GREEN": COLOR_GREEN,
+        "COLOR_YELLOW": COLOR_YELLOW,
+        "COLOR_ORANGE": COLOR_ORANGE,
+        "COLOR_RED": COLOR_RED,
+        "COLOR_GREY": COLOR_GREY,
+        "COLOR_BLACK": COLOR_BLACK,
+        "COLOR_WHITE": COLOR_WHITE,
+        "utcnow": utcnow,
+        "get": get,
+        "codeblock": codeblock,
+        "truncate": truncate,
+        "format_dt": format_dt,
+        "format_command": format_command,
+        "format_values": format_values,
+        "format_message": format_message,
+        "format_send": format_send,
+        "format_table": format_table,
+        "format_dict": format_dict,
+        "select": ui.select,
+        "button": ui.button,
+        "overflow_action": ui.overflow_action,
+        "Button": ui.Button,
+        "Select": ui.Select,
+        "UserSelect": ui.UserSelect,
+        "RoleSelect": ui.RoleSelect,
+        "MentionableSelect": ui.MentionableSelect,
+        "ChannelSelect": ui.ChannelSelect,
+        "TextInput": ui.TextInput,
+        "View": ui.View,
+        "SimpleView": ui.SimpleView,
+        "InteractiveView": ui.InteractiveView,
+        "Confirmation": ui.Confirmation,
+        "Modal": ui.Modal,
+        "Container": ui.Container,
+        "Section": ui.Section,
+        "Separator": ui.Separator,
+        "ActionRow": ui.ActionRow,
+        "TextDisplay": ui.TextDisplay,
+        "Thumbnail": ui.Thumbnail,
+        "MediaGallery": ui.MediaGallery,
+        "File": ui.File,
+        "FileUpload": ui.FileUpload,
+        "Label": ui.Label,
+        "Collapsible": ui.Collapsible,
+        "CollapsibleItem": ui.CollapsibleItem,
+        "ColorPicker": ui.ColorPicker,
+        "Overflow": ui.Overflow,
+        "OverflowAction": ui.OverflowAction,
+        "OverflowGroup": ui.OverflowGroup,
+        "RadioGroup": ui.RadioGroup,
+        "Checkbox": ui.Checkbox,
+        "CheckboxGroup": ui.CheckboxGroup,
+        "SeparatorSpacing": ui.SeparatorSpacing,
+        "ThumbnailSize": ui.ThumbnailSize,
+        "OverflowActionStyle": ui.OverflowActionStyle,
+        "MediaGalleryItem": ui.MediaGalleryItem,
+        "SelectOption": ui.SelectOption,
+        "ButtonStyle": ui.ButtonStyle,
+        "TextStyle": ui.TextStyle,
+        "RadioGroupOption": ui.RadioGroupOption,
+        "CheckboxGroupOption": ui.CheckboxGroupOption,
+        "SelectDefaultValue": ui.SelectDefaultValue,
+        "Embed": discord.Embed,
+        "Poll": discord.Poll,
+        "AllowedMentions": discord.AllowedMentions,
+        "NamedPaginator": NamedPaginator,
+        "UnnamedPaginator": UnnamedPaginator,
+        "PageData": PageData,
+        "MessageType": MessageType,
+        "FormatOverride": FormatOverride,
+        "PunctuationOverride": PunctuationOverride,
+        "NOT_PASSED": NOT_PASSED,
     }
 
     message = ctx.message
     channel = ctx.channel
 
-    body       = "\n".join(body.split("\n")[1 : -1]) if body.startswith("```") else body.strip("` \n")
-    stdout     = StringIO()
-    to_compile = (
-        f"async def func():\n"
-        f"{indent(body, "  ")}"
+    body = (
+        "\n".join(body.split("\n")[1:-1])
+        if body.startswith("```")
+        else body.strip("` \n")
     )
+    stdout = StringIO()
+    to_compile = f"async def func():\n{indent(body, '  ')}"
 
     try:
         exec(to_compile, env)  # ruff: ignore[exec]
     except Exception as e:
         await message.add_reaction(DENIED_EMOJI)
         async with channel.typing():
-            await ctx.send(codeblock(f"{e.__class__.__name__}: {e}"), delete_after = 15)
+            await ctx.send(codeblock(f"{e.__class__.__name__}: {e}"), delete_after=15)
         return
 
     func = cast("Lambda", env["func"])
@@ -208,7 +190,7 @@ async def run_botowner_eval(ctx : Context, body : str) -> None:
         value = stdout.getvalue()
         await message.add_reaction(WARNING_EMOJI)
         async with channel.typing():
-            await ctx.send(codeblock(f"{value}{format_exc()}"), delete_after = 15)
+            await ctx.send(codeblock(f"{value}{format_exc()}"), delete_after=15)
     else:
         value = stdout.getvalue()
         await message.add_reaction(ACCEPTED_EMOJI)

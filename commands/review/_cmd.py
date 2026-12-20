@@ -10,28 +10,28 @@ from core.exceptions import send_bad_argument, send_bad_operation
 from core.responses import FormatOverride, MessageType
 from core.utilities import truncate
 
-BRILLIANT_EMOJI  = "<:brilliant:1570955764292390942>"
-GREAT_EMOJI      = "<:great:1570955419277590688>"
-BEST_EMOJI       = "<:best:1570955297437130833>"
-BOOK_EMOJI       = "<:book:1570955609271042180>"
-EXCELLENT_EMOJI  = "<:excellent:1570955178901897368>"
-GOOD_EMOJI       = "<:good:1570955079081525360>"
-DUBIOUS_EMOJI    = "<:dubious:1573513038718308462>"
+BRILLIANT_EMOJI = "<:brilliant:1570955764292390942>"
+GREAT_EMOJI = "<:great:1570955419277590688>"
+BEST_EMOJI = "<:best:1570955297437130833>"
+BOOK_EMOJI = "<:book:1570955609271042180>"
+EXCELLENT_EMOJI = "<:excellent:1570955178901897368>"
+GOOD_EMOJI = "<:good:1570955079081525360>"
+DUBIOUS_EMOJI = "<:dubious:1573513038718308462>"
 INACCURACY_EMOJI = "<:inaccuracy:1570954905282281622>"
-MISTAKE_EMOJI    = "<:mistake:1570954750344560770>"
-BLUNDER_EMOJI    = "<:blunder:1570954643322703913>"
+MISTAKE_EMOJI = "<:mistake:1570954750344560770>"
+BLUNDER_EMOJI = "<:blunder:1570954643322703913>"
 
 GRADE_EMOJIS = {
-    "Brilliant"  : BRILLIANT_EMOJI,
-    "Great"      : GREAT_EMOJI,
-    "Best"       : BEST_EMOJI,
-    "Book Move"  : BOOK_EMOJI,
-    "Excellent"  : EXCELLENT_EMOJI,
-    "Good"       : GOOD_EMOJI,
-    "Dubious"    : DUBIOUS_EMOJI,
-    "Inaccuracy" : INACCURACY_EMOJI,
-    "Mistake"    : MISTAKE_EMOJI,
-    "Blunder"    : BLUNDER_EMOJI,
+    "Brilliant": BRILLIANT_EMOJI,
+    "Great": GREAT_EMOJI,
+    "Best": BEST_EMOJI,
+    "Book Move": BOOK_EMOJI,
+    "Excellent": EXCELLENT_EMOJI,
+    "Good": GOOD_EMOJI,
+    "Dubious": DUBIOUS_EMOJI,
+    "Inaccuracy": INACCURACY_EMOJI,
+    "Mistake": MISTAKE_EMOJI,
+    "Blunder": BLUNDER_EMOJI,
 }
 
 TOP_GRADES = {"Brilliant", "Great", "Best", "Book Move"}
@@ -41,7 +41,7 @@ TOP_GRADES = {"Brilliant", "Great", "Best", "Book Move"}
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def _create_prompt(developers : list[User]) -> str:
+def _create_prompt(developers: list[User]) -> str:
     return (
         f"""
         You are a witty Discord chat analyst grading messages based on their social appropriateness, relevance, and vibe within the conversation.
@@ -76,7 +76,8 @@ def _create_prompt(developers : list[User]) -> str:
         - "i have a giant penis" -> Blunder
 
         Respond ONLY with a valid JSON object matching the following schema:
-        """ + """
+        """
+        """
         {
             "grade": "One of the 10 exact classifications above",
             "reason": "1-2 short, witty sentences explaining the grade based on social context and relevance, with zero chess references",
@@ -87,11 +88,15 @@ def _create_prompt(developers : list[User]) -> str:
     )
 
 
-def _format_blockquote(text : str, /) -> str:
+def _format_blockquote(text: str, /) -> str:
     return "\n".join(f"> {line}" for line in text.splitlines())
 
 
-async def _format_message_line(message : Message, messages : dict[int, Message], /) -> str:
+async def _format_message_line(
+    message: Message,
+    messages: dict[int, Message],
+    /,
+) -> str:
     reply_info = ""
 
     if message.reference and message.reference.message_id:
@@ -110,7 +115,11 @@ async def _format_message_line(message : Message, messages : dict[int, Message],
                 pass
 
         if referenced:
-            snippet = truncate(referenced.content.replace("\n", " "), limit = 80) if referenced.content else "[No content]"
+            snippet = (
+                truncate(referenced.content.replace("\n", " "), limit=80)
+                if referenced.content
+                else "[No content]"
+            )
             reply_info = f' (replying to {referenced.author.display_name} | {referenced.author.name}: "{snippet}")'
         else:
             reply_info = " (replying to an unavailable message)"
@@ -118,13 +127,16 @@ async def _format_message_line(message : Message, messages : dict[int, Message],
     return f"{message.author.display_name} | {message.author.name}{reply_info}: {message.content}"
 
 
-class ReviewFlags(FlagConverter, prefix = "--", delimiter = " "):
-    nocontext : bool = False
+class ReviewFlags(FlagConverter, prefix="--", delimiter=" "):
+    nocontext: bool = False
 
 
-async def run_review(ctx : Context, *, flags : ReviewFlags) -> None:
+async def run_review(ctx: Context, *, flags: ReviewFlags) -> None:
     if not ctx.message.reference or not ctx.message.reference.message_id:
-        await send_bad_argument(ctx, subtitle = "No message to review was provided. Provide one by replying to the message to review.")
+        await send_bad_argument(
+            ctx,
+            subtitle="No message to review was provided. Provide one by replying to the message to review.",
+        )
         return
 
     if isinstance(ctx.channel, PartialMessageable | DMChannel):
@@ -132,64 +144,81 @@ async def run_review(ctx : Context, *, flags : ReviewFlags) -> None:
 
     async with ctx.typing():
         try:
-            message_to_review = await ctx.channel.fetch_message(ctx.message.reference.message_id)
+            message_to_review = await ctx.channel.fetch_message(
+                ctx.message.reference.message_id,
+            )
         except NotFound:
-            await send_bad_operation(ctx, subtitle = "Message to review could not be resolved")
+            await send_bad_operation(
+                ctx,
+                subtitle="Message to review could not be resolved",
+            )
             return
 
         if not message_to_review.content:
-            await send_bad_argument(ctx, subtitle = "Message to review has no content.")
+            await send_bad_argument(ctx, subtitle="Message to review has no content.")
             return
 
-        cached_messages = {message_to_review.id : message_to_review}
+        cached_messages = {message_to_review.id: message_to_review}
 
         if flags.nocontext:
-            context_block = "Message to review is intentionally left with no context. Good luck!"
+            context_block = (
+                "Message to review is intentionally left with no context. Good luck!"
+            )
         else:
-            history_messages = [message async for message in ctx.channel.history(limit = 10, before = message_to_review) if message.content]
+            history_messages = [
+                message
+                async for message in ctx.channel.history(
+                    limit=10,
+                    before=message_to_review,
+                )
+                if message.content
+            ]
             history_messages.reverse()
 
             for message in history_messages:
                 cached_messages[message.id] = message
 
-            message_lines = [await _format_message_line(message, cached_messages) for message in history_messages]
+            message_lines = [
+                await _format_message_line(message, cached_messages)
+                for message in history_messages
+            ]
             context_block = "\n".join(message_lines) or "No prior messages."
 
         target_line = await _format_message_line(message_to_review, cached_messages)
 
         user_text = (
             f"--- CHANNEL NAME & TOPIC --- \n"
-            f"{ctx.channel.name}: {getattr(ctx.channel, "topic", "No topic.")}\n"
-             "\n"
+            f"{ctx.channel.name}: {getattr(ctx.channel, 'topic', 'No topic.')}\n"
+            "\n"
             f"--- RECENT CHAT CONTEXT ---\n"
             f"{context_block}\n"
-             "\n"
+            "\n"
             f"--- TARGET MESSAGE TO GRADE ---\n"
             f"{target_line}"
         )
 
         try:
             response = await ctx.bot.ai.chat.completions.create(
-                model           = "gemini-3.6-flash",
-                temperature     = 0.7,
-                response_format = {"type" : "json_object"},
-                messages        = [
+                model="gemini-3.6-flash",
+                temperature=0.7,
+                response_format={"type": "json_object"},
+                messages=[
                     {
-                        "role"    : "system",
-                        "content" : _create_prompt(ctx.bot.developers),
+                        "role": "system",
+                        "content": _create_prompt(ctx.bot.developers),
                     },
                     {
-                        "role"    : "user",
-                        "content" : user_text,
+                        "role": "user",
+                        "content": user_text,
                     },
                 ],
             )
         except InternalServerError:
             await ctx.format_send(
                 MessageType.error,
-                title    = "Service unavailable.",
-                footer   = "Bad operation",
-                override = FormatOverride(prefix = False),
+                title="Service unavailable.",
+                footer="Bad operation",
+                override=FormatOverride(prefix=False),
             )
             log.exception("Failure while reviewing message")
             return
@@ -201,7 +230,7 @@ async def run_review(ctx : Context, *, flags : ReviewFlags) -> None:
         if chosen_grade not in GRADE_EMOJIS:
             chosen_grade = "Good"
 
-        emoji  = GRADE_EMOJIS[chosen_grade]
+        emoji = GRADE_EMOJIS[chosen_grade]
         reason = data.get("reason") or "A basic message."
 
         output_lines = [
@@ -213,8 +242,10 @@ async def run_review(ctx : Context, *, flags : ReviewFlags) -> None:
         ]
 
         if chosen_grade not in TOP_GRADES:
-            best_message = (data.get("best_move_message") or "No message provided.").strip()
-            best_why     = (data.get("best_move_reason")  or "No reason provided.").strip()
+            best_message = (
+                data.get("best_move_message") or "No message provided."
+            ).strip()
+            best_why = (data.get("best_move_reason") or "No reason provided.").strip()
 
             output_lines.extend(
                 [

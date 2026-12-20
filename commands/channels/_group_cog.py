@@ -21,28 +21,30 @@ from .info import run_channel_info
 
 @final
 @guild_only
-@allowed_installs(guilds = True, users = False)
+@allowed_installs(guilds=True, users=False)
 class ChannelCommands(
     GroupCog,
-    name        = "channel",
-    description = "Channel commands.",
+    name="channel",
+    description="Channel commands.",
 ):
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # /channel info Command
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @command(
-        name        = "info",
-        description = "View information for a channel.",
+        name="info",
+        description="View information for a channel.",
     )
-    @describe(channel = "The channel to view information for. Defaults to the current one.")
+    @describe(
+        channel="The channel to view information for. Defaults to the current one.",
+    )
     async def cmd_channel_info(
         self,
-        interaction : Interaction,
-        channel     : GuildChannel | Thread | None = None,
+        interaction: Interaction,
+        channel: GuildChannel | Thread | None = None,
     ) -> None:
         await run_channel_info(interaction, channel)
 
 
-async def setup(bot : Cordex) -> None:
+async def setup(bot: Cordex) -> None:
     await bot.add_cog(ChannelCommands())

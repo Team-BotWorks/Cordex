@@ -46,7 +46,7 @@ from core.utilities import codeblock, format_table
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def _get_channel_emoji(target : GuildChannel) -> str | None:
+def _get_channel_emoji(target: GuildChannel) -> str | None:
     if target == target.guild.rules_channel:
         return RULES_EMOJI
 
@@ -73,7 +73,7 @@ def _get_channel_emoji(target : GuildChannel) -> str | None:
     return None
 
 
-def _member_section(title : str, members : Sequence[Member]) -> str | None:
+def _member_section(title: str, members: Sequence[Member]) -> str | None:
     if not members:
         return None
 
@@ -81,13 +81,10 @@ def _member_section(title : str, members : Sequence[Member]) -> str | None:
     listing = "\n".join(f"{member.name:<{width}} | {member.id}" for member in members)
     s = "s" if len(members) > 1 else ""
 
-    return (
-        f"**{len(members)} {title}{s}**\n"
-        f"{codeblock(listing, language = None)}"
-    )
+    return f"**{len(members)} {title}{s}**\n{codeblock(listing, language=None)}"
 
 
-def _format_auto_archive(archive_minutes : int) -> str:
+def _format_auto_archive(archive_minutes: int) -> str:
     if archive_minutes >= 1440:
         days = archive_minutes // 1440
         s = "s" if days != 1 else ""
@@ -98,39 +95,41 @@ def _format_auto_archive(archive_minutes : int) -> str:
     return f"{hours} hour{s}"
 
 
-def _build_header(target : GuildChannel, thread_target : Thread | None) -> str:
+def _build_header(target: GuildChannel, thread_target: Thread | None) -> str:
     channel_type_emoji = _get_channel_emoji(target)
 
     if thread_target:
         emoji_display = (
             f"| {channel_type_emoji} {RIGHTWARDS_ARROW_EMOJI} {THREAD_EMOJI} "
-            if channel_type_emoji else
-            f"| {THREAD_EMOJI} "
+            if channel_type_emoji
+            else f"| {THREAD_EMOJI} "
         )
         return f"### {thread_target.mention} {emoji_display}| {thread_target.id}"
 
     emoji_display = f"| {channel_type_emoji} " if channel_type_emoji else ""
-    mention       = target.mention if not isinstance(target, CategoryChannel) else target.name
+    mention = target.mention if not isinstance(target, CategoryChannel) else target.name
     return f"### {mention} {emoji_display}| {target.id}"
 
 
-def _build_thread_info(parent : GuildChannel, thread : Thread) -> dict[str, str]:
+def _build_thread_info(parent: GuildChannel, thread: Thread) -> dict[str, str]:
     nsfw = parent.nsfw if isinstance(parent, TextChannel | ForumChannel) else False
     owner_mention = (
         thread.owner.mention
-        if thread.owner else
-        (f"<@{thread.owner_id}>" if thread.owner_id else "Unknown")
+        if thread.owner
+        else (f"<@{thread.owner_id}>" if thread.owner_id else "Unknown")
     )
 
     info = {
-        "Parent"            : parent.mention,
-        "Owner"             : owner_mention,
-        "Not Safe for Work" : "Yes" if nsfw else "No",
-        "Locked"            : "Yes" if thread.locked else "No",
-        "Archived"          : "Yes" if thread.archived else "No",
-        "Auto Archive"      : _format_auto_archive(thread.auto_archive_duration),
-        "Last Modified"     : f"{format_dt(thread.archive_timestamp, style = "F")} | {format_dt(thread.archive_timestamp, style = "R")}",
-        "Created at"        : f"{format_dt(thread.created_at, style = "F")} | {format_dt(thread.created_at, style = "R")}" if thread.created_at else "Unknown",
+        "Parent": parent.mention,
+        "Owner": owner_mention,
+        "Not Safe for Work": "Yes" if nsfw else "No",
+        "Locked": "Yes" if thread.locked else "No",
+        "Archived": "Yes" if thread.archived else "No",
+        "Auto Archive": _format_auto_archive(thread.auto_archive_duration),
+        "Last Modified": f"{format_dt(thread.archive_timestamp, style='F')} | {format_dt(thread.archive_timestamp, style='R')}",
+        "Created at": f"{format_dt(thread.created_at, style='F')} | {format_dt(thread.created_at, style='R')}"
+        if thread.created_at
+        else "Unknown",
     }
 
     if thread.applied_tags:
@@ -139,70 +138,92 @@ def _build_thread_info(parent : GuildChannel, thread : Thread) -> dict[str, str]
     return info
 
 
-def _build_category_info(category : CategoryChannel) -> dict[str, str]:
+def _build_category_info(category: CategoryChannel) -> dict[str, str]:
     return {
-        "Channels"   : str(len(category.channels)),
-        "Created at" : f"{format_dt(category.created_at, style = "F")} | {format_dt(category.created_at, style = "R")}",
+        "Channels": str(len(category.channels)),
+        "Created at": f"{format_dt(category.created_at, style='F')} | {format_dt(category.created_at, style='R')}",
     }
 
 
-def _build_channel_info(target : GuildChannel) -> dict[str, str]:
-    nsfw = target.nsfw if isinstance(target, TextChannel | VoiceChannel | StageChannel | ForumChannel) else False
+def _build_channel_info(target: GuildChannel) -> dict[str, str]:
+    nsfw = (
+        target.nsfw
+        if isinstance(target, TextChannel | VoiceChannel | StageChannel | ForumChannel)
+        else False
+    )
 
-    info : dict[str, str] = {
-        "Not Safe for Work" : "Yes" if nsfw else "No",
-        "Category"          : f"{target.category.name} | {target.category.id}" if target.category else "None",
-        "Created at"        : f"{format_dt(target.created_at, style = "F")} | {format_dt(target.created_at, style = "R")}",
+    info: dict[str, str] = {
+        "Not Safe for Work": "Yes" if nsfw else "No",
+        "Category": f"{target.category.name} | {target.category.id}"
+        if target.category
+        else "None",
+        "Created at": f"{format_dt(target.created_at, style='F')} | {format_dt(target.created_at, style='R')}",
     }
 
     if isinstance(target, TextChannel):
-        info["Slowmode"] = f"{target.slowmode_delay} seconds" if target.slowmode_delay else "Off"
+        info["Slowmode"] = (
+            f"{target.slowmode_delay} seconds" if target.slowmode_delay else "Off"
+        )
     elif isinstance(target, ForumChannel):
-        info["Slowmode"] = f"{target.slowmode_delay} seconds" if target.slowmode_delay else "Off"
+        info["Slowmode"] = (
+            f"{target.slowmode_delay} seconds" if target.slowmode_delay else "Off"
+        )
         if target.available_tags:
             info["Tags"] = ", ".join(tag.name for tag in target.available_tags)
     elif isinstance(target, VoiceChannel | StageChannel):
-        info["User Limit"] = str(target.user_limit) if target.user_limit else "Unlimited"
-        info["Bitrate"]    = f"{target.bitrate // 1000} kbps"
+        info["User Limit"] = (
+            str(target.user_limit) if target.user_limit else "Unlimited"
+        )
+        info["Bitrate"] = f"{target.bitrate // 1000} kbps"
 
     return info
 
 
-def _build_sections(target : GuildChannel, thread_target : Thread | None) -> list[str]:
-    sections : list[str] = []
+def _build_sections(target: GuildChannel, thread_target: Thread | None) -> list[str]:
+    sections: list[str] = []
 
-    topic = target.topic if isinstance(target, TextChannel | StageChannel | ForumChannel) else None
+    topic = (
+        target.topic
+        if isinstance(target, TextChannel | StageChannel | ForumChannel)
+        else None
+    )
     if topic:
         sections.append(
-            "**Description**\n"
-           f">>> {topic}",
+            f"**Description**\n>>> {topic}",
         )
 
     if thread_target:
         return sections
 
     if isinstance(target, CategoryChannel) and target.channels:
-        channel_list = "\n".join(f"{_get_channel_emoji(channel)} {channel.mention} | {channel.id}" for channel in target.channels)
+        channel_list = "\n".join(
+            f"{_get_channel_emoji(channel)} {channel.mention} | {channel.id}"
+            for channel in target.channels
+        )
         sections.append(
-            f"**Channels**\n"
-            f"{channel_list}",
+            f"**Channels**\n{channel_list}",
         )
     elif isinstance(target, VoiceChannel):
         if member_section := _member_section("Member", target.members):
             sections.append(member_section)
     elif isinstance(target, StageChannel):
         sections.extend(
-            section for section in (
-                _member_section("Speaker",   target.speakers),
+            section
+            for section in (
+                _member_section("Speaker", target.speakers),
                 _member_section("Moderator", target.moderators),
-                _member_section("Listener",  target.listeners),
-            ) if section
+                _member_section("Listener", target.listeners),
+            )
+            if section
         )
 
     return sections
 
 
-async def run_channel_info(interaction : Interaction, channel : GuildChannel | Thread | None = None) -> None:
+async def run_channel_info(
+    interaction: Interaction,
+    channel: GuildChannel | Thread | None = None,
+) -> None:
     """
     View information for a channel.
 
@@ -215,15 +236,18 @@ async def run_channel_info(interaction : Interaction, channel : GuildChannel | T
     """
     await interaction.response.defer()
 
-    if not interaction.guild or not isinstance(interaction.channel, GuildChannel | Thread):
+    if not interaction.guild or not isinstance(
+        interaction.channel,
+        GuildChannel | Thread,
+    ):
         return
 
-    raw_target    = channel or interaction.channel
-    thread_target : Thread | None = None
+    raw_target = channel or interaction.channel
+    thread_target: Thread | None = None
 
     if isinstance(raw_target, Thread):
         thread_target = raw_target
-        target        = raw_target.parent
+        target = raw_target.parent
     else:
         target = raw_target
 
@@ -247,7 +271,10 @@ async def run_channel_info(interaction : Interaction, channel : GuildChannel | T
             TextDisplay(header_text),
             TextDisplay(format_table(info)),
             *(TextDisplay[Self](section) for section in sections),
-            color = COLOR_GREY,
+            color=COLOR_GREY,
         )
 
-    await interaction.followup.send(view = InfoView(), allowed_mentions = AllowedMentions.none())
+    await interaction.followup.send(
+        view=InfoView(),
+        allowed_mentions=AllowedMentions.none(),
+    )

@@ -14,15 +14,16 @@ from core.utilities import truncate
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def clean_and_truncate(text : str) -> str:
-    return escape_markdown(truncate(text, limit = 1500))
+def clean_and_truncate(text: str) -> str:
+    return escape_markdown(truncate(text, limit=1500))
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # channel_display
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def channel_display(channel : GuildMessageable) -> str:
+def channel_display(channel: GuildMessageable) -> str:
     if isinstance(channel, Thread):
         parent = channel.parent
 
@@ -31,10 +32,14 @@ def channel_display(channel : GuildMessageable) -> str:
 
     return f"{channel.mention} | {channel.id}"
 
+
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # attachments_display
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def attachments_display(attachments : list[Attachment]) -> str:
-    return "\n".join(f"- {escape_markdown(f"{attachment.filename} | {attachment.url}")}" for attachment in attachments)
+def attachments_display(attachments: list[Attachment]) -> str:
+    return "\n".join(
+        f"- {escape_markdown(f'{attachment.filename} | {attachment.url}')}"
+        for attachment in attachments
+    )

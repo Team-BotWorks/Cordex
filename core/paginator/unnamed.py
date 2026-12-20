@@ -32,9 +32,9 @@ from core.exceptions import (
 
 __all__ = ["UnnamedPaginator"]
 
-type _ItemsList      = list[Item[UnnamedPaginator]]
+type _ItemsList = list[Item[UnnamedPaginator]]
 type _ItemsOrStrList = Sequence[str | Item[UnnamedPaginator]]
-type _TitleButton    = Button[UnnamedPaginator]
+type _TitleButton = Button[UnnamedPaginator]
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Unnamed Paginator
@@ -42,28 +42,28 @@ type _TitleButton    = Button[UnnamedPaginator]
 
 
 @final
-class _PageJumpModal(Modal, title = "Jump to Page"):
-    def __init__(self, paginator : UnnamedPaginator) -> None:
+class _PageJumpModal(Modal, title="Jump to Page"):
+    def __init__(self, paginator: UnnamedPaginator) -> None:
         super().__init__()
         self.paginator = paginator
 
         max_digits = len(str(len(paginator.pages)))
 
         self._page_input = TextInput[Self](
-            placeholder = "ex: 5",
-            min_length  = 1,
-            max_length  = max_digits,
+            placeholder="ex: 5",
+            min_length=1,
+            max_length=max_digits,
         )
         self.add_item(
             Label(
-                text        = "Enter a page number.",
-                description = "Enter a positive integer greater than or equal to one.",
-                component   = self._page_input,
+                text="Enter a page number.",
+                description="Enter a positive integer greater than or equal to one.",
+                component=self._page_input,
             ),
         )
 
     @override
-    async def on_submit(self, interaction : Interaction) -> None:
+    async def on_submit(self, interaction: Interaction) -> None:
         try:
             page = int(self._page_input.value) - 1
             if not 0 <= page < len(self.paginator.pages):
@@ -71,16 +71,16 @@ class _PageJumpModal(Modal, title = "Jump to Page"):
         except ValueError:
             await send_bad_request(
                 interaction,
-                title    =  "jump to page",
-                subtitle = f"Please enter a page number between one and {len(self.paginator.pages)}",
+                title="jump to page",
+                subtitle=f"Please enter a page number between one and {len(self.paginator.pages)}",
             )
             return
 
         if page == self.paginator.current_page:
             await send_bad_request(
                 interaction,
-                title    = "jump to page",
-                subtitle = "You are already viewing this page",
+                title="jump to page",
+                subtitle="You are already viewing this page",
             )
             return
 
@@ -89,7 +89,7 @@ class _PageJumpModal(Modal, title = "Jump to Page"):
 
 @final
 class _PageRow(ActionRow["UnnamedPaginator"]):
-    def __init__(self, paginator : UnnamedPaginator) -> None:
+    def __init__(self, paginator: UnnamedPaginator) -> None:
         super().__init__()
         self.paginator = paginator
 
@@ -114,40 +114,60 @@ class _PageRow(ActionRow["UnnamedPaginator"]):
 
     def _update(self) -> None:
         current = self.paginator.current_page
-        total   = len(self.paginator.pages)
+        total = len(self.paginator.pages)
 
-        is_first = (current == 0)
-        is_last  = (current == total - 1)
+        is_first = current == 0
+        is_last = current == total - 1
 
         if total >= 3:
             self.btn_first.disabled = is_first
-            self.btn_last.disabled  = is_last
+            self.btn_last.disabled = is_last
 
         self.btn_backward.disabled = is_first
-        self.btn_forward.disabled  = is_last
+        self.btn_forward.disabled = is_last
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # Buttons
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    @button(label = "<<")
-    async def btn_first(self, interaction : Interaction, _button : Button[UnnamedPaginator]) -> None:
+    @button(label="<<")
+    async def btn_first(
+        self,
+        interaction: Interaction,
+        _button: Button[UnnamedPaginator],
+    ) -> None:
         await self.paginator._turn(interaction, 0)
 
-    @button(label = "<")
-    async def btn_backward(self, interaction : Interaction, _button : Button[UnnamedPaginator]) -> None:
+    @button(label="<")
+    async def btn_backward(
+        self,
+        interaction: Interaction,
+        _button: Button[UnnamedPaginator],
+    ) -> None:
         await self.paginator._turn(interaction, self.paginator.current_page - 1)
 
-    @button(label = "...", style = ButtonStyle.green)
-    async def btn_page(self, interaction : Interaction, _button : Button[UnnamedPaginator]) -> None:
+    @button(label="...", style=ButtonStyle.green)
+    async def btn_page(
+        self,
+        interaction: Interaction,
+        _button: Button[UnnamedPaginator],
+    ) -> None:
         await interaction.response.send_modal(_PageJumpModal(self.paginator))
 
-    @button(label = ">")
-    async def btn_forward(self, interaction : Interaction, _button : Button[UnnamedPaginator]) -> None:
+    @button(label=">")
+    async def btn_forward(
+        self,
+        interaction: Interaction,
+        _button: Button[UnnamedPaginator],
+    ) -> None:
         await self.paginator._turn(interaction, self.paginator.current_page + 1)
 
-    @button(label = ">>")
-    async def btn_last(self, interaction : Interaction, _button : Button[UnnamedPaginator]) -> None:
+    @button(label=">>")
+    async def btn_last(
+        self,
+        interaction: Interaction,
+        _button: Button[UnnamedPaginator],
+    ) -> None:
         await self.paginator._turn(interaction, len(self.paginator.pages) - 1)
 
 
@@ -184,12 +204,13 @@ class Footer:
 
     def __init__(
         self,
-        content        : str | None = "Page {smallest_page} of {biggest_page} | {count} Item{s}",
+        content: str
+        | None = "Page {smallest_page} of {biggest_page} | {count} Item{s}",
         /,
         *,
-        singularize    : bool       = True,
-        on_single_page : str | None = "{count} Item{s}",
-        on_single_item : str | None = None,
+        singularize: bool = True,
+        on_single_page: str | None = "{count} Item{s}",
+        on_single_item: str | None = None,
     ) -> None:
         if content:
             error = None
@@ -204,16 +225,28 @@ class Footer:
             if error:
                 raise ValueError(error)
 
-        self.content        = f"-# {content}" if content is not None else None
-        self.singularize    = singularize
-        self.on_single_page = f"-# {on_single_page}" if on_single_page is not None else None
-        self.on_single_item = f"-# {on_single_item}" if on_single_item is not None else None
+        self.content = f"-# {content}" if content is not None else None
+        self.singularize = singularize
+        self.on_single_page = (
+            f"-# {on_single_page}" if on_single_page is not None else None
+        )
+        self.on_single_item = (
+            f"-# {on_single_item}" if on_single_item is not None else None
+        )
 
     @override
     def __repr__(self) -> str:
-        content        = self.content.removeprefix("-# ") if self.content is not None else None
-        on_single_page = self.on_single_page.removeprefix("-# ") if self.on_single_page is not None else None
-        on_single_item = self.on_single_item.removeprefix("-# ") if self.on_single_item is not None else None
+        content = self.content.removeprefix("-# ") if self.content is not None else None
+        on_single_page = (
+            self.on_single_page.removeprefix("-# ")
+            if self.on_single_page is not None
+            else None
+        )
+        on_single_item = (
+            self.on_single_item.removeprefix("-# ")
+            if self.on_single_item is not None
+            else None
+        )
         return (
             f"{self.__class__.__name__}("
             f"{content!r}, "
@@ -227,7 +260,7 @@ class Footer:
         return self.content or ""
 
     @classmethod
-    def from_name(cls, name : str, /) -> Self:
+    def from_name(cls, name: str, /) -> Self:
         """
         Construct a conventional footer that handles data naming and `on_single_page` automatically.
 
@@ -244,7 +277,7 @@ class Footer:
         """
         return cls(
             "Page {smallest_page} of {biggest_page} | {count} " + name + "{s}",
-            on_single_page = "{count} " + name + "{s}",
+            on_single_page="{count} " + name + "{s}",
         )
 
 
@@ -281,39 +314,40 @@ class UnnamedPaginator(InteractiveView):
 
     def __init__(
         self,
-        data      : _ItemsOrStrList,
+        data: _ItemsOrStrList,
         /,
         *,
-        title     : str,
-        footer    : Footer           | None = None,
-        per_page  : int                     = 5,
-        color     : Color            | None = None,
-        container : bool                    = False,
-        force     : bool                    = False,
-        timeout   : int | NOT_PASSED | None = NOT_PASSED,
+        title: str,
+        footer: Footer | None = None,
+        per_page: int = 5,
+        color: Color | None = None,
+        container: bool = False,
+        force: bool = False,
+        timeout: int | NOT_PASSED | None = NOT_PASSED,
     ) -> None:
-        super().__init__(timeout = timeout if timeout is not NOT_PASSED else 600)
-        self._data      : _ItemsOrStrList         = data
-        self._title     : str                     = title
-        self._footer    : Footer           | None = footer if footer is not None else Footer()
-        self._per_page  : int                     = per_page
-        self._color     : Color            | None = color
-        self._container : bool                    = container
-        self._force     : bool                    = force
-        self._timeout   : int | NOT_PASSED | None = timeout
+        super().__init__(timeout=timeout if timeout is not NOT_PASSED else 600)
+        self._data: _ItemsOrStrList = data
+        self._title: str = title
+        self._footer: Footer | None = footer if footer is not None else Footer()
+        self._per_page: int = per_page
+        self._color: Color | None = color
+        self._container: bool = container
+        self._force: bool = force
+        self._timeout: int | NOT_PASSED | None = timeout
 
-        self.pages        : list[_ItemsOrStrList] = [
-            data[i : i + per_page]
-            for i in range(0, len(data), per_page)
+        self.pages: list[_ItemsOrStrList] = [
+            data[i : i + per_page] for i in range(0, len(data), per_page)
         ] or [["No content available."]]
-        self.current_page : int                   = 0
-        self._page_row    : _PageRow | None       = _PageRow(self) if len(self.pages) >= 2 else None
+        self.current_page: int = 0
+        self._page_row: _PageRow | None = (
+            _PageRow(self) if len(self.pages) >= 2 else None
+        )
 
-        self._above_items  : _ItemsList          = []
-        self._over_items   : _ItemsList          = []
-        self._under_items  : _ItemsList          = []
-        self._below_items  : _ItemsList          = []
-        self._title_button : _TitleButton | None = None
+        self._above_items: _ItemsList = []
+        self._over_items: _ItemsList = []
+        self._under_items: _ItemsList = []
+        self._below_items: _ItemsList = []
+        self._title_button: _TitleButton | None = None
 
         if color and not container:
             parameter_1 = "color"
@@ -331,8 +365,8 @@ class UnnamedPaginator(InteractiveView):
         if self._timeout is not NOT_PASSED and not self.message:
             warn(
                 "timeout was passed but there is no message to edit.",
-                category   = UserWarning,
-                stacklevel = 2,
+                category=UserWarning,
+                stacklevel=2,
             )
 
         if self.timeout is not None:
@@ -370,7 +404,7 @@ class UnnamedPaginator(InteractiveView):
     # add_above
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def add_above(self, *items : Item[Self]) -> None:
+    def add_above(self, *items: Item[Self]) -> None:
         """
         Add items above the paginator.
 
@@ -386,7 +420,7 @@ class UnnamedPaginator(InteractiveView):
     # add_over
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def add_over(self, *items : Item[Self]) -> None:
+    def add_over(self, *items: Item[Self]) -> None:
         """
         Add items over the title of the paginator.
 
@@ -402,7 +436,7 @@ class UnnamedPaginator(InteractiveView):
     # add_under
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def add_under(self, *items : Item[Self]) -> None:
+    def add_under(self, *items: Item[Self]) -> None:
         """
         Add items under the footer of the paginator.
 
@@ -418,7 +452,7 @@ class UnnamedPaginator(InteractiveView):
     # add_below
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def add_below(self, *items : Item[Self]) -> None:
+    def add_below(self, *items: Item[Self]) -> None:
         """
         Add items below the paginator.
 
@@ -434,7 +468,7 @@ class UnnamedPaginator(InteractiveView):
     # set_title_button
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def set_title_button(self, button : _TitleButton | None, /) -> None:
+    def set_title_button(self, button: _TitleButton | None, /) -> None:
         """
         Set the accessory button in the title.
 
@@ -451,7 +485,7 @@ class UnnamedPaginator(InteractiveView):
     # update_data
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def update_data(self, title : str, data : _ItemsOrStrList) -> None:
+    def update_data(self, title: str, data: _ItemsOrStrList) -> None:
         """
         Update the paginator's data then re-render it.
 
@@ -462,13 +496,12 @@ class UnnamedPaginator(InteractiveView):
         data : ItemsOrStrList
             The paginator's new data.
         """
-        self._title       = title
-        self._data        = data
+        self._title = title
+        self._data = data
         self.current_page = 0
 
         self.pages = [
-            data[i:i + self._per_page]
-            for i in range(0, len(data), self._per_page)
+            data[i : i + self._per_page] for i in range(0, len(data), self._per_page)
         ] or [["No content available."]]
 
         self._page_row = _PageRow(self) if len(self.pages) >= 2 else None
@@ -484,16 +517,15 @@ class UnnamedPaginator(InteractiveView):
 
         self.append_items(self._above_items)
 
-        page_items : _ItemsList = []
+        page_items: _ItemsList = []
 
         if self._force:
             page_items = [
-                TextDisplay(item)
-                if isinstance(item, str) else item
+                TextDisplay(item) if isinstance(item, str) else item
                 for item in self.pages[self.current_page]
             ]
         else:
-            accumulated : list[str] = []
+            accumulated: list[str] = []
 
             for item in self.pages[self.current_page]:
                 if isinstance(item, str):
@@ -509,16 +541,16 @@ class UnnamedPaginator(InteractiveView):
 
         title_button = self._title_button
 
-        title_item : Item[Self | UnnamedPaginator] = (
-            Section(self._title, accessory = title_button)
-            if title_button is not None else
-            TextDisplay(self._title)
+        title_item: Item[Self | UnnamedPaginator] = (
+            Section(self._title, accessory=title_button)
+            if title_button is not None
+            else TextDisplay(self._title)
         )
 
         show_footer = self._footer is not None
         footer_text = self._get_footer() if show_footer else None
 
-        items : _ItemsList = [
+        items: _ItemsList = [
             *self._over_items,
             title_item,
             Separator(),
@@ -536,7 +568,7 @@ class UnnamedPaginator(InteractiveView):
         items.extend(self._under_items)
 
         if self._container:
-            self.add_item(Container(*items, color = self._color))
+            self.add_item(Container(*items, color=self._color))
         else:
             self.append_items(items)
 
@@ -546,7 +578,7 @@ class UnnamedPaginator(InteractiveView):
     # turn
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def _turn(self, interaction : Interaction, target : int) -> None:
+    async def _turn(self, interaction: Interaction, target: int) -> None:
         if 0 <= target < len(self.pages):
             previous_page = self.current_page
 
@@ -554,9 +586,9 @@ class UnnamedPaginator(InteractiveView):
             self._render()
 
             try:
-                await interaction.response.edit_message(view = self)
+                await interaction.response.edit_message(view=self)
             except Exception:
                 self.current_page = previous_page
                 self._render()
-                await send_bad_operation(interaction, title = "turn page")
+                await send_bad_operation(interaction, title="turn page")
                 raise

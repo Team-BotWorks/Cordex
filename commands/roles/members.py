@@ -7,7 +7,7 @@ from constants import COLOR_GREY
 from core.paginator import Footer, UnnamedPaginator
 
 type PersonFilter = Literal["Both", "Humans", "Bots"]
-type RoleFilter   = Literal["In", "Not In"]
+type RoleFilter = Literal["In", "Not In"]
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # /role members Logic
@@ -15,12 +15,12 @@ type RoleFilter   = Literal["In", "Not In"]
 
 
 async def run_role_members(
-    interaction   : Interaction,
-    role          : Role,
-    role_filter   : RoleFilter   = "In",
-    person_filter : PersonFilter = "Both",
+    interaction: Interaction,
+    role: Role,
+    role_filter: RoleFilter = "In",
+    person_filter: PersonFilter = "Both",
     *,
-    ephemeral     : bool         = False,
+    ephemeral: bool = False,
 ) -> None:
     """
     List members based on role possession and human/bot filtering.
@@ -39,7 +39,7 @@ async def run_role_members(
     ephemeral : `bool` = False
         Whether the response should be ephemeral or not. This argument is used specifically for the `/role info` command and it should not be used elsewhere.
     """
-    await interaction.response.defer(ephemeral = ephemeral)
+    await interaction.response.defer(ephemeral=ephemeral)
 
     if not interaction.guild:
         return
@@ -47,7 +47,7 @@ async def run_role_members(
     # ⸻ Resolve the list.
 
     not_members = set(interaction.guild.members) - set(role.members)
-    members     = role.members
+    members = role.members
 
     source = members if role_filter == "In" else not_members
 
@@ -75,16 +75,18 @@ async def run_role_members(
     # ⸻ Build the paginator.
 
     view = UnnamedPaginator(
-        [f"- {member.mention} | {member.id}" for member in filtered] if filtered else ["No members found."],
-        title     = f"### {person_label}s {role_label} {mention}",
-        footer    = Footer.from_name(person_label),
-        per_page  = 15,
-        color     = role.color if role.color.value else COLOR_GREY,
-        container = True,
+        [f"- {member.mention} | {member.id}" for member in filtered]
+        if filtered
+        else ["No members found."],
+        title=f"### {person_label}s {role_label} {mention}",
+        footer=Footer.from_name(person_label),
+        per_page=15,
+        color=role.color if role.color.value else COLOR_GREY,
+        container=True,
     )
-    view.user    = interaction.user
+    view.user = interaction.user
     view.message = await interaction.followup.send(
-        view             = view,
-        ephemeral        = ephemeral,
-        allowed_mentions = AllowedMentions.none(),
+        view=view,
+        ephemeral=ephemeral,
+        allowed_mentions=AllowedMentions.none(),
     )

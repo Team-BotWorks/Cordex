@@ -53,19 +53,22 @@ from .timeout import (
 )
 
 
-def quarantine_cmd[F : Callable[..., Awaitable[None]]](func : F) -> F:
-    async def predicate(interaction : Interaction) -> bool:
+def quarantine_cmd[F: Callable[..., Awaitable[None]]](func: F) -> F:
+    async def predicate(interaction: Interaction) -> bool:
         guild = interaction.guild
         if not guild:
             raise BadEnvironmentGuildOnly
 
-        quarantine_role = await interaction.client.config(guild).get_moderation_quarantine_role()
+        quarantine_role = await interaction.client.config(
+            guild,
+        ).get_moderation_quarantine_role()
         if not quarantine_role:
             raise UnconfiguredQuarantine
 
         return True
 
     return check(predicate)(func)
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Moderation Group Commands
@@ -75,39 +78,43 @@ def quarantine_cmd[F : Callable[..., Awaitable[None]]](func : F) -> F:
 @final
 @guild_only
 @requires_restriction
-@allowed_installs(guilds = True, users = False)
+@allowed_installs(guilds=True, users=False)
 class ModerationCommands(
     GroupCog,
-    name        = "moderation",
-    description = "Moderation commands.",
+    name="moderation",
+    description="Moderation commands.",
 ):
-    ban        = Group(
-        name        = "ban",
-        description = "Moderation ban commands",
+    ban = Group(
+        name="ban",
+        description="Moderation ban commands",
     )
-    lockdown   = Group(
-        name        = "lockdown",
-        description = "Moderation lockdown commands",
+    lockdown = Group(
+        name="lockdown",
+        description="Moderation lockdown commands",
     )
     quarantine = Group(
-        name        = "quarantine",
-        description = "Moderation quarantine commands",
+        name="quarantine",
+        description="Moderation quarantine commands",
     )
-    timeout    = Group(
-        name        = "timeout",
-        description = "Moderation timeout commands",
+    timeout = Group(
+        name="timeout",
+        description="Moderation timeout commands",
     )
-    cases      = Group(
-        name        = "cases",
-        description = "Moderation case commands",
+    cases = Group(
+        name="cases",
+        description="Moderation case commands",
     )
 
     @override
-    async def cog_app_command_error(self, interaction : Interaction, error : AppCommandError) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
+    async def cog_app_command_error(
+        self,
+        interaction: Interaction,
+        error: AppCommandError,
+    ) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
         if isinstance(error, UnconfiguredQuarantine):
             await send_bad_operation(
                 interaction,
-                subtitle = "This server has not configured a quarantine role, so quarantine operations cannot be performed",
+                subtitle="This server has not configured a quarantine role, so quarantine operations cannot be performed",
             )
             return
 
@@ -116,11 +123,11 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @lockdown.command(
-        name        = "add",
-        description = "Add a channel to lockdown.",
+        name="add",
+        description="Add a channel to lockdown.",
     )
-    @bot_has_permissions(manage_channels = True)
-    async def cmd_moderation_lockdown_add(self, interaction : Interaction) -> None:
+    @bot_has_permissions(manage_channels=True)
+    async def cmd_moderation_lockdown_add(self, interaction: Interaction) -> None:
         await run_moderation_lockdown_add(interaction)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -128,10 +135,10 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @lockdown.command(
-        name        = "view",
-        description = "View all channels in lockdown.",
+        name="view",
+        description="View all channels in lockdown.",
     )
-    async def cmd_moderation_lockdown_view(self, interaction : Interaction) -> None:
+    async def cmd_moderation_lockdown_view(self, interaction: Interaction) -> None:
         await run_moderation_lockdown_view(interaction)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -139,11 +146,11 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @lockdown.command(
-        name        = "remove",
-        description = "Remove a channel from lockdown.",
+        name="remove",
+        description="Remove a channel from lockdown.",
     )
-    @bot_has_permissions(manage_channels = True)
-    async def cmd_moderation_lockdown_remove(self, interaction : Interaction) -> None:
+    @bot_has_permissions(manage_channels=True)
+    async def cmd_moderation_lockdown_remove(self, interaction: Interaction) -> None:
         await run_moderation_lockdown_remove(interaction)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -151,12 +158,16 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @ban.command(
-        name        = "add",
-        description = "Ban a member from the server.",
+        name="add",
+        description="Ban a member from the server.",
     )
-    @bot_has_permissions(ban_members = True)
-    @describe(target = "The member to ban.")
-    async def cmd_moderation_ban_add(self, interaction : Interaction, target : Member) -> None:
+    @bot_has_permissions(ban_members=True)
+    @describe(target="The member to ban.")
+    async def cmd_moderation_ban_add(
+        self,
+        interaction: Interaction,
+        target: Member,
+    ) -> None:
         await run_moderation_ban_add(interaction, target)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -164,11 +175,11 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @ban.command(
-        name        = "view",
-        description = "View all banned members.",
+        name="view",
+        description="View all banned members.",
     )
-    @bot_has_permissions(ban_members = True)
-    async def cmd_moderation_ban_view(self, interaction : Interaction) -> None:
+    @bot_has_permissions(ban_members=True)
+    async def cmd_moderation_ban_view(self, interaction: Interaction) -> None:
         await run_moderation_ban_view(interaction)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -176,12 +187,16 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @ban.command(
-        name        = "remove",
-        description = "Remove a ban from a member.",
+        name="remove",
+        description="Remove a ban from a member.",
     )
-    @bot_has_permissions(ban_members = True)
-    @describe(target = "The member to unban.")
-    async def cmd_moderation_ban_remove(self, interaction : Interaction, target : User) -> None:
+    @bot_has_permissions(ban_members=True)
+    @describe(target="The member to unban.")
+    async def cmd_moderation_ban_remove(
+        self,
+        interaction: Interaction,
+        target: User,
+    ) -> None:
         await run_moderation_ban_remove(interaction, target)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -189,12 +204,16 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @command(
-        name        = "kick",
-        description = "Kick a member from the server.",
+        name="kick",
+        description="Kick a member from the server.",
     )
-    @bot_has_permissions(kick_members = True)
-    @describe(target = "The member to kick.")
-    async def cmd_moderation_kick(self, interaction : Interaction, target : Member) -> None:
+    @bot_has_permissions(kick_members=True)
+    @describe(target="The member to kick.")
+    async def cmd_moderation_kick(
+        self,
+        interaction: Interaction,
+        target: Member,
+    ) -> None:
         await run_moderation_kick(interaction, target)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -202,13 +221,17 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @quarantine.command(
-        name        = "add",
-        description = "Add a member to quarantine.",
+        name="add",
+        description="Add a member to quarantine.",
     )
-    @bot_has_permissions(manage_roles = True)
-    @describe(target = "The member to place in quarantine.")
+    @bot_has_permissions(manage_roles=True)
+    @describe(target="The member to place in quarantine.")
     @quarantine_cmd
-    async def cmd_moderation_quarantine_add(self, interaction : Interaction, target : Member) -> None:
+    async def cmd_moderation_quarantine_add(
+        self,
+        interaction: Interaction,
+        target: Member,
+    ) -> None:
         await run_moderation_quarantine_add(interaction, target)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -216,11 +239,11 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @quarantine.command(
-        name        = "view",
-        description = "View all quarantined members.",
+        name="view",
+        description="View all quarantined members.",
     )
     @quarantine_cmd
-    async def cmd_moderation_quarantine_view(self, interaction : Interaction) -> None:
+    async def cmd_moderation_quarantine_view(self, interaction: Interaction) -> None:
         await run_moderation_quarantine_view(interaction)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -228,13 +251,17 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @quarantine.command(
-        name        = "remove",
-        description = "Remove a member from quarantine.",
+        name="remove",
+        description="Remove a member from quarantine.",
     )
-    @bot_has_permissions(manage_roles = True)
-    @describe(target = "The member to remove from quarantine.")
+    @bot_has_permissions(manage_roles=True)
+    @describe(target="The member to remove from quarantine.")
     @quarantine_cmd
-    async def cmd_moderation_quarantine_remove(self, interaction : Interaction, target : Member) -> None:
+    async def cmd_moderation_quarantine_remove(
+        self,
+        interaction: Interaction,
+        target: Member,
+    ) -> None:
         await run_moderation_quarantine_remove(interaction, target)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -242,12 +269,16 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @timeout.command(
-        name        = "add",
-        description = "Add a member to timeout.",
+        name="add",
+        description="Add a member to timeout.",
     )
-    @bot_has_permissions(moderate_members = True)
-    @describe(target = "The member to place in timeout.")
-    async def cmd_moderation_timeout_add(self, interaction : Interaction, target : Member) -> None:
+    @bot_has_permissions(moderate_members=True)
+    @describe(target="The member to place in timeout.")
+    async def cmd_moderation_timeout_add(
+        self,
+        interaction: Interaction,
+        target: Member,
+    ) -> None:
         await run_moderation_timeout_add(interaction, target)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -255,10 +286,10 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @timeout.command(
-        name        = "view",
-        description = "View all timed out members.",
+        name="view",
+        description="View all timed out members.",
     )
-    async def cmd_moderation_timeout_view(self, interaction : Interaction) -> None:
+    async def cmd_moderation_timeout_view(self, interaction: Interaction) -> None:
         await run_moderation_timeout_view(interaction)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -266,12 +297,16 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @timeout.command(
-        name        = "remove",
-        description = "Remove a member from timeout.",
+        name="remove",
+        description="Remove a member from timeout.",
     )
-    @bot_has_permissions(moderate_members = True)
-    @describe(target = "The member to remove from timeout.")
-    async def cmd_moderation_timeout_remove(self, interaction : Interaction, target : Member) -> None:
+    @bot_has_permissions(moderate_members=True)
+    @describe(target="The member to remove from timeout.")
+    async def cmd_moderation_timeout_remove(
+        self,
+        interaction: Interaction,
+        target: Member,
+    ) -> None:
         await run_moderation_timeout_remove(interaction, target)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -279,12 +314,16 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @command(
-        name        = "purge",
-        description = "Purge messages from a channel or member.",
+        name="purge",
+        description="Purge messages from a channel or member.",
     )
-    @bot_has_permissions(manage_messages = True, read_message_history = True)
-    @describe(target = "The member to purge messages from.")
-    async def cmd_moderation_purge(self, interaction : Interaction, target : Member | None = None) -> None:
+    @bot_has_permissions(manage_messages=True, read_message_history=True)
+    @describe(target="The member to purge messages from.")
+    async def cmd_moderation_purge(
+        self,
+        interaction: Interaction,
+        target: Member | None = None,
+    ) -> None:
         await run_moderation_purge(interaction, target)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -292,46 +331,46 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @cases.command(
-        name        = "query",
-        description = "Query moderation cases with various filters.",
+        name="query",
+        description="Query moderation cases with various filters.",
     )
     @choices(
-        action_type = [
-            Choice(name = action_type.readable, value = action_type.value)
+        action_type=[
+            Choice(name=action_type.readable, value=action_type.value)
             for action_type in ActionType
         ],
     )
     @describe(
-        action_type = "Filter by action type.",
-        moderator   = "Filter by moderator.",
-        target      = "Filter by user.",
-        channel     = "Filter by channel.",
-        expired     = "Filter by expiration.",
-        before      = 'Filter cases that occurred before a date of the form "MM/DD/YYYY", "MM/DD/YY", or "MM/DD".',
-        after       = 'Filter cases that occurred after a date of the form "MM/DD/YYYY", "MM/DD/YY", or "MM/DD".',
+        action_type="Filter by action type.",
+        moderator="Filter by moderator.",
+        target="Filter by user.",
+        channel="Filter by channel.",
+        expired="Filter by expiration.",
+        before='Filter cases that occurred before a date of the form "MM/DD/YYYY", "MM/DD/YY", or "MM/DD".',
+        after='Filter cases that occurred after a date of the form "MM/DD/YYYY", "MM/DD/YY", or "MM/DD".',
     )
-    @rename(action_type = "action-type")
+    @rename(action_type="action-type")
     async def cmd_moderation_cases_query(
         self,
-        interaction : Interaction,
+        interaction: Interaction,
         *,
-        action_type : str               | None = None,
-        moderator   : Member            | None = None,
-        target      : User              | None = None,
-        channel     : GuildMessageable  | None = None,
-        expired     : bool              | None = None,
-        before      : Range[str, 3, 10] | None = None,
-        after       : Range[str, 3, 10] | None = None,
+        action_type: str | None = None,
+        moderator: Member | None = None,
+        target: User | None = None,
+        channel: GuildMessageable | None = None,
+        expired: bool | None = None,
+        before: Range[str, 3, 10] | None = None,
+        after: Range[str, 3, 10] | None = None,
     ) -> None:
         await run_moderation_cases_query(
             interaction,
-            action_type = action_type,
-            moderator   = moderator,
-            target      = target,
-            channel     = channel,
-            expired     = expired,
-            before      = before,
-            after       = after,
+            action_type=action_type,
+            moderator=moderator,
+            target=target,
+            channel=channel,
+            expired=expired,
+            before=before,
+            after=after,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -339,25 +378,33 @@ class ModerationCommands(
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @cases.command(
-        name        = "view",
-        description = "View a moderation case.",
+        name="view",
+        description="View a moderation case.",
     )
-    @describe(case = "The case to view. Defaults to all cases.")
-    async def cmd_moderation_cases_view(self, interaction : Interaction, case : int | None = None) -> None:
+    @describe(case="The case to view. Defaults to all cases.")
+    async def cmd_moderation_cases_view(
+        self,
+        interaction: Interaction,
+        case: int | None = None,
+    ) -> None:
         await run_moderation_cases_view(interaction, case)
 
     @cmd_moderation_cases_view.autocomplete("case")
-    async def autocomplete_cmdmoderationcasesview(self, interaction : Interaction, current : str) -> list[Choice[int]]:
+    async def autocomplete_cmdmoderationcasesview(
+        self,
+        interaction: Interaction,
+        current: str,
+    ) -> list[Choice[int]]:
         guild = interaction.guild
         if not guild:
             return []
 
         return [
-            Choice(name = f"#{case.id} | {case.action_type.readable}", value = case.id)
+            Choice(name=f"#{case.id} | {case.action_type.readable}", value=case.id)
             async for case in interaction.client.cases(guild)
             if current.lower() in f"#{case.id} | {case.action_type.readable}".lower()
         ][:25]
 
 
-async def setup(bot : Cordex) -> None:
+async def setup(bot: Cordex) -> None:
     await bot.add_cog(ModerationCommands())

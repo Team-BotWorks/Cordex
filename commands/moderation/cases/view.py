@@ -11,7 +11,10 @@ from core.responses import FormatOverride, MessageType, format_send
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_moderation_cases_view(interaction : Interaction, case_id : int | None = None) -> None:
+async def run_moderation_cases_view(
+    interaction: Interaction,
+    case_id: int | None = None,
+) -> None:
     """
     View a moderation case.
 
@@ -36,8 +39,8 @@ async def run_moderation_cases_view(interaction : Interaction, case_id : int | N
         await format_send(
             interaction,
             MessageType.warning,
-            title    = "No cases found for this guild",
-            override = FormatOverride(prefix = False),
+            title="No cases found for this guild",
+            override=FormatOverride(prefix=False),
         )
         return
 
@@ -45,15 +48,15 @@ async def run_moderation_cases_view(interaction : Interaction, case_id : int | N
         def __init__(self) -> None:
             super().__init__(
                 [build_case_section(case, manager) for case in cases],
-                title     = "# Server Cases",
-                footer    = Footer.from_name("Case"),
-                per_page  = 10,
-                color     = COLOR_GREY,
-                container = True,
+                title="# Server Cases",
+                footer=Footer.from_name("Case"),
+                per_page=10,
+                color=COLOR_GREY,
+                container=True,
             )
 
     await interaction.response.send_message(
-        view             = CasePaginator(),
-        ephemeral        = True,
-        allowed_mentions = AllowedMentions.none(),
+        view=CasePaginator(),
+        ephemeral=True,
+        allowed_mentions=AllowedMentions.none(),
     )

@@ -9,7 +9,7 @@ from core.responses import FormatOverride, MessageType, format_send
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_moderation_quarantine_view(interaction : Interaction) -> None:
+async def run_moderation_quarantine_view(interaction: Interaction) -> None:
     """
     View all quarantined members.
 
@@ -28,13 +28,13 @@ async def run_moderation_quarantine_view(interaction : Interaction) -> None:
         await format_send(
             interaction,
             MessageType.success,
-            title    = "No members are quarantined",
-            override = FormatOverride(prefix = False),
+            title="No members are quarantined",
+            override=FormatOverride(prefix=False),
         )
         return
 
     await interaction.response.send_message(
-        view             = paginator,
-        ephemeral        = True,
-        allowed_mentions = AllowedMentions.none(),
+        view=paginator,
+        ephemeral=True,
+        allowed_mentions=AllowedMentions.none(),
     )

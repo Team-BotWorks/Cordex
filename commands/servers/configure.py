@@ -39,12 +39,12 @@ from ._base import ResetButton, ResetCandidate, ResetHandler
 class _MessagesEditSelect(ChannelSelect["_ConfigurationView"]):
     def __init__(self) -> None:
         super().__init__(
-            placeholder   = "Select a channel...",
-            channel_types = [ChannelType.text],
+            placeholder="Select a channel...",
+            channel_types=[ChannelType.text],
         )
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         guild = interaction.guild
         if not guild:
             return
@@ -61,15 +61,15 @@ class _MessagesEditSelect(ChannelSelect["_ConfigurationView"]):
         if not permissions.send_messages:
             await send_bad_argument(
                 interaction,
-                title    = "set edit channel",
-                subtitle = "I don't have permissions to send messages in that channel.",
+                title="set edit channel",
+                subtitle="I don't have permissions to send messages in that channel.",
             )
             return
         if not permissions.view_channel:
             await send_bad_argument(
                 interaction,
-                title    = "set edit channel",
-                subtitle = "I don't have permissions to view that channel.",
+                title="set edit channel",
+                subtitle="I don't have permissions to view that channel.",
             )
             return
 
@@ -77,16 +77,18 @@ class _MessagesEditSelect(ChannelSelect["_ConfigurationView"]):
             return
 
         previous = self.default_values
-        self.default_values = [Object(id = channel.id)]
+        self.default_values = [Object(id=channel.id)]
 
         try:
-            await interaction.client.config(guild).set_messages_edit_logging_channel(channel)
+            await interaction.client.config(guild).set_messages_edit_logging_channel(
+                channel,
+            )
             self.view.edit_id = channel.id
             self.view.update_pages()
-            await interaction.response.edit_message(view = self.view)
+            await interaction.response.edit_message(view=self.view)
         except Exception:
             self.default_values = previous
-            await send_bad_operation(interaction, title = "update messages edit channel")
+            await send_bad_operation(interaction, title="update messages edit channel")
             raise
 
 
@@ -94,12 +96,12 @@ class _MessagesEditSelect(ChannelSelect["_ConfigurationView"]):
 class _MessagesDeleteSelect(ChannelSelect["_ConfigurationView"]):
     def __init__(self) -> None:
         super().__init__(
-            placeholder   = "Select a channel...",
-            channel_types = [ChannelType.text],
+            placeholder="Select a channel...",
+            channel_types=[ChannelType.text],
         )
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         guild = interaction.guild
         if not guild:
             return
@@ -116,15 +118,15 @@ class _MessagesDeleteSelect(ChannelSelect["_ConfigurationView"]):
         if not permissions.send_messages:
             await send_bad_argument(
                 interaction,
-                title    = "set delete channel",
-                subtitle = "I don't have permissions to send messages in that channel.",
+                title="set delete channel",
+                subtitle="I don't have permissions to send messages in that channel.",
             )
             return
         if not permissions.view_channel:
             await send_bad_argument(
                 interaction,
-                title    = "set delete channel",
-                subtitle = "I don't have permissions to view that channel.",
+                title="set delete channel",
+                subtitle="I don't have permissions to view that channel.",
             )
             return
 
@@ -132,61 +134,71 @@ class _MessagesDeleteSelect(ChannelSelect["_ConfigurationView"]):
             return
 
         previous = self.default_values
-        self.default_values = [Object(id = channel.id)]
+        self.default_values = [Object(id=channel.id)]
 
         try:
-            await interaction.client.config(guild).set_messages_delete_logging_channel(channel)
+            await interaction.client.config(guild).set_messages_delete_logging_channel(
+                channel,
+            )
             self.view.delete_id = channel.id
             self.view.update_pages()
-            await interaction.response.edit_message(view = self.view)
+            await interaction.response.edit_message(view=self.view)
         except Exception:
             self.default_values = previous
-            await send_bad_operation(interaction, title = "update messages delete channel")
+            await send_bad_operation(
+                interaction,
+                title="update messages delete channel",
+            )
             raise
 
 
 @final
 class _MessagesPreviewButton(Button["_ConfigurationView"]):
-    def __init__(self, *, enabled : bool) -> None:
+    def __init__(self, *, enabled: bool) -> None:
         super().__init__(
-            label = "Preview Enabled" if enabled else "Preview Disabled",
-            style = ButtonStyle.green if enabled else ButtonStyle.red,
+            label="Preview Enabled" if enabled else "Preview Disabled",
+            style=ButtonStyle.green if enabled else ButtonStyle.red,
         )
 
-    def update_state(self, *, enabled : bool) -> None:
+    def update_state(self, *, enabled: bool) -> None:
         self.label = "Preview Enabled" if enabled else "Preview Disabled"
         self.style = ButtonStyle.green if enabled else ButtonStyle.red
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         if not self.view:
             return
 
         new_state = not self.view.preview
 
         try:
-            await interaction.client.config(self.view.guild).set_whether_messages_preview(new_state)
+            await interaction.client.config(
+                self.view.guild,
+            ).set_whether_messages_preview(new_state)
         except Exception:
-            await send_bad_operation(interaction, title = "update messages preview setting")
+            await send_bad_operation(
+                interaction,
+                title="update messages preview setting",
+            )
             raise
 
         self.view.preview = new_state
-        self.update_state(enabled = new_state)
+        self.update_state(enabled=new_state)
         self.view.update_pages()
 
-        await interaction.response.edit_message(view = self.view)
+        await interaction.response.edit_message(view=self.view)
 
 
 @final
 class _ModerationLoggingSelect(ChannelSelect["_ConfigurationView"]):
     def __init__(self) -> None:
         super().__init__(
-            placeholder   = "Select a channel...",
-            channel_types = [ChannelType.text],
+            placeholder="Select a channel...",
+            channel_types=[ChannelType.text],
         )
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         guild = interaction.guild
         if not guild:
             return
@@ -203,15 +215,15 @@ class _ModerationLoggingSelect(ChannelSelect["_ConfigurationView"]):
         if not permissions.send_messages:
             await send_bad_argument(
                 interaction,
-                title    = "set logging channel",
-                subtitle = "I don't have permissions to send messages in that channel.",
+                title="set logging channel",
+                subtitle="I don't have permissions to send messages in that channel.",
             )
             return
         if not permissions.view_channel:
             await send_bad_argument(
                 interaction,
-                title    = "set logging channel",
-                subtitle = "I don't have permissions to view that channel.",
+                title="set logging channel",
+                subtitle="I don't have permissions to view that channel.",
             )
             return
 
@@ -219,30 +231,32 @@ class _ModerationLoggingSelect(ChannelSelect["_ConfigurationView"]):
             return
 
         previous = self.default_values
-        self.default_values = [Object(id = channel.id)]
+        self.default_values = [Object(id=channel.id)]
 
         try:
-            await interaction.client.config(guild).set_moderation_logging_channel(channel)
+            await interaction.client.config(guild).set_moderation_logging_channel(
+                channel,
+            )
             self.view.logging_id = channel.id
             self.view.update_pages()
-            await interaction.response.edit_message(view = self.view)
+            await interaction.response.edit_message(view=self.view)
         except Exception:
             self.default_values = previous
-            await send_bad_operation(interaction, title = "update logging channel")
+            await send_bad_operation(interaction, title="update logging channel")
             raise
 
 
 @final
 class _ModerationQuarantineRoleSelect(RoleSelect["_ConfigurationView"]):
     def __init__(self) -> None:
-        super().__init__(placeholder = "Select a role...")
+        super().__init__(placeholder="Select a role...")
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
-        role     = self.values[0]
+    async def callback(self, interaction: Interaction) -> None:
+        role = self.values[0]
         previous = self.default_values
 
-        self.default_values = [Object(id = role.id)]
+        self.default_values = [Object(id=role.id)]
 
         guild = interaction.guild
         if not guild:
@@ -251,8 +265,8 @@ class _ModerationQuarantineRoleSelect(RoleSelect["_ConfigurationView"]):
         if role >= guild.me.top_role:
             await send_bad_argument(
                 interaction,
-                title    = "set quarantine role",
-                subtitle = "That role is above or equal to my highest role, so I can't assign it.",
+                title="set quarantine role",
+                subtitle="That role is above or equal to my highest role, so I can't assign it.",
             )
 
         if not self.view:
@@ -268,22 +282,22 @@ class _ModerationQuarantineRoleSelect(RoleSelect["_ConfigurationView"]):
             await manager.enforce("Role")
         except Exception:
             self.default_values = previous
-            await send_bad_operation(interaction, title = "update quarantine role")
+            await send_bad_operation(interaction, title="update quarantine role")
             raise
 
         self.view.quarantine_id = role.id
         self.view.update_pages()
 
-        await interaction.edit_original_response(view = self.view)
+        await interaction.edit_original_response(view=self.view)
 
 
 @final
-class _ModerationQuarantineEnforceModal(Modal, title = "Quarantine Enforce"):
-    def __init__(self, view : _ConfigurationView) -> None:
+class _ModerationQuarantineEnforceModal(Modal, title="Quarantine Enforce"):
+    def __init__(self, view: _ConfigurationView) -> None:
         super().__init__()
         self.view = view
 
-        missing : list[str] = []
+        missing: list[str] = []
 
         if not view.guild.me or not view.guild.me.guild_permissions.manage_channels:
             missing.append("`Manage Channels`")
@@ -291,24 +305,24 @@ class _ModerationQuarantineEnforceModal(Modal, title = "Quarantine Enforce"):
             missing.append("`Manage Roles`")
 
         self.warning = TextDisplay[Self](
-           f"**{WARNING_EMOJI} Warning,**\n"
+            f"**{WARNING_EMOJI} Warning,**\n"
             "I lack the following permissions:\n"
-           f"{"\n".join(f"- {permission}" for permission in missing)}\n"
+            f"{'\n'.join(f'- {permission}' for permission in missing)}\n"
             "Settings will have no effect and nothing will be enforced!",
         )
 
-        self._channels = Checkbox[Self](default = view.enforce_channels)
-        self.channels  = Label[Self](
-            text        = "Channels",
-            description = "Whether to automatically enforce permissions for the quarantine role on channels.",
-            component   = self._channels,
+        self._channels = Checkbox[Self](default=view.enforce_channels)
+        self.channels = Label[Self](
+            text="Channels",
+            description="Whether to automatically enforce permissions for the quarantine role on channels.",
+            component=self._channels,
         )
 
-        self._roles = Checkbox[Self](default = view.enforce_roles)
-        self.roles  = Label[Self](
-            text        = "Roles",
-            description = "Whether to automatically enforce permissions for the quarantine role on roles.",
-            component   = self._roles,
+        self._roles = Checkbox[Self](default=view.enforce_roles)
+        self.roles = Label[Self](
+            text="Roles",
+            description="Whether to automatically enforce permissions for the quarantine role on roles.",
+            component=self._roles,
         )
 
         if missing:
@@ -317,7 +331,7 @@ class _ModerationQuarantineEnforceModal(Modal, title = "Quarantine Enforce"):
         self.add_items(self.channels, self.roles)
 
     @override
-    async def on_submit(self, interaction : Interaction) -> None:
+    async def on_submit(self, interaction: Interaction) -> None:
         guild = interaction.guild
         if not guild:
             return
@@ -325,19 +339,23 @@ class _ModerationQuarantineEnforceModal(Modal, title = "Quarantine Enforce"):
         config = interaction.client.config(guild)
 
         try:
-            await config.set_whether_moderation_quarantine_enforce_channels(self._channels.value)
-            await config.set_whether_moderation_quarantine_enforce_roles(self._roles.value)
+            await config.set_whether_moderation_quarantine_enforce_channels(
+                self._channels.value,
+            )
+            await config.set_whether_moderation_quarantine_enforce_roles(
+                self._roles.value,
+            )
         except Exception:
-            await send_bad_operation(interaction, title = "update quarantine enforcement")
+            await send_bad_operation(interaction, title="update quarantine enforcement")
             raise
 
         await interaction.response.defer()
 
         channels = self._channels.value
-        roles    = self._roles.value
+        roles = self._roles.value
 
         self.view.enforce_channels = channels
-        self.view.enforce_roles    = roles
+        self.view.enforce_roles = roles
         self.view.update_pages()
 
         manager = QuarantineManager(interaction.client, guild)
@@ -347,126 +365,128 @@ class _ModerationQuarantineEnforceModal(Modal, title = "Quarantine Enforce"):
         if roles:
             await manager.enforce("Role")
 
-        await interaction.edit_original_response(view = self.view)
+        await interaction.edit_original_response(view=self.view)
 
 
 @final
 class _ModerationQuarantineEnforceButton(Button["_ConfigurationView"]):
     def __init__(self) -> None:
-        super().__init__(label = "Configure Enforcement")
+        super().__init__(label="Configure Enforcement")
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         if not self.view:
             return
 
-        await interaction.response.send_modal(_ModerationQuarantineEnforceModal(self.view))
+        await interaction.response.send_modal(
+            _ModerationQuarantineEnforceModal(self.view),
+        )
 
 
 @final
 class _ConfigurationView(NamedPaginator):
     def __init__(
         self,
-        guild            : Guild,
+        guild: Guild,
         *,
-        edit_channel     : int | None,
-        delete_channel   : int | None,
-        logging_channel  : int | None,
-        quarantine_role  : int | None,
-        enforce_channels : bool,
-        enforce_roles    : bool,
-        preview          : bool,
+        edit_channel: int | None,
+        delete_channel: int | None,
+        logging_channel: int | None,
+        quarantine_role: int | None,
+        enforce_channels: bool,
+        enforce_roles: bool,
+        preview: bool,
     ) -> None:
-        self.guild            = guild
-        self.edit_id          = edit_channel
-        self.delete_id        = delete_channel
-        self.logging_id       = logging_channel
-        self.quarantine_id    = quarantine_role
+        self.guild = guild
+        self.edit_id = edit_channel
+        self.delete_id = delete_channel
+        self.logging_id = logging_channel
+        self.quarantine_id = quarantine_role
         self.enforce_channels = enforce_channels
-        self.enforce_roles    = enforce_roles
-        self.preview          = preview
+        self.enforce_roles = enforce_roles
+        self.preview = preview
 
         self.reset_handler = ResetHandler(
-            candidates = self._reset_candidates,
-            apply      = self._reset_apply,
-            refresh    = self.update_pages,
+            candidates=self._reset_candidates,
+            apply=self._reset_apply,
+            refresh=self.update_pages,
         )
 
-        self.edit_select               = _MessagesEditSelect()
-        self.delete_select             = _MessagesDeleteSelect()
-        self.logging_select            = _ModerationLoggingSelect()
-        self.quarantine_select         = _ModerationQuarantineRoleSelect()
+        self.edit_select = _MessagesEditSelect()
+        self.delete_select = _MessagesDeleteSelect()
+        self.logging_select = _ModerationLoggingSelect()
+        self.quarantine_select = _ModerationQuarantineRoleSelect()
         self.quarantine_enforce_button = _ModerationQuarantineEnforceButton()
-        self.preview_button            = _MessagesPreviewButton(enabled = self.preview)
-        self.messages_reset_button     = ResetButton("Messages", self.reset_handler)
-        self.moderation_reset_button   = ResetButton("Moderation", self.reset_handler)
+        self.preview_button = _MessagesPreviewButton(enabled=self.preview)
+        self.messages_reset_button = ResetButton("Messages", self.reset_handler)
+        self.moderation_reset_button = ResetButton("Moderation", self.reset_handler)
 
         if self.edit_id:
-            self.edit_select.default_values = [Object(id = self.edit_id)]
+            self.edit_select.default_values = [Object(id=self.edit_id)]
         if self.delete_id:
-            self.delete_select.default_values = [Object(id = self.delete_id)]
+            self.delete_select.default_values = [Object(id=self.delete_id)]
         if self.logging_id:
-            self.logging_select.default_values = [Object(id = self.logging_id)]
+            self.logging_select.default_values = [Object(id=self.logging_id)]
         if self.quarantine_id:
-            self.quarantine_select.default_values = [Object(id = self.quarantine_id)]
+            self.quarantine_select.default_values = [Object(id=self.quarantine_id)]
 
         initial_pages = [
             PageData(
-                name        = "Messages",
-                emoji       = FORUM_EMOJI,
-                description = "Manage message edit and delete logging as well as message link previews.",
-                content     = [],
+                name="Messages",
+                emoji=FORUM_EMOJI,
+                description="Manage message edit and delete logging as well as message link previews.",
+                content=[],
             ),
             PageData(
-                name        = "Moderation",
-                emoji       = MODERATION_EMOJI,
-                description = "Manage moderation logging and the quarantine role.",
-                content     = [],
+                name="Moderation",
+                emoji=MODERATION_EMOJI,
+                description="Manage moderation logging and the quarantine role.",
+                content=[],
             ),
         ]
 
-        super().__init__(initial_pages, container = True)
+        super().__init__(initial_pages, container=True)
         self.update_pages()
 
-    def _reset_candidates(self, category : str) -> list[ResetCandidate]:
+    def _reset_candidates(self, category: str) -> list[ResetCandidate]:
         match category:
             case "Messages":
                 return [
-                    ("edit",    "Edit Logging Channel",   bool(self.edit_id)),
-                    ("delete",  "Delete Logging Channel", bool(self.delete_id)),
-                    ("preview", "Link Previews",          self.preview),
+                    ("edit", "Edit Logging Channel", bool(self.edit_id)),
+                    ("delete", "Delete Logging Channel", bool(self.delete_id)),
+                    ("preview", "Link Previews", self.preview),
                 ]
             case "Moderation":
                 return [
-                    ("logging",          "Logging Channel",  bool(self.logging_id)),
-                    ("quarantine",       "Quarantine Role",  bool(self.quarantine_id)),
+                    ("logging", "Logging Channel", bool(self.logging_id)),
+                    ("quarantine", "Quarantine Role", bool(self.quarantine_id)),
                     ("enforce_channels", "Enforce Channels", self.enforce_channels),
-                    ("enforce_roles",    "Enforce Roles",    self.enforce_roles),
+                    ("enforce_roles", "Enforce Roles", self.enforce_roles),
                 ]
             case _:
                 return []
 
-    async def _reset_apply(self, interaction : Interaction, keys : set[str]) -> None:
+    async def _reset_apply(self, interaction: Interaction, keys: set[str]) -> None:
         config = interaction.client.config(self.guild)
 
         if "edit" in keys:
             await config.set_messages_edit_logging_channel(None)
-            self.edit_id                    = None
+            self.edit_id = None
             self.edit_select.default_values = []
         if "delete" in keys:
             await config.set_messages_delete_logging_channel(None)
-            self.delete_id                    = None
+            self.delete_id = None
             self.delete_select.default_values = []
         if "preview" in keys:
             await config.set_whether_messages_preview(False)
             self.preview = False
         if "logging" in keys:
             await config.set_moderation_logging_channel(None)
-            self.logging_id                    = None
+            self.logging_id = None
             self.logging_select.default_values = []
         if "quarantine" in keys:
             await config.set_moderation_quarantine_role(None)
-            self.quarantine_id                    = None
+            self.quarantine_id = None
             self.quarantine_select.default_values = []
         if "enforce_channels" in keys:
             await config.set_whether_moderation_quarantine_enforce_channels(False)
@@ -484,7 +504,7 @@ class _ConfigurationView(NamedPaginator):
             )
         else:
             txt_edit = (
-               f"{DENIED_EMOJI} **Messages Edit Channel Unset**\n"
+                f"{DENIED_EMOJI} **Messages Edit Channel Unset**\n"
                 "Set one with the select below."
             )
 
@@ -496,22 +516,22 @@ class _ConfigurationView(NamedPaginator):
             )
         else:
             txt_delete = (
-               f"{DENIED_EMOJI} **Messages Delete Channel Unset**\n"
+                f"{DENIED_EMOJI} **Messages Delete Channel Unset**\n"
                 "Set one with the select below."
             )
 
         if self.preview:
             txt_preview = (
-               f"{ACCEPTED_EMOJI} **Messages Preview Enabled**\n"
+                f"{ACCEPTED_EMOJI} **Messages Preview Enabled**\n"
                 "Message previews will be displayed for message links."
             )
         else:
             txt_preview = (
-               f"{DENIED_EMOJI} **Messages Preview Disabled**\n"
+                f"{DENIED_EMOJI} **Messages Preview Disabled**\n"
                 "Message previews will not be displayed for message links."
             )
 
-        self.preview_button.update_state(enabled = self.preview)
+        self.preview_button.update_state(enabled=self.preview)
 
         logging = self.guild.get_channel(self.logging_id) if self.logging_id else None
         if logging:
@@ -521,33 +541,49 @@ class _ConfigurationView(NamedPaginator):
             )
         else:
             txt_logging = (
-               f"{DENIED_EMOJI} **Logging Channel Unset**\n"
+                f"{DENIED_EMOJI} **Logging Channel Unset**\n"
                 "Set one with the select below."
             )
 
-        quarantine = self.guild.get_role(self.quarantine_id) if self.quarantine_id else None
+        quarantine = (
+            self.guild.get_role(self.quarantine_id) if self.quarantine_id else None
+        )
         if quarantine:
-            issues : list[str] = []
+            issues: list[str] = []
             me = self.guild.me
 
             if me:
                 if self.enforce_channels and not me.guild_permissions.manage_channels:
-                    issues.append("I lack the `Manage Channels` permission to enforce channel permissions.")
+                    issues.append(
+                        "I lack the `Manage Channels` permission to enforce channel permissions.",
+                    )
 
                 if self.enforce_roles and not me.guild_permissions.manage_roles:
-                    issues.append("I lack the `Manage Roles` permission to enforce role permissions.")
+                    issues.append(
+                        "I lack the `Manage Roles` permission to enforce role permissions.",
+                    )
 
                 if not me.guild_permissions.manage_roles:
-                    issues.append("I lack the `Manage Roles` permission to assign the quarantine role to members.")
+                    issues.append(
+                        "I lack the `Manage Roles` permission to assign the quarantine role to members.",
+                    )
 
-                roles_by_pos = sorted(self.guild.roles, key = lambda r : r.position, reverse = True)
+                roles_by_pos = sorted(
+                    self.guild.roles,
+                    key=lambda r: r.position,
+                    reverse=True,
+                )
                 top_role = roles_by_pos[0] if roles_by_pos else None
 
                 if me.top_role != top_role:
-                    issues.append("My highest role is not at the absolute top of the role hierarchy.")
+                    issues.append(
+                        "My highest role is not at the absolute top of the role hierarchy.",
+                    )
 
                 if me.top_role.position - quarantine.position != 1:
-                    issues.append("The quarantine role is not directly below my highest role.")
+                    issues.append(
+                        "The quarantine role is not directly below my highest role.",
+                    )
 
             if issues:
                 formatted_issues = "\n".join(f"- {issue}" for issue in issues)
@@ -567,39 +603,46 @@ class _ConfigurationView(NamedPaginator):
                 f"Set one with the select below."
             )
 
-        self.messages_reset_button.disabled   = not (self.edit_id or self.delete_id or self.preview)
-        self.moderation_reset_button.disabled = not (self.logging_id or self.quarantine_id or self.enforce_channels or self.enforce_roles)
+        self.messages_reset_button.disabled = not (
+            self.edit_id or self.delete_id or self.preview
+        )
+        self.moderation_reset_button.disabled = not (
+            self.logging_id
+            or self.quarantine_id
+            or self.enforce_channels
+            or self.enforce_roles
+        )
 
         self.pages = [
             PageData(
-                name        = "Messages",
-                emoji       = FORUM_EMOJI,
-                description = "Manage message edit and delete logging as well as message link previews.",
-                content     = [
-                    Section("# Messages", accessory = self.messages_reset_button),
+                name="Messages",
+                emoji=FORUM_EMOJI,
+                description="Manage message edit and delete logging as well as message link previews.",
+                content=[
+                    Section("# Messages", accessory=self.messages_reset_button),
                     TextDisplay(txt_edit),
                     ActionRow(self.edit_select),
                     TextDisplay(txt_delete),
                     ActionRow(self.delete_select),
-                    Section(txt_preview, accessory = self.preview_button),
+                    Section(txt_preview, accessory=self.preview_button),
                 ],
             ),
             PageData(
-                name        = "Moderation",
-                emoji       = MODERATION_EMOJI,
-                description = "Manage moderation logging and the quarantine role.",
-                content     = [
-                    Section("# Moderation", accessory = self.moderation_reset_button),
+                name="Moderation",
+                emoji=MODERATION_EMOJI,
+                description="Manage moderation logging and the quarantine role.",
+                content=[
+                    Section("# Moderation", accessory=self.moderation_reset_button),
                     TextDisplay(txt_logging),
                     ActionRow(self.logging_select),
-                    Section(txt_quarantine, accessory = self.quarantine_enforce_button),
+                    Section(txt_quarantine, accessory=self.quarantine_enforce_button),
                     ActionRow(self.quarantine_select),
                 ],
             ),
         ]
 
 
-async def run_server_configure(interaction : Interaction) -> None:
+async def run_server_configure(interaction: Interaction) -> None:
     """
     Configure guild settings.
 
@@ -614,24 +657,24 @@ async def run_server_configure(interaction : Interaction) -> None:
 
     config = interaction.client.config(guild)
 
-    edit_channel     = await config.get_messages_edit_logging_channel()
-    delete_channel   = await config.get_messages_delete_logging_channel()
-    logging_channel  = await config.get_moderation_logging_channel()
-    quarantine_role  = await config.get_moderation_quarantine_role()
+    edit_channel = await config.get_messages_edit_logging_channel()
+    delete_channel = await config.get_messages_delete_logging_channel()
+    logging_channel = await config.get_moderation_logging_channel()
+    quarantine_role = await config.get_moderation_quarantine_role()
     enforce_channels = await config.get_whether_moderation_quarantine_enforce_channels()
-    enforce_roles    = await config.get_whether_moderation_quarantine_enforce_roles()
-    preview          = await config.get_whether_messages_preview()
+    enforce_roles = await config.get_whether_moderation_quarantine_enforce_roles()
+    preview = await config.get_whether_messages_preview()
 
     view = _ConfigurationView(
         guild,
-        edit_channel     = edit_channel.id    if edit_channel    else None,
-        delete_channel   = delete_channel.id  if delete_channel  else None,
-        logging_channel  = logging_channel.id if logging_channel else None,
-        quarantine_role  = quarantine_role.id if quarantine_role else None,
-        enforce_channels = enforce_channels,
-        enforce_roles    = enforce_roles,
-        preview          = preview,
+        edit_channel=edit_channel.id if edit_channel else None,
+        delete_channel=delete_channel.id if delete_channel else None,
+        logging_channel=logging_channel.id if logging_channel else None,
+        quarantine_role=quarantine_role.id if quarantine_role else None,
+        enforce_channels=enforce_channels,
+        enforce_roles=enforce_roles,
+        preview=preview,
     )
     view.user = interaction.user
-    await interaction.response.send_message(view = view)
+    await interaction.response.send_message(view=view)
     view.message = await interaction.original_response()

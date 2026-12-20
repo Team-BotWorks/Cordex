@@ -67,26 +67,26 @@ class Cordex(BaseBot):
 
     def __init__(self) -> None:
         super().__init__(
-            chunk_guilds_at_startup = True,
-            case_insensitive        = True,
-            command_prefix          = when_mentioned_or("."),
-            help_command            = None,
-            intents                 = Intents.all(),
-            status                  = Status.online,
-            tree_cls                = Tree,
+            chunk_guilds_at_startup=True,
+            case_insensitive=True,
+            command_prefix=when_mentioned_or("."),
+            help_command=None,
+            intents=Intents.all(),
+            status=Status.online,
+            tree_cls=Tree,
         )
         self.version = "0.9.0"
 
-        self.db : Connection
+        self.db: Connection
 
         self.blocklist = BlocklistManager(self)
 
-        self._api_commands_cache         : list[APICommand]                   = []
-        self._command_restrictions_cache : dict[tuple[int, str], Restriction] = {}
+        self._api_commands_cache: list[APICommand] = []
+        self._command_restrictions_cache: dict[tuple[int, str], Restriction] = {}
 
-        self.restarting : bool = False
+        self.restarting: bool = False
 
-        self.developers : list[User] = []
+        self.developers: list[User] = []
 
     @property
     def ai(self) -> AsyncOpenAI:
@@ -104,12 +104,12 @@ class Cordex(BaseBot):
             raise ValueError(error)
 
         return AsyncOpenAI(
-            api_key  = api_key,
-            base_url = "https://generativelanguage.googleapis.com/v1beta/openai",
+            api_key=api_key,
+            base_url="https://generativelanguage.googleapis.com/v1beta/openai",
         )
 
     @override
-    async def add_cog(self, cog : Cog, /) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
+    async def add_cog(self, cog: Cog, /) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
         await super().add_cog(cog)
 
         if getattr(cog.__class__, "__requires_restriction__", False):
@@ -120,7 +120,7 @@ class Cordex(BaseBot):
             for command in cog.walk_app_commands():
                 command.extras["unrestrictable"] = True
 
-    def cases(self, guild : Guild, /) -> CaseManager:
+    def cases(self, guild: Guild, /) -> CaseManager:
         """
         Get the case manager for a guild.
 
@@ -136,13 +136,14 @@ class Cordex(BaseBot):
             The case manager for this guild.
         """
         from core.moderation import CaseManager  # ruff: ignore[import-outside-top-level]
+
         return CaseManager(self, guild)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # Configuration
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def config(self, guild : Guild, /) -> Config:
+    def config(self, guild: Guild, /) -> Config:
         """
         Get the configuration for a guild.
 
@@ -159,7 +160,7 @@ class Cordex(BaseBot):
         """
         return Config(self, guild)
 
-    async def delete_configs(self, *guild_ids : int) -> None:
+    async def delete_configs(self, *guild_ids: int) -> None:
         """
         Delete configurations for guilds.
 
@@ -177,12 +178,30 @@ class Cordex(BaseBot):
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @overload
-    async def get_biography(self, guild : Guild, /, *, fallback : Literal[True] = True) -> str: ...
+    async def get_biography(
+        self,
+        guild: Guild,
+        /,
+        *,
+        fallback: Literal[True] = True,
+    ) -> str: ...
 
     @overload
-    async def get_biography(self, guild : Guild, /, *, fallback : Literal[False]) -> str | None: ...
+    async def get_biography(
+        self,
+        guild: Guild,
+        /,
+        *,
+        fallback: Literal[False],
+    ) -> str | None: ...
 
-    async def get_biography(self, guild : Guild, /, *, fallback : bool = True) -> str | None:
+    async def get_biography(
+        self,
+        guild: Guild,
+        /,
+        *,
+        fallback: bool = True,
+    ) -> str | None:
         """
         Get the bot's biography for this guild.
 
@@ -198,13 +217,16 @@ class Cordex(BaseBot):
         `str` | `None`
             The biography for this guild, or `None` if there is none and `fallback` is `False`.
         """
-        biography = cast(
-            "TypedDict[{'bio' : str}]",
-            await self.http.request(
-                route = Route("PATCH", t"/guilds/{guild.id}/members/@me"),
-                json  = {},
-            ),
-        )["bio"] or None
+        biography = (
+            cast(
+                "TypedDict[{'bio' : str}]",
+                await self.http.request(
+                    route=Route("PATCH", t"/guilds/{guild.id}/members/@me"),
+                    json={},
+                ),
+            )["bio"]
+            or None
+        )
 
         if biography is None and fallback:
             application = await self.application_info()
@@ -217,20 +239,20 @@ class Cordex(BaseBot):
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @override
-    async def get_context[ContextT : BaseContext[Cordex]](
+    async def get_context[ContextT: BaseContext[Cordex]](
         self,
-        origin : Message        | BaseInteraction,
+        origin: Message | BaseInteraction,
         *,
-        cls    : type[ContextT] | None = None,
+        cls: type[ContextT] | None = None,
     ) -> ContextT | Context:
-        return await super().get_context(origin, cls = cls or Context)
+        return await super().get_context(origin, cls=cls or Context)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # Startup
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     async def _load_cogs(self) -> None:
-        seen : set[str] = set()
+        seen: set[str] = set()
 
         for package_name in PACKAGE_NAMES:
             try:
@@ -239,7 +261,10 @@ class Cordex(BaseBot):
                 log.exception("Failed to import package %s", package_name)
                 continue
 
-            modules_to_check = [package_name] + [info.name for info in walk_packages(package.__path__, f"{package.__name__}.")]
+            modules_to_check = [package_name] + [
+                info.name
+                for info in walk_packages(package.__path__, f"{package.__name__}.")
+            ]
 
             for name in modules_to_check:
                 if name in seen or name.endswith("._base"):
@@ -261,13 +286,30 @@ class Cordex(BaseBot):
             try:
                 await self.load_extension(cog)
             except ExtensionNotFound:
-                log.error("Failed to load cog %s; file was not found.", cog_path, exc_info = False)
+                log.error(
+                    "Failed to load cog %s; file was not found.",
+                    cog_path,
+                    exc_info=False,
+                )
             except ExtensionAlreadyLoaded:
-                log.warning("Failed to load cog %s; cog is already loaded.", cog_path, exc_info = False)
+                log.warning(
+                    "Failed to load cog %s; cog is already loaded.",
+                    cog_path,
+                    exc_info=False,
+                )
             except NoEntryPointError:
-                log.error("Failed to load cog %s; did you forget a setup function?", cog_path, exc_info = False)
+                log.error(
+                    "Failed to load cog %s; did you forget a setup function?",
+                    cog_path,
+                    exc_info=False,
+                )
             except ExtensionFailed as e:
-                log.error("Failed to load cog %s: %s", cog_path, e.original, exc_info = False)
+                log.error(
+                    "Failed to load cog %s: %s",
+                    cog_path,
+                    e.original,
+                    exc_info=False,
+                )
             except Exception:
                 log.exception("Failed to load cog %s", cog_path)
             else:
@@ -279,18 +321,25 @@ class Cordex(BaseBot):
             log.info("Logging in as %s with user ID %s", self.user.name, self.user.id)
             log.info("Serving %s guilds; %s users", len(self.guilds), len(self.users))
 
-        self.developers = [user for developer_id in DEVELOPER_IDS if (user := await self.fetch_user(developer_id))]
+        self.developers = [
+            user
+            for developer_id in DEVELOPER_IDS
+            if (user := await self.fetch_user(developer_id))
+        ]
 
         # ⸻ aiosqlite
 
         db_path = Path("data/database.db")
-        db_path.parent.mkdir(parents = True, exist_ok = True)
+        db_path.parent.mkdir(parents=True, exist_ok=True)
 
         self.db = await connect(str(db_path))
         self.db.row_factory = Row
 
         def read_schemas() -> list[tuple[Path, str]]:
-            return [(schema, schema.read_text(encoding = "utf-8")) for schema in Path("schemas").glob("*.sql")]
+            return [
+                (schema, schema.read_text(encoding="utf-8"))
+                for schema in Path("schemas").glob("*.sql")
+            ]
 
         for path, schema in await to_thread(read_schemas):
             try:
@@ -339,7 +388,7 @@ class Cordex(BaseBot):
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     async def _build_command_restrictions_cache(self) -> None:
-        grouped : dict[tuple[int, str], tuple[set[int], set[int]]] = {}
+        grouped: dict[tuple[int, str], tuple[set[int], set[int]]] = {}
 
         async with self.db.execute(
             t"SELECT guild_id, command_name, target_type, target_id FROM CommandRestrictions",
@@ -347,10 +396,10 @@ class Cordex(BaseBot):
             rows = await cursor.fetchall()
 
         for row in rows:
-            guild_id     = cast("int", row[0])
+            guild_id = cast("int", row[0])
             command_name = cast("str", row[1])
-            target_type  = cast("str", row[2])
-            target_id    = cast("int", row[3])
+            target_type = cast("str", row[2])
+            target_id = cast("int", row[3])
 
             users, roles = grouped.setdefault((guild_id, command_name), (set(), set()))
 
@@ -360,11 +409,16 @@ class Cordex(BaseBot):
                 users.add(target_id)
 
         self._command_restrictions_cache = {
-            key : Restriction(frozenset(users), frozenset(roles))
+            key: Restriction(frozenset(users), frozenset(roles))
             for key, (users, roles) in grouped.items()
         }
 
-    def get_command_restriction(self, guild : Guild, command_name : str, /) -> Restriction | None:
+    def get_command_restriction(
+        self,
+        guild: Guild,
+        command_name: str,
+        /,
+    ) -> Restriction | None:
         """
         Get the restrictions for a command.
 
@@ -383,7 +437,13 @@ class Cordex(BaseBot):
         """
         return self._command_restrictions_cache.get((guild.id, command_name))
 
-    def set_command_restriction(self, guild : Guild, command_name : str, restriction : Restriction | None, /) -> None:
+    def set_command_restriction(
+        self,
+        guild: Guild,
+        command_name: str,
+        restriction: Restriction | None,
+        /,
+    ) -> None:
         """
         Set the restrictions for a command.
 

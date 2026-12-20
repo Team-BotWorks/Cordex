@@ -18,20 +18,28 @@ from aiosqlite.context import Result
 
 class Connection(AiosqliteConnection):
     @override
-    def execute(self, sql : Template, /) -> Result[Cursor]:
+    def execute(self, sql: Template, /) -> Result[Cursor]:
         return super().execute("?".join(sql.strings), sql.values)
 
-    def base_execute(self, sql : str, parameters : list[object] | None = None, /) -> Result[Cursor]:
+    def base_execute(
+        self,
+        sql: str,
+        parameters: list[object] | None = None,
+        /,
+    ) -> Result[Cursor]:
         if parameters is None:
             parameters = []
 
         return super().execute(sql, parameters)
 
 
-async def connect(database : str | Path) -> Connection:
-    register_converter("TIMESTAMP", lambda v : datetime.fromisoformat(v.decode("utf-8")))
+async def connect(database: str | Path) -> Connection:
+    register_converter("TIMESTAMP", lambda v: datetime.fromisoformat(v.decode("utf-8")))
 
-    raw_connection = await aiosqlite_connect(database, detect_types = SQLITE3_PARSE_DECLTYPES | SQLITE3_PARSE_COLNAMES)
+    raw_connection = await aiosqlite_connect(
+        database,
+        detect_types=SQLITE3_PARSE_DECLTYPES | SQLITE3_PARSE_COLNAMES,
+    )
 
     connection = cast("Connection", raw_connection)
     connection.__class__ = Connection

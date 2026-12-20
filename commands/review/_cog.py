@@ -14,10 +14,10 @@ from ._cmd import ReviewFlags, run_review
 
 @final
 class ReviewCommand(Cog):
-    @prefix_command(name = "review")
-    async def cmd_review(self, ctx : Context, *, flags : ReviewFlags) -> None:
-        await run_review(ctx, flags = flags)
+    @prefix_command(name="review")
+    async def cmd_review(self, ctx: Context, *, flags: ReviewFlags) -> None:
+        await run_review(ctx, flags=flags)
 
 
-async def setup(bot : Cordex) -> None:
+async def setup(bot: Cordex) -> None:
     await bot.add_cog(ReviewCommand(bot))

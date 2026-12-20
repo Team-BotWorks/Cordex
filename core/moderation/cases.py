@@ -64,33 +64,33 @@ from .payloads import (
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-@dataclass(frozen = True, slots = True)
+@dataclass(frozen=True, slots=True)
 class _CaseData:
-    color : Color
-    title : str
+    color: Color
+    title: str
 
 
-CASE_MAP : dict[type, _CaseData] = {
-    LockdownAddPayload      : _CaseData(COLOR_GREY,   "Lockdown Added"),
-    LockdownRemovePayload   : _CaseData(COLOR_GREEN,  "Lockdown Removed"),
-    BanAddPayload           : _CaseData(COLOR_BLACK,  "Member Ban Added"),
-    BanRemovePayload        : _CaseData(COLOR_GREEN,  "Member Ban Removed"),
-    KickPayload             : _CaseData(COLOR_RED,    "Member Kicked"),
-    QuarantineAddPayload    : _CaseData(COLOR_ORANGE, "Member Quarantine Added"),
-    QuarantineRemovePayload : _CaseData(COLOR_GREEN,  "Member Quarantine Removed"),
-    TimeoutAddPayload       : _CaseData(COLOR_YELLOW, "Member Timeout Added"),
-    TimeoutRemovePayload    : _CaseData(COLOR_GREEN,  "Member Timeout Removed"),
-    PurgePayload            : _CaseData(COLOR_BLUE,   "Messages Purged"),
+CASE_MAP: dict[type, _CaseData] = {
+    LockdownAddPayload: _CaseData(COLOR_GREY, "Lockdown Added"),
+    LockdownRemovePayload: _CaseData(COLOR_GREEN, "Lockdown Removed"),
+    BanAddPayload: _CaseData(COLOR_BLACK, "Member Ban Added"),
+    BanRemovePayload: _CaseData(COLOR_GREEN, "Member Ban Removed"),
+    KickPayload: _CaseData(COLOR_RED, "Member Kicked"),
+    QuarantineAddPayload: _CaseData(COLOR_ORANGE, "Member Quarantine Added"),
+    QuarantineRemovePayload: _CaseData(COLOR_GREEN, "Member Quarantine Removed"),
+    TimeoutAddPayload: _CaseData(COLOR_YELLOW, "Member Timeout Added"),
+    TimeoutRemovePayload: _CaseData(COLOR_GREEN, "Member Timeout Removed"),
+    PurgePayload: _CaseData(COLOR_BLUE, "Messages Purged"),
 }
 
 
-@dataclass(frozen = True, slots = True)
+@dataclass(frozen=True, slots=True)
 class _CreateCaseResult:
-    successful : bool
-    case       : Case | None
+    successful: bool
+    case: Case | None
 
 
-@dataclass(frozen = True, slots = True, kw_only = True)
+@dataclass(frozen=True, slots=True, kw_only=True)
 class Case:
     """
     Represents a moderation case.
@@ -139,29 +139,29 @@ class Case:
         Only populated in cases in which it's action has an opposite removal type.
     """
 
-    id                : int
-    action_type       : ActionType
-    guild             : Guild
-    moderator         : Member | User
-    target            : Member | User    | None
-    reason            : str
-    channel           : GuildMessageable | None
-    created_at        : datetime
-    dm_user           : bool             | None
-    seconds_to_delete : int              | None
-    timeout_length    : int              | None
-    purge_amount      : int              | None
-    purge_force       : bool             | None
-    expired           : bool
-    related_case_id   : int              | None
+    id: int
+    action_type: ActionType
+    guild: Guild
+    moderator: Member | User
+    target: Member | User | None
+    reason: str
+    channel: GuildMessageable | None
+    created_at: datetime
+    dm_user: bool | None
+    seconds_to_delete: int | None
+    timeout_length: int | None
+    purge_amount: int | None
+    purge_force: bool | None
+    expired: bool
+    related_case_id: int | None
 
     def build_view(
         self,
         *,
-        title          : str,
-        color          : Color,
-        show_expired   : bool                = False,
-        related_button : Button[View] | None = None,
+        title: str,
+        color: Color,
+        show_expired: bool = False,
+        related_button: Button[View] | None = None,
     ) -> View:
         """
         Build the view displaying this case.
@@ -184,11 +184,16 @@ class Case:
         `View`
             The built view.
         """
-        view      = View()
-        container = Container[View](TextDisplay(f"# {title} | #{self.id}"), color = color)
+        view = View()
+        container = Container[View](TextDisplay(f"# {title} | #{self.id}"), color=color)
 
         if related_button is not None:
-            container.add_item(Section[View](f"**Related Case:** #{self.related_case_id}", accessory = related_button))
+            container.add_item(
+                Section[View](
+                    f"**Related Case:** #{self.related_case_id}",
+                    accessory=related_button,
+                ),
+            )
 
         collapsible = Collapsible[View]()
 
@@ -196,10 +201,10 @@ class Case:
             if user is None:
                 continue
 
-            user_table : dict[str, object] = {
-                heading           : user.mention,
-                f"{heading} Name" : user.name,
-                f"{heading} ID"   : user.id,
+            user_table: dict[str, object] = {
+                heading: user.mention,
+                f"{heading} Name": user.name,
+                f"{heading} ID": user.id,
             }
             user_info = format_table(user_table)
 
@@ -208,13 +213,15 @@ class Case:
                 avatar = user.guild_avatar or avatar
 
             content = (
-                Section[View](user_info, accessory = Thumbnail[View](avatar.url))
-                if avatar else
-                TextDisplay[View](user_info)
+                Section[View](user_info, accessory=Thumbnail[View](avatar.url))
+                if avatar
+                else TextDisplay[View](user_info)
             )
-            collapsible.add_item(CollapsibleItem[View](content, label = heading, expanded = True))
+            collapsible.add_item(
+                CollapsibleItem[View](content, label=heading, expanded=True),
+            )
 
-        details : dict[str, object] = {}
+        details: dict[str, object] = {}
 
         if show_expired:
             details["Expired"] = self.expired
@@ -231,19 +238,33 @@ class Case:
             details["DM Sent"] = self.dm_user
 
         if details:
-            collapsible.add_item(CollapsibleItem[View](TextDisplay(format_table(details)), label = "Details", expanded = True))
+            collapsible.add_item(
+                CollapsibleItem[View](
+                    TextDisplay(format_table(details)),
+                    label="Details",
+                    expanded=True,
+                ),
+            )
 
-        collapsible.add_item(CollapsibleItem[View](TextDisplay(self.reason), label = "Reason", expanded = True))
+        collapsible.add_item(
+            CollapsibleItem[View](
+                TextDisplay(self.reason),
+                label="Reason",
+                expanded=True,
+            ),
+        )
 
         container.add_items(
             collapsible,
-            TextDisplay(f"-# Occurred at {format_dt(self.created_at, "F")}, {format_dt(self.created_at, "R")}"),
+            TextDisplay(
+                f"-# Occurred at {format_dt(self.created_at, 'F')}, {format_dt(self.created_at, 'R')}",
+            ),
         )
 
         view.add_item(container)
         return view
 
-    async def expire(self, related_case : Self | None = None) -> None:
+    async def expire(self, related_case: Self | None = None) -> None:
         """
         Expire this case.
 
@@ -293,32 +314,36 @@ class CaseManager:
 
     __slots__ = ("bot", "guild")
 
-    def __init__(self, bot : Cordex, guild : Guild) -> None:
-        self.bot   = bot
+    def __init__(self, bot: Cordex, guild: Guild) -> None:
+        self.bot = bot
         self.guild = guild
 
     async def __aiter__(self) -> AsyncIterator[Case]:
         for case in await self.get_all():
             yield case
 
-    async def _force_fetch(self, user_id : int, /) -> Member | User:
+    async def _force_fetch(self, user_id: int, /) -> Member | User:
         try:
-            return self.guild.get_member(user_id) or await self.guild.fetch_member(user_id)
+            return self.guild.get_member(user_id) or await self.guild.fetch_member(
+                user_id,
+            )
         except NotFound:
             return self.bot.get_user(user_id) or await self.bot.fetch_user(user_id)
 
-    async def _row_to_case(self, row : Row, /) -> Case:
+    async def _row_to_case(self, row: Row, /) -> Case:
         moderator_id = cast("int", row["moderator_id"])
-        target_id    = cast("int | None", row["target_id"])
+        target_id = cast("int | None", row["target_id"])
 
         moderator = await self._force_fetch(moderator_id)
 
-        raw_action  = cast("str", row["action_type"])
+        raw_action = cast("str", row["action_type"])
         action_type = ActionType.from_sql(raw_action)
 
         if target_id is not None:
             if action_type == ActionType.ban_remove:
-                target = self.bot.get_user(target_id) or await self.bot.fetch_user(target_id)
+                target = self.bot.get_user(target_id) or await self.bot.fetch_user(
+                    target_id,
+                )
             else:
                 target = await self._force_fetch(target_id)
         else:
@@ -326,34 +351,45 @@ class CaseManager:
 
         channel_id = cast("int | None", row["channel_id"])
         try:
-            channel = self.guild.get_channel(channel_id) or await self.guild.fetch_channel(channel_id) if channel_id else None
+            channel = (
+                self.guild.get_channel(channel_id)
+                or await self.guild.fetch_channel(channel_id)
+                if channel_id
+                else None
+            )
         except NotFound:
             channel = None
 
-        dm_user     = cast("int | None", row["dm_user"])
+        dm_user = cast("int | None", row["dm_user"])
         purge_force = cast("int | None", row["purge_force"])
 
         return Case(
-            id                = cast("int", row["id"]),
-            action_type       = action_type,
-            guild             = self.guild,
-            moderator         = moderator,
-            target            = target,
-            reason            = cast("str", row["reason"]),
-            channel           = channel if isinstance(channel, GuildMessageable) else None,
-            created_at        = cast("datetime", row["created_at"]),
-            dm_user           = bool(dm_user) if dm_user is not None else None,
-            seconds_to_delete = cast("int | None", row["seconds_to_delete"]),
-            timeout_length    = cast("int | None", row["timeout_length"]),
-            purge_amount      = cast("int | None", row["purge_amount"]),
-            purge_force       = bool(purge_force) if purge_force is not None else None,
-            expired           = bool(cast("int", row["expired"])),
-            related_case_id   = cast("int | None", row["related_case_id"]),
+            id=cast("int", row["id"]),
+            action_type=action_type,
+            guild=self.guild,
+            moderator=moderator,
+            target=target,
+            reason=cast("str", row["reason"]),
+            channel=channel if isinstance(channel, GuildMessageable) else None,
+            created_at=cast("datetime", row["created_at"]),
+            dm_user=bool(dm_user) if dm_user is not None else None,
+            seconds_to_delete=cast("int | None", row["seconds_to_delete"]),
+            timeout_length=cast("int | None", row["timeout_length"]),
+            purge_amount=cast("int | None", row["purge_amount"]),
+            purge_force=bool(purge_force) if purge_force is not None else None,
+            expired=bool(cast("int", row["expired"])),
+            related_case_id=cast("int | None", row["related_case_id"]),
         )
 
-    def _log_failure(self, msg : str, /, *, rate_limited : bool = False) -> None:
+    def _log_failure(self, msg: str, /, *, rate_limited: bool = False) -> None:
         rate_limited_msg = " — Rate-limited" if rate_limited else ""
-        log.exception("Failure during %s in guild %s, %s%s", msg, self.guild.name, self.guild.id, rate_limited_msg)
+        log.exception(
+            "Failure during %s in guild %s, %s%s",
+            msg,
+            self.guild.name,
+            self.guild.id,
+            rate_limited_msg,
+        )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # create
@@ -361,15 +397,15 @@ class CaseManager:
 
     async def _find_related_case_id(
         self,
-        action_type : str,
-        target_id   : int | None,
-        channel_id  : int | None,
+        action_type: str,
+        target_id: int | None,
+        channel_id: int | None,
         /,
     ) -> int | None:
         if not action_type.endswith("remove"):
             return None
 
-        guild_id      = self.guild.id
+        guild_id = self.guild.id
         corresponding = action_type.replace("remove", "add")
 
         if target_id is not None:
@@ -387,35 +423,58 @@ class CaseManager:
 
         return cast("int", row[0]) if row is not None else None
 
-    async def _save_case(self, payload : Payloads, /) -> Case | None:
-        action_type  = type(payload).__name__.replace("Payload", "").lower()
-        guild_id     = self.guild.id
+    async def _save_case(self, payload: Payloads, /) -> Case | None:
+        action_type = type(payload).__name__.replace("Payload", "").lower()
+        guild_id = self.guild.id
         moderator_id = payload.moderator.id
-        reason       = payload.reason
+        reason = payload.reason
 
-        target_id  = payload.target.id if not isinstance(payload, LockdownAddPayload | LockdownRemovePayload) and payload.target is not None else None
-        channel_id = payload.channel.id if isinstance(payload, PurgePayload | LockdownAddPayload | LockdownRemovePayload) else None
+        target_id = (
+            payload.target.id
+            if not isinstance(payload, LockdownAddPayload | LockdownRemovePayload)
+            and payload.target is not None
+            else None
+        )
+        channel_id = (
+            payload.channel.id
+            if isinstance(
+                payload,
+                PurgePayload | LockdownAddPayload | LockdownRemovePayload,
+            )
+            else None
+        )
 
-        dm_user           = None
+        dm_user = None
         seconds_to_delete = None
-        timeout_length    = None
-        purge_amount      = None
-        purge_force       = None
+        timeout_length = None
+        purge_amount = None
+        purge_force = None
 
         if isinstance(payload, BanAddPayload):
-            dm_user           = int(payload.dm_user)
+            dm_user = int(payload.dm_user)
             seconds_to_delete = payload.seconds_to_delete
         elif isinstance(payload, TimeoutAddPayload):
-            dm_user        = int(payload.dm_user)
+            dm_user = int(payload.dm_user)
             timeout_length = payload.length
-        elif isinstance(payload, QuarantineAddPayload | KickPayload | BanRemovePayload | TimeoutRemovePayload | QuarantineRemovePayload):
+        elif isinstance(
+            payload,
+            QuarantineAddPayload
+            | KickPayload
+            | BanRemovePayload
+            | TimeoutRemovePayload
+            | QuarantineRemovePayload,
+        ):
             dm_user = int(payload.dm_user)
         elif isinstance(payload, PurgePayload):
             purge_amount = payload.amount
-            purge_force  = int(payload.force)
+            purge_force = int(payload.force)
 
         try:
-            related_case_id = await self._find_related_case_id(action_type, target_id, channel_id)
+            related_case_id = await self._find_related_case_id(
+                action_type,
+                target_id,
+                channel_id,
+            )
         except Exception:
             self._log_failure("case database creation")
             return None
@@ -451,28 +510,34 @@ class CaseManager:
             return None
 
         return Case(
-            id                = new_case_id,
-            action_type       = ActionType.from_sql(action_type),
-            guild             = self.guild,
-            moderator         = payload.moderator,
-            target            = (
-                payload.target if not
-                isinstance(payload, LockdownAddPayload | LockdownRemovePayload) and
-                isinstance(payload.target, Member | User) else None
+            id=new_case_id,
+            action_type=ActionType.from_sql(action_type),
+            guild=self.guild,
+            moderator=payload.moderator,
+            target=(
+                payload.target
+                if not isinstance(payload, LockdownAddPayload | LockdownRemovePayload)
+                and isinstance(payload.target, Member | User)
+                else None
             ),
-            reason            = reason,
-            channel           = payload.channel if isinstance(payload, PurgePayload | LockdownAddPayload | LockdownRemovePayload) else None,
-            created_at        = datetime.now(UTC),
-            dm_user           = bool(dm_user) if dm_user is not None else None,
-            seconds_to_delete = seconds_to_delete,
-            timeout_length    = timeout_length,
-            purge_amount      = purge_amount,
-            purge_force       = bool(purge_force) if purge_force is not None else None,
-            expired           = False,
-            related_case_id   = related_case_id,
+            reason=reason,
+            channel=payload.channel
+            if isinstance(
+                payload,
+                PurgePayload | LockdownAddPayload | LockdownRemovePayload,
+            )
+            else None,
+            created_at=datetime.now(UTC),
+            dm_user=bool(dm_user) if dm_user is not None else None,
+            seconds_to_delete=seconds_to_delete,
+            timeout_length=timeout_length,
+            purge_amount=purge_amount,
+            purge_force=bool(purge_force) if purge_force is not None else None,
+            expired=False,
+            related_case_id=related_case_id,
         )
 
-    async def create(self, payload : Payloads, /) -> _CreateCaseResult:
+    async def create(self, payload: Payloads, /) -> _CreateCaseResult:
         """
         Create and log a case based off of a payload.
 
@@ -490,8 +555,8 @@ class CaseManager:
         log_channel = await self.bot.config(self.guild).get_moderation_logging_channel()
         if not log_channel:
             return _CreateCaseResult(
-                successful = False,
-                case       = None,
+                successful=False,
+                case=None,
             )
 
         data = CASE_MAP[type(payload)]
@@ -499,41 +564,41 @@ class CaseManager:
         case = await self._save_case(payload)
         if case is None:
             return _CreateCaseResult(
-                successful = False,
-                case       = None,
+                successful=False,
+                case=None,
             )
 
-        view = case.build_view(title = data.title, color = data.color)
+        view = case.build_view(title=data.title, color=data.color)
 
         # ⸻ Log the case.
 
         try:
             await log_channel.send(
-                view             = view,
-                allowed_mentions = AllowedMentions.none(),
+                view=view,
+                allowed_mentions=AllowedMentions.none(),
             )
         except Forbidden:
             return _CreateCaseResult(
-                successful = False,
-                case       = None,
+                successful=False,
+                case=None,
             )
         except HTTPException:
             self._log_failure("case logging")
             return _CreateCaseResult(
-                successful = True,
-                case       = None,
+                successful=True,
+                case=None,
             )
 
         return _CreateCaseResult(
-            successful = True,
-            case       = case,
+            successful=True,
+            case=case,
         )
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # get
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def get(self, case_id : int, /) -> Case | None:
+    async def get(self, case_id: int, /) -> Case | None:
         """
         Get a case from the database by its ID.
 
@@ -549,7 +614,9 @@ class CaseManager:
             The case if found, otherwise None.
         """
         try:
-            async with self.bot.db.execute(t"SELECT * FROM Cases WHERE guild_id = {self.guild.id} AND id = {case_id}") as cursor:
+            async with self.bot.db.execute(
+                t"SELECT * FROM Cases WHERE guild_id = {self.guild.id} AND id = {case_id}",
+            ) as cursor:
                 row = await cursor.fetchone()
                 if row is None:
                     return None
@@ -563,7 +630,7 @@ class CaseManager:
     # get_member_active_case
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def get_member_active_case(self, member : Member, /) -> Case | None:
+    async def get_member_active_case(self, member: Member, /) -> Case | None:
         """
         Get the active case for a member.
 
@@ -622,13 +689,13 @@ class CaseManager:
     async def filter_by(
         self,
         *,
-        action_type  : ActionType | None = None,
-        moderator_id : int        | None = None,
-        target_id    : int        | None = None,
-        channel_id   : int        | None = None,
-        expired      : bool       | None = None,
-        before       : datetime   | None = None,
-        after        : datetime   | None = None,
+        action_type: ActionType | None = None,
+        moderator_id: int | None = None,
+        target_id: int | None = None,
+        channel_id: int | None = None,
+        expired: bool | None = None,
+        before: datetime | None = None,
+        after: datetime | None = None,
     ) -> list[Case]:
         """
         Filter cases from the database based on various criteria.
@@ -663,13 +730,21 @@ class CaseManager:
             You passed a datetime for `before` that wasn't later than that of the datetime of `after`.
         """
         if all(
-            argument is None for argument in
-            (action_type, moderator_id, target_id, channel_id, expired, before, after)
+            argument is None
+            for argument in (
+                action_type,
+                moderator_id,
+                target_id,
+                channel_id,
+                expired,
+                before,
+                after,
+            )
         ):
             warn(
                 "Prefer CaseManager.get_all over CaseManager.filter_by if implicitly getting all cases by passing no filters.",
-                category   = UserWarning,
-                stacklevel = 2,
+                category=UserWarning,
+                stacklevel=2,
             )
             return await self.get_all()
 
@@ -710,9 +785,17 @@ class CaseManager:
         cases = [await self._row_to_case(row) for row in rows]
 
         if expired is True:
-            cases = [case for case in cases if case.action_type.expirable and case.expired is True]
+            cases = [
+                case
+                for case in cases
+                if case.action_type.expirable and case.expired is True
+            ]
         elif expired is False:
-            cases = [case for case in cases if case.action_type.expirable and case.expired is False]
+            cases = [
+                case
+                for case in cases
+                if case.action_type.expirable and case.expired is False
+            ]
 
         return list(reversed(cases))
 
@@ -730,7 +813,9 @@ class CaseManager:
             True if all cases were successfully deleted, otherwise False.
         """
         try:
-            await self.bot.db.execute(t"DELETE FROM Cases WHERE guild_id = {self.guild.id}")
+            await self.bot.db.execute(
+                t"DELETE FROM Cases WHERE guild_id = {self.guild.id}",
+            )
             await self.bot.db.commit()
         except Exception:
             self._log_failure("deleting all cases")

@@ -15,7 +15,7 @@ from core.utilities import format_command
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_help(interaction : Interaction, command_name : str) -> None:
+async def run_help(interaction: Interaction, command_name: str) -> None:
     """
     Receive helpful information for a command.
 
@@ -26,11 +26,14 @@ async def run_help(interaction : Interaction, command_name : str) -> None:
     command_name : `str`
         The name of the command to view information for.
     """
-    command_ = utils_get(interaction.client.tree.walk_commands(), qualified_name = command_name)
+    command_ = utils_get(
+        interaction.client.tree.walk_commands(),
+        qualified_name=command_name,
+    )
     if not command_:
         await send_bad_argument(
             interaction,
-            subtitle = {"command" : "Command not found."},
+            subtitle={"command": "Command not found."},
         )
         return
 
@@ -40,28 +43,27 @@ async def run_help(interaction : Interaction, command_name : str) -> None:
     class _HelpView(View):
         container = Container[Self](
             TextDisplay(
-                f"# {format_command(command.name)}\n"
-                f"-# *{command.description}*",
+                f"# {format_command(command.name)}\n-# *{command.description}*",
             ),
         )
 
         if parameters := command.parameters:
             option_types = {
-                AppCommandOptionType.string      : "Text Input",
-                AppCommandOptionType.integer     : "Integer",
-                AppCommandOptionType.boolean     : "Boolean",
-                AppCommandOptionType.user        : "User",
-                AppCommandOptionType.channel     : "Channel",
-                AppCommandOptionType.role        : "Role",
-                AppCommandOptionType.mentionable : "Role or User",
-                AppCommandOptionType.number      : "Number",
-                AppCommandOptionType.attachment  : "Attachment",
+                AppCommandOptionType.string: "Text Input",
+                AppCommandOptionType.integer: "Integer",
+                AppCommandOptionType.boolean: "Boolean",
+                AppCommandOptionType.user: "User",
+                AppCommandOptionType.channel: "Channel",
+                AppCommandOptionType.role: "Role",
+                AppCommandOptionType.mentionable: "Role or User",
+                AppCommandOptionType.number: "Number",
+                AppCommandOptionType.attachment: "Attachment",
             }
 
-            sections : list[str] = []
+            sections: list[str] = []
             for parameter in parameters:
                 if parameter.choices:
-                    option_type = f"Choice[{", ".join(choice.name for choice in parameter.choices)}]"
+                    option_type = f"Choice[{', '.join(choice.name for choice in parameter.choices)}]"
                 elif parameter.autocomplete:
                     option_type = "Autocomplete"
                 else:
@@ -80,7 +82,9 @@ async def run_help(interaction : Interaction, command_name : str) -> None:
             if any(parameter.required for parameter in parameters):
                 container.add_items(
                     Separator(),
-                    TextDisplay(f"-# {REQUIRED_EMOJI} **Denotes a required argument.**"),
+                    TextDisplay(
+                        f"-# {REQUIRED_EMOJI} **Denotes a required argument.**",
+                    ),
                 )
 
-    await interaction.response.send_message(view = _HelpView())
+    await interaction.response.send_message(view=_HelpView())

@@ -15,9 +15,9 @@ from ._base import Scope
 
 
 async def run_member_banner(
-    interaction : Interaction,
-    member      : Member | None = None,
-    scope       : Scope  | None = "global",
+    interaction: Interaction,
+    member: Member | None = None,
+    scope: Scope | None = "global",
 ) -> None:
     """
     View the banner of a member.
@@ -42,25 +42,27 @@ async def run_member_banner(
     # ⸻ Determine banner based on server parameter.
 
     fetched_target = await interaction.client.fetch_user(target.id)
-    guild_target   = guild.get_member(target.id) or await guild.fetch_member(target.id)
+    guild_target = guild.get_member(target.id) or await guild.fetch_member(target.id)
 
-    banner = (guild_target.guild_banner if scope == "guild" else None) or fetched_target.banner
+    banner = (
+        guild_target.guild_banner if scope == "guild" else None
+    ) or fetched_target.banner
 
     if target == interaction.user:
         subtitle = "You do not have a banner set."
-        mention  = "Your"
-        name     = "your"
+        mention = "Your"
+        name = "your"
     elif target == interaction.client.user:
         subtitle = "I do not have a banner set."
-        mention  = "My"
-        name     = "my"
+        mention = "My"
+        name = "my"
     else:
         subtitle = f"{target.mention} does not have a banner set."
-        mention  = f"{target.mention}'s"
-        name     = f"{target.name}'s"
+        mention = f"{target.mention}'s"
+        name = f"{target.name}'s"
 
     if not banner:
-        await send_bad_argument(interaction, subtitle = {"member" : subtitle})
+        await send_bad_argument(interaction, subtitle={"member": subtitle})
         return
 
     @final
@@ -69,7 +71,10 @@ async def run_member_banner(
             TextDisplay(f"### {mention} Banner"),
             TextDisplay(f"View {name} banner [here]({banner.url})."),
             MediaGallery(MediaGalleryItem(banner.url)),
-            color = target.color if target.color.value else COLOR_GREY,
+            color=target.color if target.color.value else COLOR_GREY,
         )
 
-    await interaction.followup.send(view = BannerView(), allowed_mentions = AllowedMentions.none())
+    await interaction.followup.send(
+        view=BannerView(),
+        allowed_mentions=AllowedMentions.none(),
+    )

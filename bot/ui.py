@@ -119,24 +119,28 @@ type _OnChoice = Callable[[Interaction], Awaitable[None]]
 
 
 class View(BaseView):
-    def __init__(self, *children : Item[View | Self], timeout : float | None = 600) -> None:
-        super().__init__(timeout = timeout)
+    def __init__(
+        self,
+        *children: Item[View | Self],
+        timeout: float | None = 600,
+    ) -> None:
+        super().__init__(timeout=timeout)
         self.append_items(children)
 
     @override
-    async def interaction_check(self, _interaction : "Interaction") -> bool:
+    async def interaction_check(self, _interaction: "Interaction") -> bool:
         return True
 
-    def add_text(self, text : str, /) -> Self:
+    def add_text(self, text: str, /) -> Self:
         self.add_item(TextDisplay(text))
         return self
 
-    def add_items(self, *items : Item[View | Self]) -> Self:
+    def add_items(self, *items: Item[View | Self]) -> Self:
         if len(items) == 1:
             warn(
                 "Prefer View.add_item over View.add_items if only one item is being added.",
-                category   = UserWarning,
-                stacklevel = 2,
+                category=UserWarning,
+                stacklevel=2,
             )
 
         for item in items:
@@ -144,11 +148,12 @@ class View(BaseView):
 
         return self
 
-    def append_items(self, items : Iterable[Item[View | Self]], /) -> Self:
+    def append_items(self, items: Iterable[Item[View | Self]], /) -> Self:
         for item in items:
             self.add_item(item)
 
         return self
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # InteractiveView
@@ -156,10 +161,14 @@ class View(BaseView):
 
 
 class InteractiveView(View):
-    def __init__(self, *children : Item[View | Self], timeout : float | None = 600) -> None:
-        super().__init__(*children, timeout = timeout)
-        self.message : Message       | None = None
-        self.user    : User | Member | None = None
+    def __init__(
+        self,
+        *children: Item[View | Self],
+        timeout: float | None = 600,
+    ) -> None:
+        super().__init__(*children, timeout=timeout)
+        self.message: Message | None = None
+        self.user: User | Member | None = None
 
     async def _expire(self) -> None:
         for item in self.walk_children():
@@ -172,7 +181,7 @@ class InteractiveView(View):
 
         if self.message:
             try:
-                await self.message.edit(view = self)
+                await self.message.edit(view=self)
             except NotFound:
                 pass
             except HTTPException:
@@ -184,20 +193,21 @@ class InteractiveView(View):
         await self._expire()
 
     @override
-    async def interaction_check(self, interaction : "Interaction") -> bool:
+    async def interaction_check(self, interaction: "Interaction") -> bool:
         from core.responses import FormatOverride, MessageType, format_send  # ruff: ignore[import-outside-top-level]
 
         if self.user is not None and interaction.user != self.user:
             await format_send(
                 interaction,
                 MessageType.warning,
-                title    = "Hey!",
-                subtitle = "This view isn't yours!",
-                override = FormatOverride(prefix = False),
+                title="Hey!",
+                subtitle="This view isn't yours!",
+                override=FormatOverride(prefix=False),
             )
             return False
 
         return True
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Confirmation
@@ -206,12 +216,16 @@ class InteractiveView(View):
 
 @final
 class _AcceptButton(Button["Confirmation"]):
-    def __init__(self, label : str, on_choice : _OnChoice) -> None:
-        super().__init__(label = label, style = ButtonStyle.green, emoji = ACCEPTED_NOBG_EMOJI)
+    def __init__(self, label: str, on_choice: _OnChoice) -> None:
+        super().__init__(
+            label=label,
+            style=ButtonStyle.green,
+            emoji=ACCEPTED_NOBG_EMOJI,
+        )
         self.on_choice = on_choice
 
     @override
-    async def callback(self, interaction : "Interaction") -> None:
+    async def callback(self, interaction: "Interaction") -> None:
         await self.on_choice(interaction)
         if self.view:
             await self.view.on_choice()
@@ -219,12 +233,12 @@ class _AcceptButton(Button["Confirmation"]):
 
 @final
 class _DenyButton(Button["Confirmation"]):
-    def __init__(self, label : str, on_choice : _OnChoice) -> None:
-        super().__init__(label = label, style = ButtonStyle.red, emoji = DENIED_NOBG_EMOJI)
+    def __init__(self, label: str, on_choice: _OnChoice) -> None:
+        super().__init__(label=label, style=ButtonStyle.red, emoji=DENIED_NOBG_EMOJI)
         self.on_choice = on_choice
 
     @override
-    async def callback(self, interaction : "Interaction") -> None:
+    async def callback(self, interaction: "Interaction") -> None:
         await self.on_choice(interaction)
         if self.view:
             await self.view.on_choice()
@@ -233,24 +247,30 @@ class _DenyButton(Button["Confirmation"]):
 class Confirmation(InteractiveView):
     def __init__(
         self,
-        *children        : Item[View | Self],
-        timeout          : float | None = None,
-        acceptance_label : str          = "Continue",
-        denial_label     : str          = "Abort",
-        on_acceptance    : _OnChoice,
-        on_denial        : _OnChoice,
+        *children: Item[View | Self],
+        timeout: float | None = None,
+        acceptance_label: str = "Continue",
+        denial_label: str = "Abort",
+        on_acceptance: _OnChoice,
+        on_denial: _OnChoice,
     ) -> None:
-        super().__init__(timeout = timeout)
+        super().__init__(timeout=timeout)
 
-        self.acceptance_button : Button[Confirmation]    = _AcceptButton(acceptance_label, on_acceptance)
-        self.denial_button     : Button[Confirmation]    = _DenyButton(denial_label, on_denial)
-        self.choice_row        : ActionRow[Confirmation] = ActionRow(self.acceptance_button, self.denial_button)
+        self.acceptance_button: Button[Confirmation] = _AcceptButton(
+            acceptance_label,
+            on_acceptance,
+        )
+        self.denial_button: Button[Confirmation] = _DenyButton(denial_label, on_denial)
+        self.choice_row: ActionRow[Confirmation] = ActionRow(
+            self.acceptance_button,
+            self.denial_button,
+        )
 
-        self._acceptance_label : str = acceptance_label
-        self._denial_label     : str = denial_label
+        self._acceptance_label: str = acceptance_label
+        self._denial_label: str = denial_label
 
-        self._on_acceptance : _OnChoice = on_acceptance
-        self._on_denial     : _OnChoice = on_denial
+        self._on_acceptance: _OnChoice = on_acceptance
+        self._on_denial: _OnChoice = on_denial
 
         self.append_items(children)
         self.add_item(self.choice_row)
@@ -280,10 +300,10 @@ class Modal(BaseModal):
     """
 
     @override
-    async def on_submit(self, interaction : "Interaction", /) -> None:
+    async def on_submit(self, interaction: "Interaction", /) -> None:
         pass
 
-    def add_text(self, text : str, /) -> Self:
+    def add_text(self, text: str, /) -> Self:
         """
         Add text to the modal.
 
@@ -301,7 +321,7 @@ class Modal(BaseModal):
         self.add_item(TextDisplay(text))
         return self
 
-    def add_items(self, *items : Item[Self]) -> Self:
+    def add_items(self, *items: Item[Self]) -> Self:
         """
         Add items to the modal.
 
@@ -318,8 +338,8 @@ class Modal(BaseModal):
         if len(items) == 1:
             warn(
                 "Prefer Modal.add_item over Modal.add_items if only one item is being added.",
-                category   = UserWarning,
-                stacklevel = 2,
+                category=UserWarning,
+                stacklevel=2,
             )
 
         for item in items:
@@ -327,7 +347,7 @@ class Modal(BaseModal):
 
         return self
 
-    def append_items(self, items : Iterable[Item[Self]], /) -> Self:
+    def append_items(self, items: Iterable[Item[Self]], /) -> Self:
         """
         Unpack an iterable of items and add them to the modal.
 
@@ -347,47 +367,49 @@ class Modal(BaseModal):
 
         return self
 
+
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # TextDisplay
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-class TextDisplay[V : View | Modal](BaseTextDisplay[V]):
-    def __init__(self, content : str, /) -> None:
+class TextDisplay[V: View | Modal](BaseTextDisplay[V]):
+    def __init__(self, content: str, /) -> None:
         super().__init__(content)
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Container
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-class Container[V : View](BaseContainer[V]):
+class Container[V: View](BaseContainer[V]):
     def __init__(
         self,
-        *children : Item[V],
-        color     : Color | None = None,
-        spoiler   : bool         = False,
+        *children: Item[V],
+        color: Color | None = None,
+        spoiler: bool = False,
     ) -> None:
-        super().__init__(*children, accent_color = color, spoiler = spoiler)
+        super().__init__(*children, accent_color=color, spoiler=spoiler)
 
     @property
     def color(self) -> Color | None:
         return self.accent_color
 
     @color.setter
-    def color(self, value : Color | None, /) -> None:
-        self.accent_color : Color | None = value
+    def color(self, value: Color | None, /) -> None:
+        self.accent_color: Color | None = value
 
-    def add_text(self, text : str, /) -> Self:
+    def add_text(self, text: str, /) -> Self:
         self.add_item(TextDisplay(text))
         return self
 
-    def add_items(self, *items : Item[V]) -> Self:
+    def add_items(self, *items: Item[V]) -> Self:
         if len(items) == 1:
             warn(
                 "Prefer Container.add_item over Container.add_items if only one item is being added.",
-                category   = UserWarning,
-                stacklevel = 2,
+                category=UserWarning,
+                stacklevel=2,
             )
 
         for item in items:
@@ -395,18 +417,19 @@ class Container[V : View](BaseContainer[V]):
 
         return self
 
-    def append_items(self, items : Iterable[Item[V]], /) -> Self:
+    def append_items(self, items: Iterable[Item[V]], /) -> Self:
         for item in items:
             self.add_item(item)
 
         return self
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # TextInput
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-class TextInput[M : Modal](BaseTextInput[M]):
+class TextInput[M: Modal](BaseTextInput[M]):
     """
     Represents a Discord text input.
 
@@ -429,29 +452,30 @@ class TextInput[M : Modal](BaseTextInput[M]):
     def __init__(
         self,
         *,
-        style       : TextStyle  = TextStyle.short,
-        placeholder : str | None = None,
-        default     : str | None = None,
-        required    : bool       = True,
-        min_length  : int | None = None,
-        max_length  : int | None = None,
+        style: TextStyle = TextStyle.short,
+        placeholder: str | None = None,
+        default: str | None = None,
+        required: bool = True,
+        min_length: int | None = None,
+        max_length: int | None = None,
     ) -> None:
         super().__init__(
-            style       = style,
-            placeholder = placeholder,
-            default     = default,
-            required    = required,
-            min_length  = min_length,
-            max_length  = max_length,
+            style=style,
+            placeholder=placeholder,
+            default=default,
+            required=required,
+            min_length=min_length,
+            max_length=max_length,
         )
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Separator
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-class Separator[V : View](BaseSeparator[V]):
+class Separator[V: View](BaseSeparator[V]):
     """Represents a Discord separator."""
 
     def __init__(self) -> None:
-        super().__init__(visible = True, spacing = SeparatorSpacing.large)
+        super().__init__(visible=True, spacing=SeparatorSpacing.large)

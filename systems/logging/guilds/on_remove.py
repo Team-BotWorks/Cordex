@@ -24,44 +24,54 @@ from core.utilities import format_table
 class GuildRemoveLogging(Cog):
     """Logs when the bot is removed from a guild."""
 
-    def __init__(self, bot : Cordex) -> None:
+    def __init__(self, bot: Cordex) -> None:
         self.bot = bot
 
     @Cog.listener("on_guild_remove")
-    async def _listener_guild_guildremove(self, guild : Guild) -> None:
-        owner = guild.owner or await self.bot.fetch_user(guild.owner_id) if guild.owner_id else None
+    async def _listener_guild_guildremove(self, guild: Guild) -> None:
+        owner = (
+            guild.owner or await self.bot.fetch_user(guild.owner_id)
+            if guild.owner_id
+            else None
+        )
         if not owner:
             return
 
         info = format_table(
             {
-                "Owner"          : f"{owner.mention} | {owner.id}",
-                "Members"        : len(guild.members),
-                "Current Guilds" : len(self.bot.guilds),
-                "Current Users"  : len(self.bot.users),
+                "Owner": f"{owner.mention} | {owner.id}",
+                "Members": len(guild.members),
+                "Current Guilds": len(self.bot.guilds),
+                "Current Users": len(self.bot.users),
             },
         )
 
         @final
         class RemoveView(View):
-            container = Container[Self](TextDisplay(f"# Left Guild | {format_dt(utcnow(), "F")}"), color = COLOR_RED)
+            container = Container[Self](
+                TextDisplay(f"# Left Guild | {format_dt(utcnow(), 'F')}"),
+                color=COLOR_RED,
+            )
 
             if guild.icon:
-                container.add_item(Section(info, accessory = Thumbnail[Self](guild.icon.url)))
+                container.add_item(
+                    Section(info, accessory=Thumbnail[Self](guild.icon.url)),
+                )
             else:
                 container.add_text(info)
 
         if not isinstance(
-            log_channel := self.bot.get_channel(BOT_GUILD_LOG_CHANNEL_ID) or await self.bot.fetch_channel(BOT_GUILD_LOG_CHANNEL_ID),
+            log_channel := self.bot.get_channel(BOT_GUILD_LOG_CHANNEL_ID)
+            or await self.bot.fetch_channel(BOT_GUILD_LOG_CHANNEL_ID),
             TextChannel,
         ):
             return
 
         await log_channel.send(
-            view             = RemoveView(),
-            allowed_mentions = AllowedMentions.none(),
+            view=RemoveView(),
+            allowed_mentions=AllowedMentions.none(),
         )
 
 
-async def setup(bot : Cordex) -> None:  # ruff: ignore[undocumented-public-function]
+async def setup(bot: Cordex) -> None:  # ruff: ignore[undocumented-public-function]
     await bot.add_cog(GuildRemoveLogging(bot))

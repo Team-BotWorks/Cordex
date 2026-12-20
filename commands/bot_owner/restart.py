@@ -15,30 +15,29 @@ from core.utilities import codeblock
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_botowner_restart(ctx : Context) -> None:
+async def run_botowner_restart(ctx: Context) -> None:
     bot = ctx.bot
 
     if bot.restarting:
         await send_bad_operation(
             ctx,
-            title    = "restart bot",
-            subtitle = "A restart is already in progress",
+            title="restart bot",
+            subtitle="A restart is already in progress",
         )
         return
 
     bot.restarting = True
 
     await ctx.send(
-       f"{COG_EMOJI} **Restarting bot.**\n"
-        "Restarting bot...",
+        f"{COG_EMOJI} **Restarting bot.**\nRestarting bot...",
     )
 
     log.info("Attempting a restart.")
 
     try:
         await bot.change_presence(
-            status   = Status.idle,
-            activity = CustomActivity(name = "Restarting..."),
+            status=Status.idle,
+            activity=CustomActivity(name="Restarting..."),
         )
         await sleep(1)
     except Exception:
@@ -72,7 +71,7 @@ async def run_botowner_restart(ctx : Context) -> None:
         if not bot.is_closed():
             await ctx.format_send(
                 MessageType.error,
-                title    = "restart bot",
-                subtitle = codeblock(e),
+                title="restart bot",
+                subtitle=codeblock(e),
             )
-            await bot.change_presence(status = Status.online)
+            await bot.change_presence(status=Status.online)

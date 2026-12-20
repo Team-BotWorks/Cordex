@@ -16,12 +16,14 @@ from bot import Cordex, log
 class ConfigEnforcer(Cog):
     """Resets configurations when the bot leaves a guild or when the database guilds don't match the current ones (possibly due to the bot leaving while offline)."""
 
-    def __init__(self, bot : Cordex) -> None:
+    def __init__(self, bot: Cordex) -> None:
         self.bot = bot
         self._loop_configenforce.start()
 
     async def _get_configured_guilds(self) -> set[int]:
-        async with self.bot.db.execute(t"SELECT DISTINCT guild_id FROM Config;") as cursor:
+        async with self.bot.db.execute(
+            t"SELECT DISTINCT guild_id FROM Config;",
+        ) as cursor:
             rows = await cursor.fetchall()
             return {row[0] for row in rows}
 
@@ -29,18 +31,24 @@ class ConfigEnforcer(Cog):
     async def cog_unload(self) -> None:
         self._loop_configenforce.cancel()
 
-    @loop(minutes = 10)
+    @loop(minutes=10)
     async def _loop_configenforce(self) -> None:
         configured_guild_ids = await self._get_configured_guilds()
-        true_guild_ids       = {guild.id for guild in self.bot.guilds}
-        stale_guild_ids      = [guild_id for guild_id in configured_guild_ids if guild_id not in true_guild_ids]
+        true_guild_ids = {guild.id for guild in self.bot.guilds}
+        stale_guild_ids = [
+            guild_id
+            for guild_id in configured_guild_ids
+            if guild_id not in true_guild_ids
+        ]
 
         reset = 0
         if stale_guild_ids:
             try:
                 await self.bot.delete_configs(*stale_guild_ids)
             except Exception:
-                log.exception("An exception occurred during the configuration resets. Moving on.")
+                log.exception(
+                    "An exception occurred during the configuration resets. Moving on.",
+                )
             else:
                 reset = len(stale_guild_ids)
 
@@ -52,28 +60,28 @@ class ConfigEnforcer(Cog):
         await self.bot.wait_until_ready()
 
     @Cog.listener("on_guild_remove")
-    async def _listener_config_guildremove(self, guild : Guild) -> None:
+    async def _listener_config_guildremove(self, guild: Guild) -> None:
         await self.bot.delete_configs(guild.id)
 
     @Cog.listener("on_guild_channel_delete")
-    async def _listener_config_channeldelete(self, channel : GuildChannel) -> None:
+    async def _listener_config_channeldelete(self, channel: GuildChannel) -> None:
         config = self.bot.config(channel.guild)
 
-        if channel.id == await config.get_messages_delete_logging_channel(by_id = True):
+        if channel.id == await config.get_messages_delete_logging_channel(by_id=True):
             await config.set_messages_delete_logging_channel(None)
 
-        if channel.id == await config.get_messages_edit_logging_channel(by_id = True):
+        if channel.id == await config.get_messages_edit_logging_channel(by_id=True):
             await config.set_messages_edit_logging_channel(None)
 
-        if channel.id == await config.get_moderation_logging_channel(by_id = True):
+        if channel.id == await config.get_moderation_logging_channel(by_id=True):
             await config.set_moderation_logging_channel(None)
 
     @Cog.listener("on_guild_role_delete")
-    async def _listener_config_roledelete(self, role : Role) -> None:
+    async def _listener_config_roledelete(self, role: Role) -> None:
         config = self.bot.config(role.guild)
-        if role.id == await config.get_moderation_quarantine_role(by_id = True):
+        if role.id == await config.get_moderation_quarantine_role(by_id=True):
             await config.set_moderation_quarantine_role(None)
 
 
-async def setup(bot : Cordex) -> None:  # ruff: ignore[undocumented-public-function]
+async def setup(bot: Cordex) -> None:  # ruff: ignore[undocumented-public-function]
     await bot.add_cog(ConfigEnforcer(bot))

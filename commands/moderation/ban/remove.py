@@ -10,7 +10,7 @@ from core.moderation import ActionType
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_moderation_ban_remove(interaction : Interaction, target : User) -> None:
+async def run_moderation_ban_remove(interaction: Interaction, target: User) -> None:
     """
     Remove a ban from a member.
 
@@ -32,7 +32,7 @@ async def run_moderation_ban_remove(interaction : Interaction, target : User) ->
     except NotFound:
         await send_bad_argument(
             interaction,
-            subtitle = {"target" : f"{target.mention} is not banned."},
+            subtitle={"target": f"{target.mention} is not banned."},
         )
         return
 

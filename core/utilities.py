@@ -18,7 +18,7 @@ from constants import DEVELOPER_IDS
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def is_bot_owner(target : User | Member, /) -> bool:
+def is_bot_owner(target: User | Member, /) -> bool:
     """
     Check if a user or member is a bot owner.
 
@@ -34,12 +34,13 @@ def is_bot_owner(target : User | Member, /) -> bool:
     """
     return target.id in DEVELOPER_IDS
 
+
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # @unimplemented
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def unimplemented[F : Callable[..., Awaitable[None]]](func : F) -> F:
+def unimplemented[F: Callable[..., Awaitable[None]]](func: F) -> F:
     """
     Mark a command as unimplemented.
 
@@ -48,8 +49,10 @@ def unimplemented[F : Callable[..., Awaitable[None]]](func : F) -> F:
     `F`
         The command marked as unimplemented.
     """
-    def predicate(_interaction : Interaction) -> bool:
+
+    def predicate(_interaction: Interaction) -> bool:
         from .exceptions import UnimplementedCommand  # ruff: ignore[import-outside-top-level]
+
         raise UnimplementedCommand
 
     return check(predicate)(func)
@@ -60,7 +63,7 @@ def unimplemented[F : Callable[..., Awaitable[None]]](func : F) -> F:
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def format_command(path : str, /) -> str:
+def format_command(path: str, /) -> str:
     """
     Format a command path into a clickable mention.
 
@@ -86,7 +89,7 @@ def format_command(path : str, /) -> str:
         raise ValueError(error)
 
     root_name = parts[0]
-    root_id   = None
+    root_id = None
 
     commands = cordex.get_api_commands_cache()
     for command in commands:
@@ -96,12 +99,13 @@ def format_command(path : str, /) -> str:
 
     return f"</{path}:{root_id}>" if root_id else f"`/{path}`"
 
+
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # format_table
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def format_table[K, V](table : dict[K, V], /, *, padding : int = 1) -> str:
+def format_table[K, V](table: dict[K, V], /, *, padding: int = 1) -> str:
     """
     Format a dictionary into a table.
 
@@ -128,9 +132,8 @@ def format_table[K, V](table : dict[K, V], /, *, padding : int = 1) -> str:
     if not table:
         return ""
 
-    if (
-        any("\n" in key   for key   in table          if isinstance(key, str)) or
-        any("\n" in value for value in table.values() if isinstance(value, str))
+    if any("\n" in key for key in table if isinstance(key, str)) or any(
+        "\n" in value for value in table.values() if isinstance(value, str)
     ):
         error = "table dictionary cannot contain newlines"
         raise ValueError(error)
@@ -138,18 +141,19 @@ def format_table[K, V](table : dict[K, V], /, *, padding : int = 1) -> str:
     width = max(len(str(key)) for key in table) + padding
     return "\n".join(f"`{key!s:>{width}}`: {value}" for key, value in table.items())
 
+
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # format_values
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
 def format_values(
-    items   : list[str],
+    items: list[str],
     /,
     *,
-    divider : str = ", ",
-    conj    : str = "and",
-    wrap    : str = "",
+    divider: str = ", ",
+    conj: str = "and",
+    wrap: str = "",
 ) -> str:
     """
     Format a list of items into a readable, oxford-comma style string.
@@ -185,12 +189,13 @@ def format_values(
 
     return f"{divider.join(items[:-1])}{divider.rstrip()} {conj} {items[-1]}"
 
+
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # codeblock
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def codeblock(code : str | Exception, /, *, language : str | None = "py") -> str:
+def codeblock(code: str | Exception, /, *, language: str | None = "py") -> str:
     """
     Format a string or exception into a codbelock.
 
@@ -208,18 +213,15 @@ def codeblock(code : str | Exception, /, *, language : str | None = "py") -> str
     `str`
         The text in a codeblock.
     """
-    return (
-       f"```{language or ""}\n"
-       f"{code}\n"
-        "```"
-    )
+    return f"```{language or ''}\n{code}\n```"
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # truncate
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-def truncate(text : str, /, *, limit : int = 2000) -> str:
+def truncate(text: str, /, *, limit: int = 2000) -> str:
     """
     Truncate a block of text by replacing the last 3 characters before the limit with an ellipsis (...).
 
@@ -246,5 +248,5 @@ def truncate(text : str, /, *, limit : int = 2000) -> str:
         return "..."
 
     if text.endswith("```"):
-        return text[: limit - 6] + "..." + text[-3 :]
+        return text[: limit - 6] + "..." + text[-3:]
     return text[: limit - 3] + "..."

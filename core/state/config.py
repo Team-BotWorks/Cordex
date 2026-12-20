@@ -28,15 +28,15 @@ class Config:
         The guild the configuration belongs to.
     """
 
-    def __init__(self, bot : Cordex, guild : Guild) -> None:
-        self.bot   = bot
+    def __init__(self, bot: Cordex, guild: Guild) -> None:
+        self.bot = bot
         self.guild = guild
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # get_command_allowed
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def get_command_allowed(self, name : str, /) -> list[Role | Member]:
+    async def get_command_allowed(self, name: str, /) -> list[Role | Member]:
         """
         Get the roles/members allowed to use a certain command.
 
@@ -55,8 +55,16 @@ class Config:
         if not restriction:
             return []
 
-        roles   = [role for role_id in sorted(restriction.role_ids) if (role := self.guild.get_role(role_id)) is not None]
-        members = [member for user_id in sorted(restriction.user_ids) if (member := self.guild.get_member(user_id)) is not None]
+        roles = [
+            role
+            for role_id in sorted(restriction.role_ids)
+            if (role := self.guild.get_role(role_id)) is not None
+        ]
+        members = [
+            member
+            for user_id in sorted(restriction.user_ids)
+            if (member := self.guild.get_member(user_id)) is not None
+        ]
 
         return [*roles, *members]
 
@@ -64,7 +72,12 @@ class Config:
     # set_command_allowed
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def set_command_allowed(self, name : str, allowed : Sequence[Role | Member], /) -> None:
+    async def set_command_allowed(
+        self,
+        name: str,
+        allowed: Sequence[Role | Member],
+        /,
+    ) -> None:
         """
         Set the roles/members allowed to use a certain command.
 
@@ -76,8 +89,12 @@ class Config:
             The roles/members allowed to use the command.
         /
         """
-        role_ids = frozenset(target.id for target in allowed if isinstance(target, Role))
-        user_ids = frozenset(target.id for target in allowed if isinstance(target, Member))
+        role_ids = frozenset(
+            target.id for target in allowed if isinstance(target, Role)
+        )
+        user_ids = frozenset(
+            target.id for target in allowed if isinstance(target, Member)
+        )
 
         try:
             await self.bot.db.execute(
@@ -110,12 +127,24 @@ class Config:
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @overload
-    async def get_moderation_quarantine_role(self, *, by_id : Literal[True]) -> int | None: ...
+    async def get_moderation_quarantine_role(
+        self,
+        *,
+        by_id: Literal[True],
+    ) -> int | None: ...
 
     @overload
-    async def get_moderation_quarantine_role(self, *, by_id : Literal[False] = False) -> Role | None: ...
+    async def get_moderation_quarantine_role(
+        self,
+        *,
+        by_id: Literal[False] = False,
+    ) -> Role | None: ...
 
-    async def get_moderation_quarantine_role(self, *, by_id : bool = False) -> Role | int | None:
+    async def get_moderation_quarantine_role(
+        self,
+        *,
+        by_id: bool = False,
+    ) -> Role | int | None:
         """
         Get the role the bot should assign to quarantined members, if any.
 
@@ -155,7 +184,7 @@ class Config:
     # set_moderation_quarantine_role
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def set_moderation_quarantine_role(self, role : Role | None, /) -> None:
+    async def set_moderation_quarantine_role(self, role: Role | None, /) -> None:
         """
         Set or reset the role the bot should assign to quarantined members.
 
@@ -181,12 +210,24 @@ class Config:
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @overload
-    async def get_moderation_logging_channel(self, *, by_id : Literal[True]) -> int | None: ...
+    async def get_moderation_logging_channel(
+        self,
+        *,
+        by_id: Literal[True],
+    ) -> int | None: ...
 
     @overload
-    async def get_moderation_logging_channel(self, *, by_id : Literal[False] = False) -> GuildMessageable | None: ...
+    async def get_moderation_logging_channel(
+        self,
+        *,
+        by_id: Literal[False] = False,
+    ) -> GuildMessageable | None: ...
 
-    async def get_moderation_logging_channel(self, *, by_id : bool = False) -> GuildMessageable | int | None:
+    async def get_moderation_logging_channel(
+        self,
+        *,
+        by_id: bool = False,
+    ) -> GuildMessageable | int | None:
         """
         Get the channel where the bot should log moderation actions, if any.
 
@@ -219,7 +260,8 @@ class Config:
 
         try:
             if not isinstance(
-                log_channel := self.guild.get_channel(channel_id) or await self.guild.fetch_channel(channel_id),
+                log_channel := self.guild.get_channel(channel_id)
+                or await self.guild.fetch_channel(channel_id),
                 GuildMessageable,
             ):
                 return None
@@ -232,7 +274,11 @@ class Config:
     # set_moderation_logging_channel
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def set_moderation_logging_channel(self, channel : GuildMessageable | None, /) -> None:
+    async def set_moderation_logging_channel(
+        self,
+        channel: GuildMessageable | None,
+        /,
+    ) -> None:
         """
         Set or reset the channel where the bot should log moderation actions.
 
@@ -258,12 +304,24 @@ class Config:
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @overload
-    async def get_messages_delete_logging_channel(self, *, by_id : Literal[True]) -> int | None: ...
+    async def get_messages_delete_logging_channel(
+        self,
+        *,
+        by_id: Literal[True],
+    ) -> int | None: ...
 
     @overload
-    async def get_messages_delete_logging_channel(self, *, by_id : Literal[False] = False) -> GuildMessageable | None: ...
+    async def get_messages_delete_logging_channel(
+        self,
+        *,
+        by_id: Literal[False] = False,
+    ) -> GuildMessageable | None: ...
 
-    async def get_messages_delete_logging_channel(self, *, by_id : bool = False) -> GuildMessageable | int | None:
+    async def get_messages_delete_logging_channel(
+        self,
+        *,
+        by_id: bool = False,
+    ) -> GuildMessageable | int | None:
         """
         Get the channel where the bot should log message deletions, if any.
 
@@ -296,7 +354,8 @@ class Config:
 
         try:
             if not isinstance(
-                log_channel := self.guild.get_channel(channel_id) or await self.guild.fetch_channel(channel_id),
+                log_channel := self.guild.get_channel(channel_id)
+                or await self.guild.fetch_channel(channel_id),
                 GuildMessageable,
             ):
                 return None
@@ -309,7 +368,11 @@ class Config:
     # set_messages_delete_logging_channel
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def set_messages_delete_logging_channel(self, channel : GuildMessageable | None, /) -> None:
+    async def set_messages_delete_logging_channel(
+        self,
+        channel: GuildMessageable | None,
+        /,
+    ) -> None:
         """
         Set or reset the channel where the bot should log message deletions.
 
@@ -335,12 +398,24 @@ class Config:
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @overload
-    async def get_messages_edit_logging_channel(self, *, by_id : Literal[True]) -> int | None: ...
+    async def get_messages_edit_logging_channel(
+        self,
+        *,
+        by_id: Literal[True],
+    ) -> int | None: ...
 
     @overload
-    async def get_messages_edit_logging_channel(self, *, by_id : Literal[False] = False) -> GuildMessageable | None: ...
+    async def get_messages_edit_logging_channel(
+        self,
+        *,
+        by_id: Literal[False] = False,
+    ) -> GuildMessageable | None: ...
 
-    async def get_messages_edit_logging_channel(self, *, by_id : bool = False) -> GuildMessageable | int | None:
+    async def get_messages_edit_logging_channel(
+        self,
+        *,
+        by_id: bool = False,
+    ) -> GuildMessageable | int | None:
         """
         Get the channel where the bot should log message edits, if any.
 
@@ -373,7 +448,8 @@ class Config:
 
         try:
             if not isinstance(
-                log_channel := self.guild.get_channel(channel_id) or await self.guild.fetch_channel(channel_id),
+                log_channel := self.guild.get_channel(channel_id)
+                or await self.guild.fetch_channel(channel_id),
                 GuildMessageable,
             ):
                 return None
@@ -386,7 +462,11 @@ class Config:
     # set_messages_edit_logging_channel
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def set_messages_edit_logging_channel(self, channel : GuildMessageable | None, /) -> None:
+    async def set_messages_edit_logging_channel(
+        self,
+        channel: GuildMessageable | None,
+        /,
+    ) -> None:
         """
         Set or reset the channel where the bot should log message edits.
 
@@ -433,7 +513,7 @@ class Config:
     # set_whether_messages_preview
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def set_whether_messages_preview(self, enabled : bool, /) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
+    async def set_whether_messages_preview(self, enabled: bool, /) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
         """
         Set whether the bot should provide previews for message links found in messages.
 
@@ -475,7 +555,11 @@ class Config:
     # set_whether_moderation_quarantine_enforce_channels
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def set_whether_moderation_quarantine_enforce_channels(self, enabled : bool, /) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
+    async def set_whether_moderation_quarantine_enforce_channels(
+        self,
+        enabled: bool,  # ruff: ignore[boolean-annotated-positional-parameter]
+        /,
+    ) -> None:
         """
         Set whether the bot should automatically enforce quarantine for channels.
 
@@ -517,7 +601,11 @@ class Config:
     # set_whether_moderation_quarantine_enforce_roles
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    async def set_whether_moderation_quarantine_enforce_roles(self, enabled : bool, /) -> None:  # ruff: ignore[boolean-annotated-positional-parameter]
+    async def set_whether_moderation_quarantine_enforce_roles(
+        self,
+        enabled: bool,  # ruff: ignore[boolean-annotated-positional-parameter]
+        /,
+    ) -> None:
         """
         Set whether the bot should automatically enforce quarantine for roles.
 

@@ -9,7 +9,10 @@ from core.moderation import ActionType
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_moderation_quarantine_add(interaction : Interaction, target : Member) -> None:
+async def run_moderation_quarantine_add(
+    interaction: Interaction,
+    target: Member,
+) -> None:
     """
     Add a member to quarantine.
 

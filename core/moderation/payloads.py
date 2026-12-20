@@ -12,25 +12,26 @@ from core.exceptions import DependentParameterError
 
 @dataclass
 class _BaseRemovePayload:
-    moderator : Member
-    target    : Member
-    reason    : str
-    dm_user   : bool
+    moderator: Member
+    target: Member
+    reason: str
+    dm_user: bool
 
 
 @dataclass
 class _BaseAddPayload:
-    moderator : Member
-    target    : Member
-    reason    : str
-    dm_user   : bool
+    moderator: Member
+    target: Member
+    reason: str
+    dm_user: bool
 
 
 @dataclass
 class _BaseLockdownPayload:
-    moderator : Member
-    channel   : GuildMessageableChannel
-    reason    : str
+    moderator: Member
+    channel: GuildMessageableChannel
+    reason: str
+
 
 # ⸻ Do note that not all types will inherit from their base paylod.
 
@@ -86,7 +87,7 @@ class BanAddPayload(_BaseAddPayload):
         The duration in seconds of messages to delete.
     """
 
-    seconds_to_delete : int
+    seconds_to_delete: int
 
 
 @dataclass
@@ -106,10 +107,10 @@ class BanRemovePayload:
         Whether the user will be direct messaged.
     """
 
-    moderator : Member
-    target    : User
-    reason    : str
-    dm_user   : bool
+    moderator: Member
+    target: User
+    reason: str
+    dm_user: bool
 
 
 @dataclass
@@ -149,7 +150,7 @@ class TimeoutAddPayload(_BaseAddPayload):
         The duration of the timeout in seconds.
     """
 
-    length : int
+    length: int
 
 
 @dataclass
@@ -231,12 +232,12 @@ class PurgePayload:
         Dependent on the `target` parameter.
     """
 
-    moderator : Member
-    target    : Member | None
-    reason    : str
-    channel   : GuildMessageable
-    amount    : int
-    force     : bool
+    moderator: Member
+    target: Member | None
+    reason: str
+    channel: GuildMessageable
+    amount: int
+    force: bool
 
     def __post_init__(self) -> None:
         """

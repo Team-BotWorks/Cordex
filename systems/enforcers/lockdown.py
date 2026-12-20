@@ -19,7 +19,7 @@ from core.moderation import LockdownManager, LockdownRemovePayload
 class LockdownEnforcer(Cog):
     """Enforces lockdowns by ensuring specific channel permissions are configured properly."""
 
-    def __init__(self, bot : Cordex) -> None:
+    def __init__(self, bot: Cordex) -> None:
         self.bot = bot
         self._loop_lockdownenforce.start()
 
@@ -27,23 +27,34 @@ class LockdownEnforcer(Cog):
     async def cog_unload(self) -> None:
         self._loop_lockdownenforce.cancel()
 
-    @loop(minutes = 10)
+    @loop(minutes=10)
     async def _loop_lockdownenforce(self) -> None:
-        async with self.bot.db.execute(t"SELECT DISTINCT guild_id FROM Lockdowns;") as cursor:
+        async with self.bot.db.execute(
+            t"SELECT DISTINCT guild_id FROM Lockdowns;",
+        ) as cursor:
             rows = await cursor.fetchall()
 
         locked_guild_ids = cast("set[int]", {row[0] for row in rows})
-        true_guild_ids   = {guild.id for guild in self.bot.guilds}
-        stale_guild_ids  = [guild_id for guild_id in locked_guild_ids if guild_id not in true_guild_ids]
+        true_guild_ids = {guild.id for guild in self.bot.guilds}
+        stale_guild_ids = [
+            guild_id for guild_id in locked_guild_ids if guild_id not in true_guild_ids
+        ]
 
         if stale_guild_ids:
             try:
-                await self.bot.db.execute(t"DELETE FROM Lockdowns WHERE guild_id IN {tuple(stale_guild_ids)}")
+                await self.bot.db.execute(
+                    t"DELETE FROM Lockdowns WHERE guild_id IN {tuple(stale_guild_ids)}",
+                )
                 await self.bot.db.commit()
             except Exception:
-                log.exception("An exception occurred during the lockdown resets. Moving on.")
+                log.exception(
+                    "An exception occurred during the lockdown resets. Moving on.",
+                )
             else:
-                log.info("Lockdown reset complete. %s guilds reset.", len(stale_guild_ids))
+                log.info(
+                    "Lockdown reset complete. %s guilds reset.",
+                    len(stale_guild_ids),
+                )
 
         for guild in self.bot.guilds:
             try:
@@ -57,11 +68,15 @@ class LockdownEnforcer(Cog):
         await self.bot.wait_until_ready()
 
     @Cog.listener("on_guild_remove")
-    async def _listener_lockdownenforce_guildleave(self, guild : Guild) -> None:
+    async def _listener_lockdownenforce_guildleave(self, guild: Guild) -> None:
         await LockdownManager(self.bot, guild).remove_all()
 
     @Cog.listener("on_guild_channel_update")
-    async def _listener_lockdownenforce_channelupdate(self, before : GuildChannel, after : GuildChannel) -> None:
+    async def _listener_lockdownenforce_channelupdate(
+        self,
+        before: GuildChannel,
+        after: GuildChannel,
+    ) -> None:
         if before.overwrites == after.overwrites:
             return
 
@@ -70,12 +85,15 @@ class LockdownEnforcer(Cog):
             return
 
         manager = LockdownManager(self.bot, after.guild)
-        if after.id in await manager.get(by_id = True):
+        if after.id in await manager.get(by_id=True):
             with suppress(HTTPException):
                 await manager.enforce()
 
     @Cog.listener("on_guild_channel_delete")
-    async def _listener_lockdownenforce_channeldelete(self, channel : GuildChannel) -> None:
+    async def _listener_lockdownenforce_channeldelete(
+        self,
+        channel: GuildChannel,
+    ) -> None:
         guild = channel.guild
 
         if not isinstance(channel, GuildMessageableChannel):
@@ -86,12 +104,12 @@ class LockdownEnforcer(Cog):
             await manager.remove(channel)
             await self.bot.cases(guild).create(
                 LockdownRemovePayload(
-                    moderator = guild.me,
-                    channel   = channel,
-                    reason    = "The channel was deleted.",
+                    moderator=guild.me,
+                    channel=channel,
+                    reason="The channel was deleted.",
                 ),
             )
 
 
-async def setup(bot : Cordex) -> None:  # ruff: ignore[undocumented-public-function]
+async def setup(bot: Cordex) -> None:  # ruff: ignore[undocumented-public-function]
     await bot.add_cog(LockdownEnforcer(bot))

@@ -10,7 +10,7 @@ from core.state import Block
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_botowner_blocklist_remove(ctx : Context, target_id : int) -> None:
+async def run_botowner_blocklist_remove(ctx: Context, target_id: int) -> None:
     manager = ctx.bot.blocklist
 
     try:
@@ -20,7 +20,7 @@ async def run_botowner_blocklist_remove(ctx : Context, target_id : int) -> None:
         raise
 
     if not target_type:
-        await send_bad_argument(ctx, subtitle = f"`{target_id}` is not blocklisted.")
+        await send_bad_argument(ctx, subtitle=f"`{target_id}` is not blocklisted.")
         return
 
     try:
@@ -31,6 +31,6 @@ async def run_botowner_blocklist_remove(ctx : Context, target_id : int) -> None:
     entry = Block(target_id, target_type, target)
     await ctx.format_send(
         MessageType.success,
-        title    = f"unblocklisted {entry.summary}",
-        mentions = AllowedMentions.none(),
+        title=f"unblocklisted {entry.summary}",
+        mentions=AllowedMentions.none(),
     )

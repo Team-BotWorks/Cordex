@@ -9,7 +9,7 @@ from core.moderation import ActionType
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_moderation_ban_add(interaction : Interaction, target : Member) -> None:
+async def run_moderation_ban_add(interaction: Interaction, target: Member) -> None:
     """
     Ban a member from the server.
 

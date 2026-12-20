@@ -9,7 +9,7 @@ from core.moderation import ActionType
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_moderation_timeout_add(interaction : Interaction, target : Member) -> None:
+async def run_moderation_timeout_add(interaction: Interaction, target: Member) -> None:
     """
     Add a member to timeout.
 

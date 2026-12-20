@@ -20,12 +20,12 @@ class _DateReversalError(ValueError):
     pass
 
 
-def _parse_date(date : str) -> datetime | None:
+def _parse_date(date: str) -> datetime | None:
     for date_format in ("%m/%d/%Y", "%m/%d/%y", "%m/%d"):
         try:
-            parsed_dt = datetime.strptime(date, date_format).replace(tzinfo = UTC)
+            parsed_dt = datetime.strptime(date, date_format).replace(tzinfo=UTC)
             if date_format == "%m/%d":
-                parsed_dt = parsed_dt.replace(year = datetime.now(UTC).year)
+                parsed_dt = parsed_dt.replace(year=datetime.now(UTC).year)
         except ValueError:
             continue
         else:
@@ -33,7 +33,7 @@ def _parse_date(date : str) -> datetime | None:
 
     for date_format in ("%d/%m/%Y", "%d/%m/%y", "%d/%m"):
         try:
-            datetime.strptime(date, date_format).replace(tzinfo = UTC)
+            datetime.strptime(date, date_format).replace(tzinfo=UTC)
         except ValueError:
             continue
         else:
@@ -43,15 +43,15 @@ def _parse_date(date : str) -> datetime | None:
 
 
 async def run_moderation_cases_query(
-    interaction : Interaction,
+    interaction: Interaction,
     *,
-    action_type : str              | None = None,
-    moderator   : Member           | None = None,
-    target      : User             | None = None,
-    channel     : GuildMessageable | None = None,
-    expired     : bool             | None = None,
-    before      : str              | None = None,
-    after       : str              | None = None,
+    action_type: str | None = None,
+    moderator: Member | None = None,
+    target: User | None = None,
+    channel: GuildMessageable | None = None,
+    expired: bool | None = None,
+    before: str | None = None,
+    after: str | None = None,
 ) -> None:
     """
     Query moderation cases with various filters.
@@ -80,10 +80,21 @@ async def run_moderation_cases_query(
         return
 
     if all(
-        case_filter is None for case_filter in
-        (action_type, moderator, target, channel, expired, before, after)
+        case_filter is None
+        for case_filter in (
+            action_type,
+            moderator,
+            target,
+            channel,
+            expired,
+            before,
+            after,
+        )
     ):
-        await send_bad_argument(interaction, subtitle = "At least one filter must be selected.")
+        await send_bad_argument(
+            interaction,
+            subtitle="At least one filter must be selected.",
+        )
         return
 
     if before:
@@ -92,14 +103,18 @@ async def run_moderation_cases_query(
         except _DateReversalError:
             await send_bad_argument(
                 interaction,
-                subtitle = {"before" : "Invalid date passed. A date must be of the form `MM/DD`, not `DD/MM`."},
+                subtitle={
+                    "before": "Invalid date passed. A date must be of the form `MM/DD`, not `DD/MM`.",
+                },
             )
             return
 
         if not before_datetime:
             await send_bad_argument(
                 interaction,
-                subtitle = {"before" : "Invalid date passed. A date must be of the form `MM/DD/YYYY`, `MM/DD/YY`, or `MM/DD`."},
+                subtitle={
+                    "before": "Invalid date passed. A date must be of the form `MM/DD/YYYY`, `MM/DD/YY`, or `MM/DD`.",
+                },
             )
             return
     else:
@@ -111,42 +126,60 @@ async def run_moderation_cases_query(
         except _DateReversalError:
             await send_bad_argument(
                 interaction,
-                subtitle = {"after" : "Invalid date passed. A date must be of the form `MM/DD`, not `DD/MM`."},
+                subtitle={
+                    "after": "Invalid date passed. A date must be of the form `MM/DD`, not `DD/MM`.",
+                },
             )
             return
 
         if not after_datetime:
             await send_bad_argument(
                 interaction,
-                subtitle = {"after" : "Invalid date passed. A date must be of the form `MM/DD/YYYY`, `MM/DD/YY`, or `MM/DD`."},
+                subtitle={
+                    "after": "Invalid date passed. A date must be of the form `MM/DD/YYYY`, `MM/DD/YY`, or `MM/DD`.",
+                },
             )
             return
     else:
         after_datetime = None
 
     parsed_action = ActionType(action_type) if action_type is not None else None
-    if channel is not None and parsed_action not in {ActionType.lockdown_add, ActionType.lockdown_remove, ActionType.purge}:
+    if channel is not None and parsed_action not in {
+        ActionType.lockdown_add,
+        ActionType.lockdown_remove,
+        ActionType.purge,
+    }:
         await send_bad_argument(
             interaction,
-            subtitle = {("action-type", "channel") : "`channel` cannot be passed if `action-type` is not 'Lockdown Add', 'Lockdown Remove', or 'Purge'."},
+            subtitle={
+                (
+                    "action-type",
+                    "channel",
+                ): "`channel` cannot be passed if `action-type` is not 'Lockdown Add', 'Lockdown Remove', or 'Purge'.",
+            },
         )
         return
 
     manager = interaction.client.cases(guild)
     try:
         cases = await manager.filter_by(
-            action_type  = parsed_action,
-            moderator_id = moderator.id if moderator else None,
-            target_id    = target.id    if target    else None,
-            channel_id   = channel.id   if channel   else None,
-            expired      = expired,
-            before       = before_datetime,
-            after        = after_datetime,
+            action_type=parsed_action,
+            moderator_id=moderator.id if moderator else None,
+            target_id=target.id if target else None,
+            channel_id=channel.id if channel else None,
+            expired=expired,
+            before=before_datetime,
+            after=after_datetime,
         )
     except ValueError:
         await send_bad_argument(
             interaction,
-            subtitle = {("before", "after") : "The `after` filter date must occur strictly before the `before` filter date."},
+            subtitle={
+                (
+                    "before",
+                    "after",
+                ): "The `after` filter date must occur strictly before the `before` filter date.",
+            },
         )
         return
 
@@ -155,16 +188,16 @@ async def run_moderation_cases_query(
             await format_send(
                 interaction,
                 MessageType.warning,
-                title    = "No cases found for this guild",
-                override = FormatOverride(prefix = False),
+                title="No cases found for this guild",
+                override=FormatOverride(prefix=False),
             )
             return
 
         await format_send(
             interaction,
             MessageType.warning,
-            title    = "No cases found matching this filter",
-            override = FormatOverride(prefix = False),
+            title="No cases found matching this filter",
+            override=FormatOverride(prefix=False),
         )
         return
 
@@ -172,15 +205,15 @@ async def run_moderation_cases_query(
         def __init__(self) -> None:
             super().__init__(
                 [build_case_section(case, manager) for case in cases],
-                title     = "# Cases Found",
-                footer    = Footer.from_name("Case"),
-                per_page  = 10,
-                color     = COLOR_GREY,
-                container = True,
+                title="# Cases Found",
+                footer=Footer.from_name("Case"),
+                per_page=10,
+                color=COLOR_GREY,
+                container=True,
             )
 
     await interaction.response.send_message(
-        view             = CasePaginator(),
-        ephemeral        = True,
-        allowed_mentions = AllowedMentions.none(),
+        view=CasePaginator(),
+        ephemeral=True,
+        allowed_mentions=AllowedMentions.none(),
     )

@@ -37,36 +37,36 @@ type ResetCandidate = tuple[str, str, bool]
 
 
 @final
-@dataclass(frozen = True, slots = True)
+@dataclass(frozen=True, slots=True)
 class ResetHandler:
-    candidates : Callable[[str], Sequence[ResetCandidate]]
-    apply      : Callable[[Interaction, set[str]], Awaitable[None]]
-    refresh    : Callable[[], None]
+    candidates: Callable[[str], Sequence[ResetCandidate]]
+    apply: Callable[[Interaction, set[str]], Awaitable[None]]
+    refresh: Callable[[], None]
 
 
 async def _confirm_reset(
-    interaction : Interaction,
-    view        : NamedPaginator,
-    handler     : ResetHandler,
-    keys        : set[str],
-    target      : str,
+    interaction: Interaction,
+    view: NamedPaginator,
+    handler: ResetHandler,
+    keys: set[str],
+    target: str,
 ) -> None:
-    async def accept(confirmation_interaction : Interaction) -> None:
+    async def accept(confirmation_interaction: Interaction) -> None:
         await confirmation_interaction.response.defer()
 
         try:
             await handler.apply(confirmation_interaction, keys)
         except Exception:
-            await send_bad_operation(confirmation_interaction, title = f"reset {target}")
+            await send_bad_operation(confirmation_interaction, title=f"reset {target}")
             raise
         finally:
             handler.refresh()
             if view.message:
-                await view.message.edit(view = view)
+                await view.message.edit(view=view)
 
         await confirmation_interaction.delete_original_response()
 
-    async def deny(confirmation_interaction : Interaction) -> None:
+    async def deny(confirmation_interaction: Interaction) -> None:
         await confirmation_interaction.response.defer()
         await confirmation_interaction.delete_original_response()
 
@@ -74,18 +74,18 @@ async def _confirm_reset(
         TextDisplay(
             format_message(
                 MessageType.warning,
-                title    =  "Warning",
-                subtitle = f"This will reset {target} to {"its" if len(keys) == 1 else "their"} default state. This cannot be undone!",
-                override = FormatOverride(prefix = False),
+                title="Warning",
+                subtitle=f"This will reset {target} to {'its' if len(keys) == 1 else 'their'} default state. This cannot be undone!",
+                override=FormatOverride(prefix=False),
             ),
         ),
-        acceptance_label = "Reset",
-        denial_label     = "Cancel",
-        on_acceptance    = accept,
-        on_denial        = deny,
+        acceptance_label="Reset",
+        denial_label="Cancel",
+        on_acceptance=accept,
+        on_denial=deny,
     )
 
-    await interaction.response.send_message(view = confirmation, ephemeral = True)
+    await interaction.response.send_message(view=confirmation, ephemeral=True)
     confirmation.message = await interaction.original_response()
 
 
@@ -93,56 +93,67 @@ async def _confirm_reset(
 class _ResetModal(Modal):
     def __init__(
         self,
-        view       : NamedPaginator,
-        handler    : ResetHandler,
-        category   : str,
-        candidates : Sequence[ResetCandidate],
+        view: NamedPaginator,
+        handler: ResetHandler,
+        category: str,
+        candidates: Sequence[ResetCandidate],
     ) -> None:
-        super().__init__(title = f"Reset {category}")
-        self.view     = view
-        self.handler  = handler
+        super().__init__(title=f"Reset {category}")
+        self.view = view
+        self.handler = handler
         self.category = category
 
-        self._options = {key : label for key, label, configured in candidates if configured}
+        self._options = {
+            key: label for key, label, configured in candidates if configured
+        }
 
-        options = [SelectOption(label = label, value = key) for key, label in self._options.items()]
+        options = [
+            SelectOption(label=label, value=key) for key, label in self._options.items()
+        ]
         if len(options) > 1:
             options.append(
                 SelectOption(
-                    label       = f"All {category} Settings",
-                    value       =  "all",
-                    description = f"Reset every configured {category.lower()} setting at once.",
+                    label=f"All {category} Settings",
+                    value="all",
+                    description=f"Reset every configured {category.lower()} setting at once.",
                 ),
             )
 
-        self._selection = Select[Self](placeholder = "Select what to reset...", options = options)
-        self.selection  = Label[Self](
-            text        =  "Setting",
-            description = f"Choose which {category.lower()} setting to reset to its default.",
-            component   = self._selection,
+        self._selection = Select[Self](
+            placeholder="Select what to reset...",
+            options=options,
+        )
+        self.selection = Label[Self](
+            text="Setting",
+            description=f"Choose which {category.lower()} setting to reset to its default.",
+            component=self._selection,
         )
 
         self.add_item(self.selection)
 
     @override
-    async def on_submit(self, interaction : Interaction) -> None:
+    async def on_submit(self, interaction: Interaction) -> None:
         choice = self._selection.values[0]
 
-        keys   = set(self._options) if choice == "all" else {choice}
-        target = f"all {self.category.lower()} settings" if choice == "all" else self._options[choice].lower()
+        keys = set(self._options) if choice == "all" else {choice}
+        target = (
+            f"all {self.category.lower()} settings"
+            if choice == "all"
+            else self._options[choice].lower()
+        )
 
         await _confirm_reset(interaction, self.view, self.handler, keys, target)
 
 
 @final
 class ResetButton(Button[NamedPaginator]):
-    def __init__(self, category : str, handler : ResetHandler) -> None:
-        super().__init__(label = "Reset", style = ButtonStyle.red)
+    def __init__(self, category: str, handler: ResetHandler) -> None:
+        super().__init__(label="Reset", style=ButtonStyle.red)
         self.category = category
-        self.handler  = handler
+        self.handler = handler
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         if not self.view:
             return
 
@@ -150,10 +161,19 @@ class ResetButton(Button[NamedPaginator]):
 
         if len(candidates) == 1:
             key, label, _ = candidates[0]
-            await _confirm_reset(interaction, self.view, self.handler, {key}, label.lower())
+            await _confirm_reset(
+                interaction,
+                self.view,
+                self.handler,
+                {key},
+                label.lower(),
+            )
             return
 
-        await interaction.response.send_modal(_ResetModal(self.view, self.handler, self.category, candidates))
+        await interaction.response.send_modal(
+            _ResetModal(self.view, self.handler, self.category, candidates),
+        )
+
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Biography Stuff
@@ -571,26 +591,30 @@ BLOCKED_PATTERN = regex_compile(
     + ")(?:s|es|ed|er|ers|ing|y|ty)?$",
 )
 MENTION_PATTERN = regex_compile(r"@(?:everyone|here)|<(?:@[!&]?|#)\d+>", IGNORECASE)
-LINK_PATTERN    = regex_compile(
+LINK_PATTERN = regex_compile(
     r"https?://|www\.|discord\.gg|discord(?:app)?\.com/invite"
     r"|\b[a-z0-9-]+\.(?:com|net|org|io|gg|xyz|co|me|ly|tv)\b",
     IGNORECASE,
 )
-WORD_PATTERN    = regex_compile(r"[^\W_]+")
-REPEAT_PATTERN  = regex_compile(r"(.)\1{2,}")
-LEET_TABLE      = str.maketrans("013457@$", "oieastas")
+WORD_PATTERN = regex_compile(r"[^\W_]+")
+REPEAT_PATTERN = regex_compile(r"(.)\1{2,}")
+LEET_TABLE = str.maketrans("013457@$", "oieastas")
 
 
-def _normalize_words(text : str) -> list[str]:
+def _normalize_words(text: str) -> list[str]:
     decomposed = unicode_normalize("NFKD", text)
-    cleaned    = "".join(
-        character for character in decomposed
+    cleaned = "".join(
+        character
+        for character in decomposed
         if not unicode_combining(character) and unicode_category(character) != "Cf"
     )
-    words      = cast("list[str]", WORD_PATTERN.findall(cleaned.casefold().translate(LEET_TABLE)))
+    words = cast(
+        "list[str]",
+        WORD_PATTERN.findall(cleaned.casefold().translate(LEET_TABLE)),
+    )
 
-    merged : list[str] = []
-    run    : list[str] = []
+    merged: list[str] = []
+    run: list[str] = []
 
     for word in words:
         if len(word) == 1:
@@ -609,7 +633,7 @@ def _normalize_words(text : str) -> list[str]:
     return [REPEAT_PATTERN.sub(r"\1", word) for word in merged]
 
 
-def find_violation(text : str) -> str | None:
+def find_violation(text: str) -> str | None:
     if MENTION_PATTERN.search(text):
         return "Biographies cannot contain mentions."
 

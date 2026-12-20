@@ -43,12 +43,12 @@ from core.responses import FormatOverride, MessageType, PunctuationOverride, for
 from core.state import is_restrictable, is_restriction_required
 from core.utilities import format_command
 
-COG_EMOJIS : dict[str, str] = {
-    "moderation" : MODERATION_EMOJI,
-    "server"     : EMOJI_EMOJI,
-    "role"       : MEMBERS_EMOJI,
-    "channel"    : TEXT_EMOJI,
-    "member"     : MEMBER_EMOJI,
+COG_EMOJIS: dict[str, str] = {
+    "moderation": MODERATION_EMOJI,
+    "server": EMOJI_EMOJI,
+    "role": MEMBERS_EMOJI,
+    "channel": TEXT_EMOJI,
+    "member": MEMBER_EMOJI,
 }
 
 type CommandList = list[AnnotatedCommand]
@@ -60,11 +60,14 @@ type CommandList = list[AnnotatedCommand]
 
 @dataclass
 class _State:
-    title    : str
-    commands : CommandList
+    title: str
+    commands: CommandList
 
 
-def _build_sections(interaction : Interaction, state : _State) -> list[str | Item[UnnamedPaginator]]:
+def _build_sections(
+    interaction: Interaction,
+    state: _State,
+) -> list[str | Item[UnnamedPaginator]]:
     commands = state.commands
     mentions = [format_command(command.qualified_name) for command in commands]
 
@@ -72,10 +75,16 @@ def _build_sections(interaction : Interaction, state : _State) -> list[str | Ite
     if not guild:
         return []
 
-    sections : list[str | Item[UnnamedPaginator]] = []
-    for i, (command, mention) in enumerate(zip(commands, mentions, strict = False), start = 1):
+    sections: list[str | Item[UnnamedPaginator]] = []
+    for i, (command, mention) in enumerate(
+        zip(commands, mentions, strict=False),
+        start=1,
+    ):
         requires_restriction = is_restriction_required(command)
-        is_restricted = interaction.client.get_command_restriction(guild, command.qualified_name) is not None
+        is_restricted = (
+            interaction.client.get_command_restriction(guild, command.qualified_name)
+            is not None
+        )
 
         status = ""
         if is_restricted:
@@ -88,32 +97,36 @@ def _build_sections(interaction : Interaction, state : _State) -> list[str | Ite
         sections.append(
             Section(
                 f"**{i}.** {status}{mention}\n"
-                f"-# {COG_EMOJI if requires_restriction else ""} {command.description or "*No description provided.*"}",
-                accessory = _ConfigButton(command, state),
+                f"-# {COG_EMOJI if requires_restriction else ''} {command.description or '*No description provided.*'}",
+                accessory=_ConfigButton(command, state),
             ),
         )
 
     return sections
 
 
-async def _refresh(interaction : Interaction, view : UnnamedPaginator, state : _State) -> None:
+async def _refresh(
+    interaction: Interaction,
+    view: UnnamedPaginator,
+    state: _State,
+) -> None:
     view.update_data(state.title, _build_sections(interaction, state))
-    await interaction.response.edit_message(view = view)
+    await interaction.response.edit_message(view=view)
 
 
 @final
 class _ConfigModal(Modal):
     def __init__(
         self,
-        command : AnnotatedCommand,
-        allowed : Sequence[Role | Member],
-        view    : UnnamedPaginator,
-        state   : _State,
+        command: AnnotatedCommand,
+        allowed: Sequence[Role | Member],
+        view: UnnamedPaginator,
+        state: _State,
     ) -> None:
-        super().__init__(title = f"Configuring /{command.qualified_name}")
+        super().__init__(title=f"Configuring /{command.qualified_name}")
         self._command = command
-        self._view    = view
-        self._state   = state
+        self._view = view
+        self._state = state
 
         configuration_required = is_restriction_required(command)
 
@@ -125,8 +138,8 @@ class _ConfigModal(Modal):
             mentions = "- @everyone"
 
         self.current_allowed = TextDisplay[Self](
-           f"**Currently allowed:**\n"
-           f"{mentions}\n"
+            f"**Currently allowed:**\n"
+            f"{mentions}\n"
             "\n"
             "Please note that the guild owner may *always* run commands.",
         )
@@ -136,56 +149,68 @@ class _ConfigModal(Modal):
             description += " Leave empty to allow everyone."
 
         self._allowed = MentionableSelect[Self](
-            placeholder    = "Enter up to 25 users/roles...",
-            min_values     = 1 if configuration_required else 0,
-            max_values     = 25,
-            default_values = allowed,
-            required       = configuration_required,
+            placeholder="Enter up to 25 users/roles...",
+            min_values=1 if configuration_required else 0,
+            max_values=25,
+            default_values=allowed,
+            required=configuration_required,
         )
-        self.allowed  = Label[Self](
-            text        = "Allowed",
-            description = description,
-            component   = self._allowed,
+        self.allowed = Label[Self](
+            text="Allowed",
+            description=description,
+            component=self._allowed,
         )
 
         self.add_items(self.current_allowed, self.allowed)
 
     @override
-    async def on_submit(self, interaction : Interaction) -> None:
-        allowed = [member for member in self._allowed.values if not isinstance(member, User)]
+    async def on_submit(self, interaction: Interaction) -> None:
+        allowed = [
+            member for member in self._allowed.values if not isinstance(member, User)
+        ]
 
         client = interaction.client
-        guild  = interaction.guild
+        guild = interaction.guild
         if not guild:
             return
 
         config = client.config(guild)
         quarantine_role = await config.get_moderation_quarantine_role()
         if quarantine_role in allowed:
-            await send_bad_argument(interaction, subtitle = "The quarantine role cannot be used as a command restriction.")
+            await send_bad_argument(
+                interaction,
+                subtitle="The quarantine role cannot be used as a command restriction.",
+            )
             return
 
-        blocklist = [blocklisted for blocklisted in await client.blocklist.get() if isinstance(blocklisted, User)]
+        blocklist = [
+            blocklisted
+            for blocklisted in await client.blocklist.get()
+            if isinstance(blocklisted, User)
+        ]
         if blocklisted_users_in_allowed := [
             allowed_member
             for allowed_member in allowed
-            for blocklisted    in blocklist
+            for blocklisted in blocklist
             if allowed_member.id == blocklisted.id
         ]:
             await send_bad_argument(
                 interaction,
-                subtitle = f"Blocklisted users cannot be used as command restrictions: {", ".join(blocklisted.mention for blocklisted in blocklisted_users_in_allowed)}",
+                subtitle=f"Blocklisted users cannot be used as command restrictions: {', '.join(blocklisted.mention for blocklisted in blocklisted_users_in_allowed)}",
             )
             return
 
         if guild.default_role in allowed:
-            await send_bad_argument(interaction, subtitle = "The @everyone role cannot be used as a command restriction.")
+            await send_bad_argument(
+                interaction,
+                subtitle="The @everyone role cannot be used as a command restriction.",
+            )
             return
 
         try:
             await config.set_command_allowed(self._command.qualified_name, allowed)
         except Exception:
-            await send_bad_operation(interaction, title = "configure command")
+            await send_bad_operation(interaction, title="configure command")
             raise
 
         await _refresh(interaction, self._view, self._state)
@@ -195,113 +220,128 @@ class _ConfigModal(Modal):
         if allowed:
             mentions = "\n".join(f"- {target.mention}" for target in allowed)
 
-            title    = f"set restrictions for {name}"
-            subtitle = (
-                "Allowed:\n"
-               f"{mentions}"
-            )
+            title = f"set restrictions for {name}"
+            subtitle = f"Allowed:\n{mentions}"
         else:
-            title    = f"removed restrictions for {name}"
+            title = f"removed restrictions for {name}"
             subtitle = None
 
         await format_send(
             interaction,
             MessageType.success,
-            title    = title,
-            subtitle = subtitle,
-            override = FormatOverride(punctuation = PunctuationOverride(subtitle = False)),
+            title=title,
+            subtitle=subtitle,
+            override=FormatOverride(punctuation=PunctuationOverride(subtitle=False)),
         )
 
 
 @final
 class _ConfigButton(Button[UnnamedPaginator]):
-    def __init__(self, command : AnnotatedCommand, state : _State) -> None:
-        super().__init__(emoji = PENCIL_EMOJI)
+    def __init__(self, command: AnnotatedCommand, state: _State) -> None:
+        super().__init__(emoji=PENCIL_EMOJI)
         self._command = command
-        self._state   = state
+        self._state = state
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         guild = interaction.guild
         if not guild or not self.view:
             return
 
-        allowed = await interaction.client.config(guild).get_command_allowed(self._command.qualified_name)
+        allowed = await interaction.client.config(guild).get_command_allowed(
+            self._command.qualified_name,
+        )
 
-        await interaction.response.send_modal(_ConfigModal(self._command, allowed, self.view, self._state))
+        await interaction.response.send_modal(
+            _ConfigModal(self._command, allowed, self.view, self._state),
+        )
 
 
 @final
 class _GroupConfigModal(Modal):
     def __init__(
         self,
-        group_name : str,
-        view       : UnnamedPaginator,
-        state      : _State,
+        group_name: str,
+        view: UnnamedPaginator,
+        state: _State,
     ) -> None:
-        super().__init__(title = f"Configuring {group_name}")
+        super().__init__(title=f"Configuring {group_name}")
         self._commands = list(state.commands)
-        self._view     = view
-        self._state    = state
+        self._view = view
+        self._state = state
 
-        self.note = TextDisplay[Self]("Please note that the guild owner may *always* run commands.")
+        self.note = TextDisplay[Self](
+            "Please note that the guild owner may *always* run commands.",
+        )
 
         self._allowed = MentionableSelect[Self](
-            placeholder = "Enter up to 25 users/roles...",
-            min_values  = 0,
-            max_values  = 25,
-            required    = False,
+            placeholder="Enter up to 25 users/roles...",
+            min_values=0,
+            max_values=25,
+            required=False,
         )
-        self.allowed  = Label[Self](
-            text        = "Allowed",
-            description = "The users/roles allowed to run these commands. Uses OR logic. Leave empty to allow everyone.",
-            component   = self._allowed,
+        self.allowed = Label[Self](
+            text="Allowed",
+            description="The users/roles allowed to run these commands. Uses OR logic. Leave empty to allow everyone.",
+            component=self._allowed,
         )
 
-        self._force = Checkbox[Self](default = True)
-        self.force  = Label[Self](
-            text        = "Force",
-            description = "Whether to overwrite commands that are already restricted.",
-            component   = self._force,
+        self._force = Checkbox[Self](default=True)
+        self.force = Label[Self](
+            text="Force",
+            description="Whether to overwrite commands that are already restricted.",
+            component=self._force,
         )
 
         self.add_items(self.note, self.allowed, self.force)
 
-        self._ignore : Checkbox[Self] | None = None
+        self._ignore: Checkbox[Self] | None = None
         if not all(is_restriction_required(command) for command in self._commands):
-            self._ignore = Checkbox[Self](default = True)
-            self.ignore  = Label[Self](
-                text        = "Ignore",
-                description = "Whether to ignore commands that do not require restriction.",
-                component   = self._ignore,
+            self._ignore = Checkbox[Self](default=True)
+            self.ignore = Label[Self](
+                text="Ignore",
+                description="Whether to ignore commands that do not require restriction.",
+                component=self._ignore,
             )
 
             self.add_item(self.ignore)
 
     @override
-    async def on_submit(self, interaction : Interaction) -> None:
-        allowed = [member for member in self._allowed.values if not isinstance(member, User)]
-        force   = self._force.value
-        ignore  = self._ignore.value if self._ignore is not None else False
+    async def on_submit(self, interaction: Interaction) -> None:
+        allowed = [
+            member for member in self._allowed.values if not isinstance(member, User)
+        ]
+        force = self._force.value
+        ignore = self._ignore.value if self._ignore is not None else False
 
         client = interaction.client
-        guild  = interaction.guild
+        guild = interaction.guild
         if not guild:
             return
 
         config = client.config(guild)
         quarantine_role = await config.get_moderation_quarantine_role()
         if quarantine_role in allowed:
-            await send_bad_argument(interaction, subtitle = "The quarantine role cannot be used as a command restriction.")
+            await send_bad_argument(
+                interaction,
+                subtitle="The quarantine role cannot be used as a command restriction.",
+            )
             return
 
         if guild.default_role in allowed:
-            await send_bad_argument(interaction, subtitle = "The @everyone role cannot be used as a command restriction.")
+            await send_bad_argument(
+                interaction,
+                subtitle="The @everyone role cannot be used as a command restriction.",
+            )
             return
 
-        affected : CommandList = []
+        affected: CommandList = []
         for command in self._commands:
-            if not force and client.get_command_restriction(guild, command.qualified_name) is not None:
+            if (
+                not force
+                and client.get_command_restriction(guild, command.qualified_name)
+                is not None
+            ):
                 continue
 
             if ignore and not is_restriction_required(command):
@@ -314,7 +354,7 @@ class _GroupConfigModal(Modal):
                 await config.set_command_allowed(command.qualified_name, allowed)
                 affected.append(command)
             except Exception:
-                await send_bad_operation(interaction, title = "configure group")
+                await send_bad_operation(interaction, title="configure group")
                 raise
 
         if affected:
@@ -325,62 +365,69 @@ class _GroupConfigModal(Modal):
         elif len(affected) == len(self._commands):
             subtitle = "Every command in this group was affected."
         else:
-            mentions = "\n".join(f"- {format_command(command.qualified_name)}" for command in affected)
-            subtitle = (
-                "Affected commands:\n"
-               f"{mentions}"
+            mentions = "\n".join(
+                f"- {format_command(command.qualified_name)}" for command in affected
             )
+            subtitle = f"Affected commands:\n{mentions}"
 
         await format_send(
             interaction,
             MessageType.success,
-            title    = "configured group",
-            subtitle = subtitle,
-            override = FormatOverride(punctuation = PunctuationOverride(subtitle = False)),
+            title="configured group",
+            subtitle=subtitle,
+            override=FormatOverride(punctuation=PunctuationOverride(subtitle=False)),
         )
 
 
 @final
 class _GroupConfigButton(Button[UnnamedPaginator]):
-    def __init__(self, group_name : str, state : _State) -> None:
-        super().__init__(emoji = PENCIL_EMOJI)
+    def __init__(self, group_name: str, state: _State) -> None:
+        super().__init__(emoji=PENCIL_EMOJI)
         self._group_name = group_name
-        self._state      = state
+        self._state = state
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         if not self.view:
             return
 
-        await interaction.response.send_modal(_GroupConfigModal(self._group_name, self.view, self._state))
+        await interaction.response.send_modal(
+            _GroupConfigModal(self._group_name, self.view, self._state),
+        )
 
 
 @final
 class _CategorySelect(Select[UnnamedPaginator]):
-    def __init__(self, bot : Cordex, commands : CommandList, state : _State) -> None:
+    def __init__(self, bot: Cordex, commands: CommandList, state: _State) -> None:
         self._commands = commands
-        self._state    = state
-        self._emojis : dict[str, str] = {}
+        self._state = state
+        self._emojis: dict[str, str] = {}
 
         options = [
             SelectOption(
-                label       = "All Commands",
-                value       = "all",
-                description = "All bot commands.",
-                emoji       = HORIZONTAL_SETTINGS,
-                default     = True,
+                label="All Commands",
+                value="all",
+                description="All bot commands.",
+                emoji=HORIZONTAL_SETTINGS,
+                default=True,
             ),
         ]
 
         for cog in bot.cogs.values():
-            if not isinstance(cog, GroupCog) or not isinstance(name := cog.__cog_group_name__, str):
+            if not isinstance(cog, GroupCog) or not isinstance(
+                name := cog.__cog_group_name__,
+                str,
+            ):
                 continue
 
             description = cog.__cog_group_description__
 
             # ⸻ Get the description and children.
 
-            children =  ", ".join(f"/{command.qualified_name.replace(name, "").strip()}" for command in cog.walk_app_commands())
+            children = ", ".join(
+                f"/{command.qualified_name.replace(name, '').strip()}"
+                for command in cog.walk_app_commands()
+            )
             subtitle = f"{description} Children: {children}"
 
             if len(subtitle) > 100:
@@ -396,49 +443,57 @@ class _CategorySelect(Select[UnnamedPaginator]):
 
             options.append(
                 SelectOption(
-                    label       = f"{name.title()} Commands",
-                    value       = name,
-                    description = subtitle,
-                    emoji       = emoji,
+                    label=f"{name.title()} Commands",
+                    value=name,
+                    description=subtitle,
+                    emoji=emoji,
                 ),
             )
 
-        super().__init__(placeholder = "Select a command category.", options = options)
+        super().__init__(placeholder="Select a command category.", options=options)
 
     @override
-    async def callback(self, interaction : Interaction) -> None:
+    async def callback(self, interaction: Interaction) -> None:
         value = self.values[0]
 
         # ⸻ Filter the title and commands based on the select input
 
         if value == "all":
-            filtered   = self._commands
+            filtered = self._commands
             group_name = None
-            title      = f"# {HORIZONTAL_SETTINGS} All Commands"
+            title = f"# {HORIZONTAL_SETTINGS} All Commands"
         else:
-            emoji  = self._emojis.get(value)
+            emoji = self._emojis.get(value)
             prefix = f"{emoji} " if emoji else ""
 
-            filtered   = [command for command in self._commands if command.qualified_name.startswith(value)]
+            filtered = [
+                command
+                for command in self._commands
+                if command.qualified_name.startswith(value)
+            ]
             group_name = f"{value.title()} Commands"
-            title      = f"# {prefix}{group_name}"
+            title = f"# {prefix}{group_name}"
 
         if not self.view:
             return
 
         for option in self.options:
-            option.default = (option.value == value)
+            option.default = option.value == value
 
-        self._state.title    = title
+        self._state.title = title
         self._state.commands = filtered
 
-        self.view.set_title_button(_GroupConfigButton(group_name, self._state) if group_name is not None else None)
+        self.view.set_title_button(
+            _GroupConfigButton(group_name, self._state)
+            if group_name is not None
+            else None,
+        )
         self.view.update_data(title, _build_sections(interaction, self._state))
 
-        await interaction.response.edit_message(view = self.view)
+        await interaction.response.edit_message(view=self.view)
 
 
-async def run_server_commands(interaction : Interaction) -> None:
+async def run_server_commands(interaction: Interaction) -> None:
     """
     Configure guild commands.
 
@@ -448,19 +503,19 @@ async def run_server_commands(interaction : Interaction) -> None:
         The interaction context to run the command with.
     """
     commands = [
-        command for command in interaction.client.tree.walk_commands()
-        if isinstance(command, Command) and
-        is_restrictable(command)
+        command
+        for command in interaction.client.tree.walk_commands()
+        if isinstance(command, Command) and is_restrictable(command)
     ]
-    commands.sort(key = lambda c : c.qualified_name)
+    commands.sort(key=lambda c: c.qualified_name)
 
     state = _State(f"# {HORIZONTAL_SETTINGS} All Commands", commands)
 
     view = UnnamedPaginator(
         _build_sections(interaction, state),
-        title     = state.title,
-        footer    = Footer.from_name("Command"),
-        container = True,
+        title=state.title,
+        footer=Footer.from_name("Command"),
+        container=True,
     )
     view.add_under(
         TextDisplay(
@@ -472,7 +527,7 @@ async def run_server_commands(interaction : Interaction) -> None:
     view.add_above(
         Container(
             TextDisplay(
-               f"# {COMMAND_EMOJI} Command Browser\n"
+                f"# {COMMAND_EMOJI} Command Browser\n"
                 "-# Select a category to view commands.",
             ),
             ActionRow(_CategorySelect(interaction.client, commands, state)),
@@ -480,5 +535,5 @@ async def run_server_commands(interaction : Interaction) -> None:
     )
 
     view.user = interaction.user
-    await interaction.response.send_message(view = view)
+    await interaction.response.send_message(view=view)
     view.message = await interaction.original_response()

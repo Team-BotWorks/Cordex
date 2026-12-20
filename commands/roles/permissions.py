@@ -16,9 +16,9 @@ type PermissionsFilter = Literal["Both", "Enabled", "Disabled"]
 
 
 async def run_role_permissions(
-    interaction : Interaction,
-    role        : Role,
-    perm_filter : PermissionsFilter = "Both",
+    interaction: Interaction,
+    role: Role,
+    perm_filter: PermissionsFilter = "Both",
 ) -> None:
     """
     List permissions for a selected role.
@@ -34,7 +34,7 @@ async def run_role_permissions(
     """
     await interaction.response.defer()
 
-    lines : list[str] = []
+    lines: list[str] = []
     for name, value in role.permissions:
         if perm_filter == "Enabled" and not value:
             continue
@@ -42,7 +42,7 @@ async def run_role_permissions(
         if perm_filter == "Disabled" and value:
             continue
 
-        lines.append(format_permission(name, value = value))
+        lines.append(format_permission(name, value=value))
 
     # ⸻ Mentions.
 
@@ -66,10 +66,10 @@ async def run_role_permissions(
             TextDisplay(f"### {filter_mention}{p}ermissions for {role_mention}"),
             Separator(),
             TextDisplay("\n".join(lines) if lines else "No permissions found."),
-            color = role.color if role.color.value else COLOR_GREY,
+            color=role.color if role.color.value else COLOR_GREY,
         )
 
     await interaction.followup.send(
-        view             = PermissionsView(),
-        allowed_mentions = AllowedMentions.none(),
+        view=PermissionsView(),
+        allowed_mentions=AllowedMentions.none(),
     )

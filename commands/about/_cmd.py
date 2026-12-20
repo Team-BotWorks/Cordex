@@ -13,7 +13,7 @@ from core.utilities import format_table
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-async def run_about(interaction : Interaction) -> None:
+async def run_about(interaction: Interaction) -> None:
     """
     View information about Cordex.
 
@@ -37,18 +37,18 @@ async def run_about(interaction : Interaction) -> None:
             TextDisplay(
                 format_table(
                     {
-                       f"Owner{s}"     : ", ".join(owner.name for owner in owners),
-                        "Bot Version"  : f"v{client.version}",
-                        "Guilds"       : len(client.guilds),
-                        "Unique Users" : len(client.users),
-                        "Commands"     : len(list(client.tree.walk_commands())),
-                        "Latency"      : f"{client.latency * 1000:.2f}",
-                        "Python"       : python_version(),
-                        "Discord.py"   : DISCORD_VERSION,
+                        f"Owner{s}": ", ".join(owner.name for owner in owners),
+                        "Bot Version": f"v{client.version}",
+                        "Guilds": len(client.guilds),
+                        "Unique Users": len(client.users),
+                        "Commands": len(list(client.tree.walk_commands())),
+                        "Latency": f"{client.latency * 1000:.2f}",
+                        "Python": python_version(),
+                        "Discord.py": DISCORD_VERSION,
                     },
                 ),
             ),
-            color = COLOR_BLUE,
+            color=COLOR_BLUE,
         )
 
-    await interaction.followup.send(view = AboutView())
+    await interaction.followup.send(view=AboutView())

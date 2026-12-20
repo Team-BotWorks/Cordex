@@ -17,12 +17,12 @@ from ._cmd import run_about
 class AboutCommand(Cog):
     @unrestrictable
     @command(
-        name        = "about",
-        description = "View information about me.",
+        name="about",
+        description="View information about me.",
     )
-    async def cmd_about(self, interaction : Interaction) -> None:
+    async def cmd_about(self, interaction: Interaction) -> None:
         await run_about(interaction)
 
 
-async def setup(bot : Cordex) -> None:
+async def setup(bot: Cordex) -> None:
     await bot.add_cog(AboutCommand())
