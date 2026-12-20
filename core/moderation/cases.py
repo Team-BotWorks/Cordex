@@ -265,11 +265,11 @@ class Case:
             await cordex.db.execute(
                 t"UPDATE Cases SET expired = 1, related_case_id = {related_case.id} WHERE id = {self.id}",
             )
-            await cordex.db.commit()
+        else:
+            await cordex.db.execute(
+                t"UPDATE Cases SET expired = 1 WHERE id = {self.id}",
+            )
 
-        await cordex.db.execute(
-            t"UPDATE Cases SET expired = 1 WHERE id = {self.id}",
-        )
         await cordex.db.commit()
 
     async def delete(self) -> None:
@@ -441,9 +441,10 @@ class CaseManager:
             return None
 
         try:
-            await self.bot.db.execute(
-                t"UPDATE Cases SET expired = 1, related_case_id = {new_case_id} WHERE guild_id = {guild_id} AND id = {related_case_id}",
-            )
+            if related_case_id is not None:
+                await self.bot.db.execute(
+                    t"UPDATE Cases SET expired = 1, related_case_id = {new_case_id} WHERE guild_id = {guild_id} AND id = {related_case_id}",
+                )
             await self.bot.db.commit()
         except Exception:
             self._log_failure("case database creation")
