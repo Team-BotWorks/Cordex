@@ -31,6 +31,7 @@ from discord.ext.commands import (
     when_mentioned_or,
 )
 from discord.ext.commands import Context as BaseContext
+from discord.utils import get as utils_get
 from openai import AsyncOpenAI
 
 from constants import DEVELOPER_IDS
@@ -119,6 +120,26 @@ class Cordex(BaseBot):
         if getattr(cog.__class__, "__unrestrictable__", False):
             for command in cog.walk_app_commands():
                 command.extras["unrestrictable"] = True
+
+    def get_message(self, message_id: int) -> Message | None:
+        """
+        Get a `Message` by it's ID from the cache.
+
+        Parameters
+        ----------
+        message_id : `int`
+            The message ID to get in the cache.
+
+        Returns
+        -------
+        `Message | None`
+            The message, if found, otherwise `None`.
+        """
+        return utils_get(self.cached_messages, id=message_id)
+
+    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+    # Cases
+    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     def cases(self, guild: Guild, /) -> CaseManager:
         """
