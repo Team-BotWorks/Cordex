@@ -24,7 +24,7 @@ else:
 
 @final
 class Route(BaseRoute):
-    """Represnts a Discord HTTP route."""
+    """Represents a Discord HTTP route."""
 
     def __init__(
         self,
