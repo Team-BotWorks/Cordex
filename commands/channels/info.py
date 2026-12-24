@@ -15,7 +15,7 @@ from discord.abc import GuildChannel
 from discord.utils import format_dt
 
 from bot import Interaction
-from bot.ui import Container, TextDisplay, View
+from bot.ui import Container, Text, View
 from constants import (
     ACTIVE_LOCKED_STAGE_EMOJI,
     ACTIVE_LOCKED_VOICE_EMOJI,
@@ -268,9 +268,9 @@ async def run_channel_info(
     @final
     class InfoView(View):
         container = Container[Self](
-            TextDisplay(header_text),
-            TextDisplay(format_table(info)),
-            *(TextDisplay[Self](section) for section in sections),
+            Text(header_text),
+            Text(format_table(info)),
+            *(Text[Self](section) for section in sections),
             color=COLOR_GREY,
         )
 

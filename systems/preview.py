@@ -13,7 +13,7 @@ from bot.ui import (
     MediaGallery,
     MediaGalleryItem,
     Separator,
-    TextDisplay,
+    Text,
     View,
 )
 
@@ -31,7 +31,7 @@ class _PreviewView(View):
     def __init__(self, message: Message, link: str, names: list[str]) -> None:
         super().__init__()
         container = Container[Self](
-            TextDisplay(f"{message.author.mention}: {link}"),
+            Text(f"{message.author.mention}: {link}"),
             Separator(),
         )
 

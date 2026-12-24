@@ -8,7 +8,7 @@ from bot import Cordex
 from bot.ui import (
     Container,
     Section,
-    TextDisplay,
+    Text,
     Thumbnail,
     View,
 )
@@ -49,7 +49,7 @@ class GuildRemoveLogging(Cog):
         @final
         class RemoveView(View):
             container = Container[Self](
-                TextDisplay(f"# Left Guild | {format_dt(utcnow(), 'F')}"),
+                Text(f"# Left Guild | {format_dt(utcnow(), 'F')}"),
                 color=COLOR_RED,
             )
 

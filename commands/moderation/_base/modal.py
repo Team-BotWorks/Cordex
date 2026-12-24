@@ -1,9 +1,11 @@
 # ruff: file-ignore[private-member-access]
 
+from collections.abc import Callable
 from contextlib import suppress
-from typing import Self, final, override
+from operator import eq, ge, gt, le, lt
+from typing import Literal, Self, final, override
 
-from discord import Guild, Member, User
+from discord import Guild, Member, Role, User
 
 from bot import Interaction
 from bot.types import GuildMessageable, GuildMessageableChannel
@@ -16,7 +18,7 @@ from bot.ui import (
     Label,
     Modal,
     Separator,
-    TextDisplay,
+    Text,
     TextInput,
     View,
     button,
@@ -48,8 +50,6 @@ from core.responses import (
 )
 from core.utilities import format_table
 
-from .utilities import hierarchy
-
 type Targetable = User | Member | GuildMessageable
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -71,6 +71,32 @@ PERSON_TYPES = {
     ActionType.timeout_add,
     ActionType.timeout_remove,
 }
+
+
+def _hierarchy(
+    actor: Member,
+    comparison: Literal[">", "<", "==", ">=", "<="],
+    target: Member,
+    /,
+) -> bool:
+    if actor == target:
+        return comparison in {"==", ">=", "<="}
+
+    if actor == actor.guild.owner:
+        return comparison in {">", ">="}
+
+    if target == target.guild.owner:
+        return comparison in {"<", "<="}
+
+    operators: dict[str, Callable[[Role, Role], bool]] = {
+        ">": gt,
+        "<": lt,
+        "=": eq,
+        ">=": ge,
+        "<=": le,
+    }
+
+    return operators[comparison](actor.top_role, target.top_role)
 
 
 @final
@@ -132,7 +158,7 @@ class _ModerationModal(Modal):
         items: list[Item[Self]] = []
 
         if action_type == ActionType.purge:
-            self.text = TextDisplay[Self](
+            self.text = Text[Self](
                 f"{WARNING_EMOJI} **Use `Amount` alone, `Amount` + `Target`, or `Amount` + `Target` + `Force`.**\n"
                 "## Cases\n"
                 "### `Force = False (Default)`\n"
@@ -572,7 +598,7 @@ class _ModerationModal(Modal):
 
         subtitle = f"{purge_line}{format_table(table)}"
 
-        footer = ("\n-#").join(notes)
+        footer = "\n-#".join(notes)
 
         if all(statuses):
             title = f"The {self.name} was successful."
@@ -585,19 +611,17 @@ class _ModerationModal(Modal):
             msg_type = MessageType.error
 
         result_view = View()
-        result_view.add_item(
-            TextDisplay(
-                format_message(
-                    msg_type,
-                    title=title,
-                    subtitle=subtitle,
-                    footer=footer,
-                    override=FormatOverride(
-                        prefix=False,
-                        punctuation=PunctuationOverride(
-                            title=False,
-                            footer=False,
-                        ),
+        result_view.add_text(
+            format_message(
+                msg_type,
+                title=title,
+                subtitle=subtitle,
+                footer=footer,
+                override=FormatOverride(
+                    prefix=False,
+                    punctuation=PunctuationOverride(
+                        title=False,
+                        footer=False,
                     ),
                 ),
             ),
@@ -690,7 +714,7 @@ class _ModerationModal(Modal):
             def __init__(self) -> None:
                 super().__init__()
                 self.add_items(
-                    TextDisplay(summary),
+                    Text(summary),
                     Separator(),
                     EditOrExecuteRow(),
                 )
@@ -734,10 +758,10 @@ async def send_moderation_modal(
             )
             return
 
-        if not hierarchy(user, ">", check_target):
+        if not _hierarchy(user, ">", check_target):
             relation = (
                 "equal to you"
-                if hierarchy(user, "==", check_target)
+                if _hierarchy(user, "==", check_target)
                 else "higher than you"
             )
             await send_bad_argument(

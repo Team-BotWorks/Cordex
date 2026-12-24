@@ -8,7 +8,7 @@ from bot import Cordex
 from bot.ui import (
     Container,
     Section,
-    TextDisplay,
+    Text,
     Thumbnail,
     View,
 )
@@ -49,7 +49,7 @@ class GuildJoinLogging(Cog):
         @final
         class JoinView(View):
             container = Container[Self](
-                TextDisplay(f"# Joined Guild | {format_dt(utcnow(), 'F')}"),
+                Text(f"# Joined Guild | {format_dt(utcnow(), 'F')}"),
                 color=COLOR_GREEN,
             )
 

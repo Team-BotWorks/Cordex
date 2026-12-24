@@ -4,7 +4,7 @@ from typing import Self, final
 from discord import __version__ as DISCORD_VERSION  # ruff: ignore[lowercase-imported-as-non-lowercase]
 
 from bot import Interaction
-from bot.ui import Container, Separator, TextDisplay, View
+from bot.ui import Container, Separator, Text, View
 from constants import COLOR_BLUE
 from core.utilities import format_table
 
@@ -32,9 +32,9 @@ async def run_about(interaction: Interaction) -> None:
     @final
     class AboutView(View):
         container = Container[Self](
-            TextDisplay("# About Me,"),
+            Text("# About Me,"),
             Separator(),
-            TextDisplay(
+            Text(
                 format_table(
                     {
                         f"Owner{s}": ", ".join(owner.name for owner in owners),

@@ -21,7 +21,7 @@ from discord.ext.commands import (
 from discord.utils import format_dt, utcnow
 
 from bot import Context, ContextOrInteraction, Cordex, Interaction
-from bot.ui import Container, Separator, TextDisplay, View
+from bot.ui import Container, Separator, Text, View
 from constants import (
     BOT_ERRORS_LOG_CHANNEL_ID,
     BOTWORKS_MENTION,
@@ -86,7 +86,7 @@ class ErrorLogger(Cog):
         view = View()
 
         container = Container[view](
-            TextDisplay(
+            Text(
                 f"# {title}\n{BOTWORKS_MENTION}, an unexpected exception has occurred.",
             ),
             color=COLOR_RED,
@@ -95,7 +95,7 @@ class ErrorLogger(Cog):
         if error:
             container.add_items(
                 Separator(),
-                TextDisplay(
+                Text(
                     f"## Error\n{codeblock(error)}",
                 ),
             )
@@ -111,7 +111,7 @@ class ErrorLogger(Cog):
 
             container.add_items(
                 Separator(),
-                TextDisplay(
+                Text(
                     f"## User\n{table}",
                 ),
             )
@@ -126,7 +126,7 @@ class ErrorLogger(Cog):
 
             container.add_items(
                 Separator(),
-                TextDisplay(
+                Text(
                     f"## Guild\n{table}",
                 ),
             )
@@ -151,7 +151,7 @@ class ErrorLogger(Cog):
 
                 container.add_items(
                     Separator(),
-                    TextDisplay(
+                    Text(
                         f"## Command\n{table}",
                     ),
                 )
@@ -160,14 +160,14 @@ class ErrorLogger(Cog):
 
                 container.add_items(
                     Separator(),
-                    TextDisplay(
+                    Text(
                         f"## Command\n{table}",
                     ),
                 )
 
         container.add_items(
             Separator(),
-            TextDisplay(f"{format_dt(utcnow())} | {format_dt(utcnow(), 'R')}"),
+            Text(f"{format_dt(utcnow())} | {format_dt(utcnow(), 'R')}"),
         )
 
         view.add_item(container)

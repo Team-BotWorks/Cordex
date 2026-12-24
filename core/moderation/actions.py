@@ -8,7 +8,7 @@ from discord import Enum, Forbidden, Guild, HTTPException, Message
 from discord.utils import escape_markdown, format_dt, utcnow
 
 from bot import Cordex, log
-from bot.ui import Collapsible, CollapsibleItem, Separator, TextDisplay, View
+from bot.ui import Collapsible, CollapsibleItem, Separator, Text, View
 from constants import COLOR_BLACK, COLOR_GREY, COLOR_ORANGE, COLOR_YELLOW, WARNING_EMOJI
 from core.paginator import Footer, UnnamedPaginator
 from core.utilities import format_table
@@ -245,11 +245,11 @@ class Actions:
 
         view = View()
         view.add_items(
-            TextDisplay[view](
+            Text[view](
                 f"{title}\n-# You were moderated at {format_dt(utcnow())}!\n",
             ),
             Separator[view](),
-            TextDisplay[view](
+            Text[view](
                 f"{moderation_table}\n\n{undone_at}",
             ),
         )
@@ -340,7 +340,7 @@ class Actions:
         entries: list[Collapsible[UnnamedPaginator]] = [
             Collapsible[UnnamedPaginator](
                 CollapsibleItem[UnnamedPaginator](
-                    TextDisplay[UnnamedPaginator](
+                    Text[UnnamedPaginator](
                         f"**{channel.mention} | {case.moderator.mention}**\n"
                         f"*{escape_markdown(case.reason)}*\n"
                         f"-# Locked down at {format_dt(case.created_at, 'F')}, {format_dt(case.created_at, 'R')}.",
@@ -483,7 +483,7 @@ class Actions:
             *[
                 Collapsible[UnnamedPaginator](
                     CollapsibleItem[UnnamedPaginator](
-                        TextDisplay[UnnamedPaginator](
+                        Text[UnnamedPaginator](
                             f"**{case.target.mention if case.target else 'Unknown Member'} | {case.moderator.mention}**\n"
                             f"*{escape_markdown(case.reason or 'No reason provided')}*\n"
                             f"-# Banned at {format_dt(case.created_at, 'F')}, {format_dt(case.created_at, 'R')}.",
@@ -498,7 +498,7 @@ class Actions:
             *[
                 Collapsible[UnnamedPaginator](
                     CollapsibleItem[UnnamedPaginator](
-                        TextDisplay[UnnamedPaginator](
+                        Text[UnnamedPaginator](
                             f"**{entry.user.mention if entry.user else 'Unknown Member'} | Unknown Moderator**\n"
                             f"*{escape_markdown(entry.reason or 'No reason provided')}*\n"
                             "-# Banned at Unknown Time.",
@@ -683,7 +683,7 @@ class Actions:
         entries: list[Collapsible[UnnamedPaginator]] = [
             Collapsible[UnnamedPaginator](
                 CollapsibleItem[UnnamedPaginator](
-                    TextDisplay[UnnamedPaginator](
+                    Text[UnnamedPaginator](
                         f"**{case.target.mention if case.target else 'Unknown Member'} | {case.moderator.mention}**\n"
                         f"*{escape_markdown(case.reason)}*\n"
                         f"-# Quarantined at {format_dt(case.created_at, 'F')}, {format_dt(case.created_at, 'R')}.",
@@ -845,7 +845,7 @@ class Actions:
             *[
                 Collapsible[UnnamedPaginator](
                     CollapsibleItem[UnnamedPaginator](
-                        TextDisplay[UnnamedPaginator](
+                        Text[UnnamedPaginator](
                             f"**{case.target.mention if case.target else 'Unknown Member'} | {case.moderator.mention}**\n"
                             f"*{escape_markdown(case.reason or 'No reason provided')}*\n"
                             f"-# Timed out at {format_dt(case.created_at, 'F')}, {format_dt(case.created_at, 'R')}.",
@@ -860,7 +860,7 @@ class Actions:
             *[
                 Collapsible[UnnamedPaginator](
                     CollapsibleItem[UnnamedPaginator](
-                        TextDisplay[UnnamedPaginator](
+                        Text[UnnamedPaginator](
                             f"**{member.mention} | Unknown Moderator**\n"
                             "*No reason provided*\n"
                             f"-# Timed out until {f'{format_dt(member.timed_out_until, "F")}, {format_dt(member.timed_out_until, "R")}' if member.timed_out_until else 'Unknown Time'}.",

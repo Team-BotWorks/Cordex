@@ -2,7 +2,7 @@
 # pyright: reportIncompatibleMethodOverride = false
 from collections.abc import Awaitable, Callable, Iterable
 from contextlib import suppress
-from typing import TYPE_CHECKING, Self, final, override
+from typing import TYPE_CHECKING, Never, Self, final, override
 from warnings import warn
 
 from discord import (
@@ -54,7 +54,7 @@ from discord.ui import OverflowMenu as Overflow
 from discord.ui import OverflowMenuActionItem as OverflowAction
 from discord.ui import OverflowMenuGroup as OverflowGroup
 from discord.ui import Separator as BaseSeparator
-from discord.ui import TextDisplay as BaseTextDisplay
+from discord.ui import TextDisplay as BaseText
 from discord.ui import TextInput as BaseTextInput
 from discord.ui import View as SimpleView
 from discord.ui import action_item as overflow_action
@@ -127,13 +127,27 @@ class View(BaseView):
         super().__init__(timeout=timeout)
         self.append_items(children)
 
+    @classmethod
+    @override
+    def from_message(
+        cls,
+        message: Message,
+        /,
+        *,
+        timeout: float | None = 600,
+    ) -> View:
+        view = View(timeout=timeout)
+        for item in BaseView.from_message(message).children:
+            view.add_item(item)
+
+        return view
+
     @override
     async def interaction_check(self, _interaction: "Interaction") -> bool:
         return True
 
     def add_text(self, text: str, /) -> Self:
-        self.add_item(TextDisplay(text))
-        return self
+        return self.add_item(Text(text))
 
     def add_items(self, *items: Item[View | Self]) -> Self:
         if len(items) == 1:
@@ -149,10 +163,7 @@ class View(BaseView):
         return self
 
     def append_items(self, items: Iterable[Item[View | Self]], /) -> Self:
-        for item in items:
-            self.add_item(item)
-
-        return self
+        return self.add_items(*items)
 
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -170,13 +181,35 @@ class InteractiveView(View):
         self.message: Message | None = None
         self.user: User | Member | None = None
 
+    @classmethod
+    @override
+    def from_message(
+        cls,
+        message: Message,
+        /,
+        *,
+        timeout: float | None = 600,
+    ) -> InteractiveView:
+        view = InteractiveView(timeout=timeout)
+        for item in BaseView.from_message(message).children:
+            view.add_item(item)
+
+        return view
+
     async def _expire(self) -> None:
         for item in self.walk_children():
             if isinstance(item, Button):
                 if item.style == ButtonStyle.url:
                     continue
                 item.disabled = True
-            if isinstance(item, Select):
+            if isinstance(item, OverflowAction):
+                if item.style == OverflowActionStyle.url:
+                    continue
+                item.disabled = True
+            if isinstance(
+                item,
+                Select | UserSelect | RoleSelect | MentionableSelect | ChannelSelect,
+            ):
                 item.disabled = True
 
         if self.message:
@@ -275,6 +308,17 @@ class Confirmation(InteractiveView):
         self.append_items(children)
         self.add_item(self.choice_row)
 
+    @classmethod
+    @override
+    def from_message(
+        cls,
+        message: Message,
+        /,
+        *,
+        timeout: float | None = None,
+    ) -> Never:
+        raise NotImplementedError  # ⸻ from_message does not fit the usecase of Confirmation.
+
     async def on_choice(self) -> None:
         await self._expire()
 
@@ -318,8 +362,7 @@ class Modal(BaseModal):
         `Self`
             The modal.
         """
-        self.add_item(TextDisplay(text))
-        return self
+        return self.add_item(Text(text))
 
     def add_items(self, *items: Item[Self]) -> Self:
         """
@@ -362,18 +405,15 @@ class Modal(BaseModal):
         `Self`
             The modal.
         """
-        for item in items:
-            self.add_item(item)
-
-        return self
+        return self.add_items(*items)
 
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-# TextDisplay
+# Text
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
 
-class TextDisplay[V: View | Modal](BaseTextDisplay[V]):
+class Text[V: View | Modal](BaseText[V]):
     def __init__(self, content: str, /) -> None:
         super().__init__(content)
 
@@ -401,8 +441,7 @@ class Container[V: View](BaseContainer[V]):
         self.accent_color: Color | None = value
 
     def add_text(self, text: str, /) -> Self:
-        self.add_item(TextDisplay(text))
-        return self
+        return self.add_item(Text(text))
 
     def add_items(self, *items: Item[V]) -> Self:
         if len(items) == 1:
@@ -418,10 +457,7 @@ class Container[V: View](BaseContainer[V]):
         return self
 
     def append_items(self, items: Iterable[Item[V]], /) -> Self:
-        for item in items:
-            self.add_item(item)
-
-        return self
+        return self.add_items(*items)
 
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻

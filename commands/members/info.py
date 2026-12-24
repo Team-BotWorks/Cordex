@@ -9,7 +9,7 @@ from bot.ui import (
     MediaGallery,
     MediaGalleryItem,
     Section,
-    TextDisplay,
+    Text,
     Thumbnail,
     View,
 )
@@ -150,7 +150,7 @@ async def run_member_info(
     @final
     class InfoView(View):
         container = Container[Self](
-            TextDisplay(
+            Text(
                 f"### {target.mention} {f'| {BIG_BOT_EMOJI} ' if target.bot else ''}| {target.id}",
             ),
             color=target.color if target.color.value else COLOR_GREY,

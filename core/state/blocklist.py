@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Literal, Self, cast, final, overload
 from discord import Forbidden, Guild, Member, NotFound, User
 from discord.utils import escape_markdown, escape_mentions
 
-from bot.ui import Collapsible, CollapsibleItem, TextDisplay
+from bot.ui import Collapsible, CollapsibleItem, Text
 from constants import COLOR_BLACK
 
 if TYPE_CHECKING:
@@ -271,7 +271,7 @@ class BlocklistManager:
         items: list[Collapsible[UnnamedPaginator]] = [
             Collapsible[UnnamedPaginator](
                 CollapsibleItem[UnnamedPaginator](
-                    TextDisplay[UnnamedPaginator](
+                    Text[UnnamedPaginator](
                         f"{f'<@{entry.target_id}>' if kind == 'user' else f'**{entry.label}**'}"
                         f"{'' if target else ' (unavailable)'}",
                     ),

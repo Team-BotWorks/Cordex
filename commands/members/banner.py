@@ -3,7 +3,7 @@ from typing import Self, final
 from discord import AllowedMentions, Member
 
 from bot import Interaction
-from bot.ui import Container, MediaGallery, MediaGalleryItem, TextDisplay, View
+from bot.ui import Container, MediaGallery, MediaGalleryItem, Text, View
 from constants import COLOR_GREY
 from core.exceptions import send_bad_argument
 
@@ -68,8 +68,8 @@ async def run_member_banner(
     @final
     class BannerView(View):
         container = Container[Self](
-            TextDisplay(f"### {mention} Banner"),
-            TextDisplay(f"View {name} banner [here]({banner.url})."),
+            Text(f"### {mention} Banner"),
+            Text(f"View {name} banner [here]({banner.url})."),
             MediaGallery(MediaGalleryItem(banner.url)),
             color=target.color if target.color.value else COLOR_GREY,
         )

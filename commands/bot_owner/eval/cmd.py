@@ -125,7 +125,7 @@ async def run_botowner_eval(ctx: Context, body: str) -> None:
         "Section": ui.Section,
         "Separator": ui.Separator,
         "ActionRow": ui.ActionRow,
-        "TextDisplay": ui.TextDisplay,
+        "Text": ui.Text,
         "Thumbnail": ui.Thumbnail,
         "MediaGallery": ui.MediaGallery,
         "File": ui.File,

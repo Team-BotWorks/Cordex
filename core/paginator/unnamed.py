@@ -20,7 +20,7 @@ from bot.ui import (
     Modal,
     Section,
     Separator,
-    TextDisplay,
+    Text,
     TextInput,
     button,
 )
@@ -302,7 +302,7 @@ class UnnamedPaginator(InteractiveView):
     container : `bool = False`
         Whether the paginator should be in a Container.
     force : `bool = False`
-        Whether multiple strings passed into data will be concatenated with newlines instead of `TextDisplay`s.
+        Whether multiple strings passed into data will be concatenated with newlines instead of `Text`s.
     timeout : `int | None = 600`
         The amount of seconds to pass before timing out, disabling all buttons and selects. If None, the paginator will never time out.
 
@@ -521,7 +521,7 @@ class UnnamedPaginator(InteractiveView):
 
         if self._force:
             page_items = [
-                TextDisplay(item) if isinstance(item, str) else item
+                Text(item) if isinstance(item, str) else item
                 for item in self.pages[self.current_page]
             ]
         else:
@@ -532,19 +532,19 @@ class UnnamedPaginator(InteractiveView):
                     accumulated.append(item)
                 else:
                     if accumulated:
-                        page_items.append(TextDisplay("\n".join(accumulated)))
+                        page_items.append(Text("\n".join(accumulated)))
                         accumulated.clear()
                     page_items.append(item)
 
             if accumulated:
-                page_items.append(TextDisplay("\n".join(accumulated)))
+                page_items.append(Text("\n".join(accumulated)))
 
         title_button = self._title_button
 
         title_item: Item[Self | UnnamedPaginator] = (
             Section(self._title, accessory=title_button)
             if title_button is not None
-            else TextDisplay(self._title)
+            else Text(self._title)
         )
 
         show_footer = self._footer is not None
@@ -559,7 +559,7 @@ class UnnamedPaginator(InteractiveView):
 
         if show_footer and footer_text is not None:
             items.append(Separator())
-            items.append(TextDisplay(footer_text))
+            items.append(Text(footer_text))
 
         if self._page_row:
             self._page_row._update()

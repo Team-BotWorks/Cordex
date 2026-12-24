@@ -15,7 +15,7 @@ from bot.ui import (
     Container,
     InteractiveView,
     Section,
-    TextDisplay,
+    Text,
     Thumbnail,
     button,
 )
@@ -113,7 +113,7 @@ async def run_role_info(interaction: Interaction, role: Role) -> None:
         def __init__(self) -> None:
             super().__init__()
             container = Container[Self](
-                TextDisplay(f"### {mention} | {role.id}"),
+                Text(f"### {mention} | {role.id}"),
                 color=role.color if role.color.value else COLOR_GREY,
             )
 

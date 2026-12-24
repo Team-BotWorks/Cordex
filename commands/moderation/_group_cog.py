@@ -106,11 +106,11 @@ class ModerationCommands(
     )
 
     @override
-    async def cog_app_command_error(
+    async def cog_app_command_error(  # pyright: ignore[reportIncompatibleMethodOverride]
         self,
         interaction: Interaction,
         error: AppCommandError,
-    ) -> None:  # pyright: ignore[reportIncompatibleMethodOverride]
+    ) -> None:
         if isinstance(error, UnconfiguredQuarantine):
             await send_bad_operation(
                 interaction,

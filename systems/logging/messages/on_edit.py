@@ -15,7 +15,7 @@ from bot.ui import (
     File,
     Section,
     Separator,
-    TextDisplay,
+    Text,
     View,
 )
 from constants import COLOR_GREY
@@ -82,7 +82,7 @@ class MessageEditLogging(Cog):
         @final
         class EditView(View):
             container = Container[Self](
-                TextDisplay(
+                Text(
                     f"# Message Edited | {format_dt(after.edited_at or utcnow(), style='F')}",
                 ),
                 Section[Self](
@@ -104,7 +104,7 @@ class MessageEditLogging(Cog):
             if after_attachments:
                 container.add_items(
                     Separator(),
-                    TextDisplay(
+                    Text(
                         f"### Attachments\n{attachments_display(after_attachments)}",
                     ),
                 )

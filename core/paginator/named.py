@@ -17,7 +17,7 @@ from bot.ui import (
     Select,
     SelectOption,
     Separator,
-    TextDisplay,
+    Text,
 )
 from core.exceptions import DependentParameterError, send_bad_operation
 
@@ -91,7 +91,7 @@ class NamedPaginator(InteractiveView):
     container : `bool = False`
         Whether the paginator should be in a Container.
     force : `bool = False`
-        Whether multiple strings passed into data will be concatenated with newlines instead of TextDisplays.
+        Whether multiple strings passed into data will be concatenated with newlines instead of Texts.
     timeout : `int | None = 600`
         The amount of seconds to pass before timing out, disabling all buttons and selects. If `None`, the paginator will never time out.
 
@@ -252,8 +252,7 @@ class NamedPaginator(InteractiveView):
 
         if self._force:
             page_items = [
-                TextDisplay(item) if isinstance(item, str) else item
-                for item in page.content
+                Text(item) if isinstance(item, str) else item for item in page.content
             ]
         else:
             accumulated: list[str] = []
@@ -263,12 +262,12 @@ class NamedPaginator(InteractiveView):
                     accumulated.append(item)
                 else:
                     if accumulated:
-                        page_items.append(TextDisplay("\n".join(accumulated)))
+                        page_items.append(Text("\n".join(accumulated)))
                         accumulated.clear()
                     page_items.append(item)
 
             if accumulated:
-                page_items.append(TextDisplay("\n".join(accumulated)))
+                page_items.append(Text("\n".join(accumulated)))
 
         items: _ItemsList = [*self._over_items, *page_items, Separator()]
 

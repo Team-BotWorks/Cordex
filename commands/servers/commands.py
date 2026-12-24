@@ -22,7 +22,7 @@ from bot.ui import (
     Section,
     Select,
     SelectOption,
-    TextDisplay,
+    Text,
 )
 from constants import (
     ACCEPTED_EMOJI,
@@ -137,7 +137,7 @@ class _ConfigModal(Modal):
         else:
             mentions = "- @everyone"
 
-        self.current_allowed = TextDisplay[Self](
+        self.current_allowed = Text[Self](
             f"**Currently allowed:**\n"
             f"{mentions}\n"
             "\n"
@@ -270,7 +270,7 @@ class _GroupConfigModal(Modal):
         self._view = view
         self._state = state
 
-        self.note = TextDisplay[Self](
+        self.note = Text[Self](
             "Please note that the guild owner may *always* run commands.",
         )
 
@@ -518,7 +518,7 @@ async def run_server_commands(interaction: Interaction) -> None:
         container=True,
     )
     view.add_under(
-        TextDisplay(
+        Text(
             f"-# {COG_EMOJI} **Denotes a command that requires restriction.**\n"
             f"-# {WARNING_EMOJI} **Denotes a command that requires restriction, but does not have any set.**\n"
             f"-# {ACCEPTED_EMOJI} **Denotes a command that has restrictions set.**",
@@ -526,7 +526,7 @@ async def run_server_commands(interaction: Interaction) -> None:
     )
     view.add_above(
         Container(
-            TextDisplay(
+            Text(
                 f"# {COMMAND_EMOJI} Command Browser\n"
                 "-# Select a category to view commands.",
             ),

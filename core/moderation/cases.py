@@ -25,7 +25,7 @@ from bot.ui import (
     CollapsibleItem,
     Container,
     Section,
-    TextDisplay,
+    Text,
     Thumbnail,
     View,
 )
@@ -185,7 +185,7 @@ class Case:
             The built view.
         """
         view = View()
-        container = Container[View](TextDisplay(f"# {title} | #{self.id}"), color=color)
+        container = Container[View](Text(f"# {title} | #{self.id}"), color=color)
 
         if related_button is not None:
             container.add_item(
@@ -215,7 +215,7 @@ class Case:
             content = (
                 Section[View](user_info, accessory=Thumbnail[View](avatar.url))
                 if avatar
-                else TextDisplay[View](user_info)
+                else Text[View](user_info)
             )
             collapsible.add_item(
                 CollapsibleItem[View](content, label=heading, expanded=True),
@@ -240,7 +240,7 @@ class Case:
         if details:
             collapsible.add_item(
                 CollapsibleItem[View](
-                    TextDisplay(format_table(details)),
+                    Text(format_table(details)),
                     label="Details",
                     expanded=True,
                 ),
@@ -248,7 +248,7 @@ class Case:
 
         collapsible.add_item(
             CollapsibleItem[View](
-                TextDisplay(self.reason),
+                Text(self.reason),
                 label="Reason",
                 expanded=True,
             ),
@@ -256,7 +256,7 @@ class Case:
 
         container.add_items(
             collapsible,
-            TextDisplay(
+            Text(
                 f"-# Occurred at {format_dt(self.created_at, 'F')}, {format_dt(self.created_at, 'R')}",
             ),
         )

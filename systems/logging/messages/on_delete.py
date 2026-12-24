@@ -8,7 +8,7 @@ from discord.utils import format_dt, utcnow
 
 from bot import Cordex
 from bot.types import GuildMessageable
-from bot.ui import Container, File, Separator, TextDisplay, View
+from bot.ui import Container, File, Separator, Text, View
 from constants import COLOR_RED
 from core.utilities import format_table, is_bot_owner
 
@@ -53,8 +53,8 @@ class MessageDeleteLogging(Cog):
         @final
         class DeleteView(View):
             container = Container[Self](
-                TextDisplay(f"# Message Deleted | {format_dt(utcnow(), 'F')}"),
-                TextDisplay(
+                Text(f"# Message Deleted | {format_dt(utcnow(), 'F')}"),
+                Text(
                     format_table(
                         {
                             "Author": f"{author.mention} | {author.id}",
@@ -68,14 +68,14 @@ class MessageDeleteLogging(Cog):
             if attachments:
                 container.add_items(
                     Separator(),
-                    TextDisplay(
+                    Text(
                         f"### Attachments\n{attachments_display(attachments)}",
                     ),
                 )
 
             container.add_items(
                 Separator(),
-                TextDisplay(
+                Text(
                     "### Content\n"
                     f"{clean_and_truncate(content or '[No content, likely an embed or attachment]')}",
                 ),

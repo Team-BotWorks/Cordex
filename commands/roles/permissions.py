@@ -3,7 +3,7 @@ from typing import Literal, Self, final
 from discord import AllowedMentions, Role
 
 from bot import Interaction
-from bot.ui import Container, Separator, TextDisplay, View
+from bot.ui import Container, Separator, Text, View
 from constants import COLOR_GREY
 
 from ._base import format_permission
@@ -63,9 +63,9 @@ async def run_role_permissions(
     @final
     class PermissionsView(View):
         container = Container[Self](
-            TextDisplay(f"### {filter_mention}{p}ermissions for {role_mention}"),
+            Text(f"### {filter_mention}{p}ermissions for {role_mention}"),
             Separator(),
-            TextDisplay("\n".join(lines) if lines else "No permissions found."),
+            Text("\n".join(lines) if lines else "No permissions found."),
             color=role.color if role.color.value else COLOR_GREY,
         )
 

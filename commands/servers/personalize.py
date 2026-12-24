@@ -21,7 +21,7 @@ from bot.ui import (
     Section,
     Select,
     SelectOption,
-    TextDisplay,
+    Text,
     TextInput,
     TextStyle,
 )
@@ -561,9 +561,9 @@ class _PersonalizationView(NamedPaginator):
                 description="Personalize my display name style's font, effect, and colors.",
                 content=[
                     Section("# Name Style", accessory=self.style_reset_button),
-                    TextDisplay("**Font**"),
+                    Text("**Font**"),
                     ActionRow(self.font_select),
-                    TextDisplay("**Effect**"),
+                    Text("**Effect**"),
                     ActionRow(self.effect_select),
                     Section(txt_colors, accessory=self.color_button),
                 ],

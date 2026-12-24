@@ -19,7 +19,7 @@ from bot.ui import (
     Modal,
     Select,
     SelectOption,
-    TextDisplay,
+    Text,
 )
 from core.exceptions import send_bad_operation
 from core.paginator import NamedPaginator
@@ -71,7 +71,7 @@ async def _confirm_reset(
         await confirmation_interaction.delete_original_response()
 
     confirmation = Confirmation(
-        TextDisplay(
+        Text(
             format_message(
                 MessageType.warning,
                 title="Warning",

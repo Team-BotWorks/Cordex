@@ -15,7 +15,7 @@ from bot.ui import (
     Modal,
     RoleSelect,
     Section,
-    TextDisplay,
+    Text,
 )
 from constants import (
     ACCEPTED_EMOJI,
@@ -304,7 +304,7 @@ class _ModerationQuarantineEnforceModal(Modal, title="Quarantine Enforce"):
         if not view.guild.me or not view.guild.me.guild_permissions.manage_roles:
             missing.append("`Manage Roles`")
 
-        self.warning = TextDisplay[Self](
+        self.warning = Text[Self](
             f"**{WARNING_EMOJI} Warning,**\n"
             "I lack the following permissions:\n"
             f"{'\n'.join(f'- {permission}' for permission in missing)}\n"
@@ -620,9 +620,9 @@ class _ConfigurationView(NamedPaginator):
                 description="Manage message edit and delete logging as well as message link previews.",
                 content=[
                     Section("# Messages", accessory=self.messages_reset_button),
-                    TextDisplay(txt_edit),
+                    Text(txt_edit),
                     ActionRow(self.edit_select),
-                    TextDisplay(txt_delete),
+                    Text(txt_delete),
                     ActionRow(self.delete_select),
                     Section(txt_preview, accessory=self.preview_button),
                 ],
@@ -633,7 +633,7 @@ class _ConfigurationView(NamedPaginator):
                 description="Manage moderation logging and the quarantine role.",
                 content=[
                     Section("# Moderation", accessory=self.moderation_reset_button),
-                    TextDisplay(txt_logging),
+                    Text(txt_logging),
                     ActionRow(self.logging_select),
                     Section(txt_quarantine, accessory=self.quarantine_enforce_button),
                     ActionRow(self.quarantine_select),

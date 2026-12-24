@@ -9,7 +9,7 @@ from bot.ui import (
     MediaGallery,
     MediaGalleryItem,
     Section,
-    TextDisplay,
+    Text,
     Thumbnail,
     View,
 )
@@ -124,7 +124,7 @@ async def run_server_info(interaction: Interaction) -> None:
     @final
     class InfoView(View):
         container = Container[Self](
-            TextDisplay(
+            Text(
                 f"### {guild.name} {f'| {server_type_emoji} ' if server_type_emoji else ''}| {guild.id}",
             ),
             color=owner.color if owner.color.value else COLOR_GREY,
