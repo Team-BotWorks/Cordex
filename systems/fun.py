@@ -1,15 +1,13 @@
 from asyncio import sleep
 from datetime import UTC, date, datetime
-from secrets import choice, randbelow
+from secrets import choice
 from typing import final, override
 
 from discord import CustomActivity, Member, Message, User
-from discord.app_commands import Command
 from discord.ext.commands import Cog
 from discord.ext.tasks import loop
 
-from bot import Cordex, Interaction
-from core.responses import FormatOverride, MessageType, PunctuationOverride, format_send
+from bot import Cordex
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Fun
@@ -68,16 +66,22 @@ class Fun(Cog):
 
         holidays = {
             (2, 14): "Happy Valentine's Day!",
-            (6, 9): f"Happy birthday to me! Today, I am {age} years old.",
+            (
+                6,
+                9,
+            ): f"Happy birthday to me! Today, I am {age} year{'' if age == 1 else 's'} old.",
             (7, 4): "Happy 4th of July!",
             (10, 31): "Happy Halloween!",
             (11, thanksgiving_day): "Happy Thanksgiving!",
-            (12, 25): "Happy Holidays!",
             (12, 31): "Happy New Year's Eve!",
             (1, 1): "Happy New Year!",
         }
 
-        target_text = holidays.get((today.month, today.day))
+        # ⸻ Specific days win; the rest of December falls back to the holiday season
+        target_text = holidays.get(
+            (today.month, today.day),
+            "Happy Holidays!" if today.month == 12 else None,
+        )
         activity = self.bot.activity
         activity_text = (
             (activity.name or activity.state)
@@ -85,68 +89,20 @@ class Fun(Cog):
             else None
         )
 
+        # ⸻ change_presence() doesn't update bot.activity, so store it ourselves.
+        # This also keeps the status when the bot has to log in again.
         if target_text is not None:
             if activity_text != target_text:
-                await self.bot.change_presence(activity=CustomActivity(target_text))
+                new_activity = CustomActivity(target_text)
+                await self.bot.change_presence(activity=new_activity)
+                self.bot.activity = new_activity
         elif activity is not None:
             await self.bot.change_presence(activity=None)
+            self.bot.activity = None
 
     @_loop_fun.before_loop
     async def _beforeloop_fun(self) -> None:
         await self.bot.wait_until_ready()
-
-    @Cog.listener("on_interaction")
-    async def _listener_fun_command(self, interaction: Interaction) -> None:
-        user = interaction.user
-        command = interaction.command
-        if not command:
-            return
-
-        if not isinstance(command, Command):
-            return
-
-        if command.qualified_name.startswith("moderation"):
-            return
-
-        if user in self.rejected_members:
-            name, count = self.rejected_members[user]
-
-            if command.qualified_name == name:
-                count += 1
-                self.rejected_members[user] = name, count
-
-                if count == 2:
-                    await format_send(
-                        interaction,
-                        MessageType.error,
-                        title="run command",
-                        subtitle="Mmm mmm. 🙂‍↔️",
-                        footer="Hehe. Okay okay, run the command again",
-                        override=FormatOverride(
-                            punctuation=PunctuationOverride(subtitle=False),
-                        ),
-                    )
-                elif count == 3:
-                    await format_send(
-                        interaction,
-                        MessageType.error,
-                        title="run command",
-                        subtitle="Nuh uh!",
-                        footer="Alright I'm done. Bye!",
-                    )
-                    del self.rejected_members[user]
-                return
-
-        if user not in self.rejected_members and randbelow(1000) == 0:
-            self.rejected_members[user] = (command.qualified_name, 1)
-            await format_send(
-                interaction,
-                MessageType.error,
-                title="run command",
-                subtitle="No",
-                footer="I'm just kidding! Run the command again",
-            )
-            return
 
     @Cog.listener("on_message")
     async def _listener_fun_message(self, message: Message) -> None:
@@ -163,7 +119,7 @@ class Fun(Cog):
         greeted_by_mention = self.bot.user in message.mentions
 
         if greeted_by_reply or greeted_by_mention:
-            words = [word.strip(".,!?\"'") for word in message.content.split()]
+            words = [word.strip(".,!?\"'") for word in message.content.lower().split()]
             greetings = any(trigger in words for trigger in GREETINGS)
             if greetings:
                 async with message.channel.typing():
