@@ -20,10 +20,12 @@ from constants import (
     COLOR_GREY,
     DEVELOPER_EMOJI,
     EMPLOYEE_EMOJI,
+    FINESTPERFECTIONISM_ID,
     MODERATION_EMOJI,
     OWNER_EMOJI,
     PARTNER_EMOJI,
     PET_CORDEX_EMOJI,
+    WARNING_EMOJI,
 )
 from core.utilities import codeblock, format_table, is_bot_owner
 
@@ -100,6 +102,9 @@ async def run_member_info(
                 else None,
                 f"- {BOOSTER_EMOJI} This user is a **Server Booster**."
                 if target.premium_since is not None
+                else None,
+                f"- {WARNING_EMOJI} This user has a high risk for **homosexual behavior**."
+                if target.id == FINESTPERFECTIONISM_ID
                 else None,
             ],
         ),
