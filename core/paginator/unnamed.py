@@ -134,7 +134,7 @@ class _PageRow(ActionRow["UnnamedPaginator"]):
     async def btn_first(
         self,
         interaction: Interaction,
-        _button: Button[UnnamedPaginator],
+        _button: Button[Self],
     ) -> None:
         await self.paginator._turn(interaction, 0)
 
@@ -142,7 +142,7 @@ class _PageRow(ActionRow["UnnamedPaginator"]):
     async def btn_backward(
         self,
         interaction: Interaction,
-        _button: Button[UnnamedPaginator],
+        _button: Button[Self],
     ) -> None:
         await self.paginator._turn(interaction, self.paginator.current_page - 1)
 
@@ -150,7 +150,7 @@ class _PageRow(ActionRow["UnnamedPaginator"]):
     async def btn_page(
         self,
         interaction: Interaction,
-        _button: Button[UnnamedPaginator],
+        _button: Button[Self],
     ) -> None:
         await interaction.response.send_modal(_PageJumpModal(self.paginator))
 
@@ -158,7 +158,7 @@ class _PageRow(ActionRow["UnnamedPaginator"]):
     async def btn_forward(
         self,
         interaction: Interaction,
-        _button: Button[UnnamedPaginator],
+        _button: Button[Self],
     ) -> None:
         await self.paginator._turn(interaction, self.paginator.current_page + 1)
 
@@ -166,7 +166,7 @@ class _PageRow(ActionRow["UnnamedPaginator"]):
     async def btn_last(
         self,
         interaction: Interaction,
-        _button: Button[UnnamedPaginator],
+        _button: Button[Self],
     ) -> None:
         await self.paginator._turn(interaction, len(self.paginator.pages) - 1)
 

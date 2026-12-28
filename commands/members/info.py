@@ -103,7 +103,7 @@ async def run_member_info(
                 f"- {BOOSTER_EMOJI} This user is a **Server Booster**."
                 if target.premium_since is not None
                 else None,
-                f"- {WARNING_EMOJI} This user has a high risk for **homosexual behavior**."
+                f"- {WARNING_EMOJI} This user is at high risk for **homosexual behavior**."
                 if target.id == FINESTPERFECTIONISM_ID
                 else None,
             ],

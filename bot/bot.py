@@ -31,6 +31,7 @@ from discord.ext.commands import (
     when_mentioned_or,
 )
 from discord.ext.commands import Context as BaseContext
+from discord.types.interactions import Interaction as InteractionPayload
 from discord.utils import get as utils_get
 from openai import AsyncOpenAI
 
@@ -46,7 +47,7 @@ from core.state import (
 if TYPE_CHECKING:
     from core.moderation import CaseManager
 
-from .context import Context, Tree
+from .context import Context, Interaction, Tree
 from .types import Route
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -63,7 +64,7 @@ log = get_logger("Cordex")
 
 
 @final
-class Cordex(BaseBot):
+class Cordex(BaseBot["Interaction"]):
     """The main bot class."""
 
     def __init__(self) -> None:
@@ -256,17 +257,37 @@ class Cordex(BaseBot):
         return biography
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-    # Custom Context
+    # Custom Context & Interaction
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
     @override
     async def get_context[ContextT: BaseContext[Cordex]](
         self,
-        origin: Message | BaseInteraction,
+        origin: Message | Interaction,
         *,
-        cls: type[ContextT] | None = None,
+        cls: type[ContextT] = Context,
     ) -> ContextT | Context:
-        return await super().get_context(origin, cls=cls or Context)
+        return await super().get_context(origin, cls=cls)
+
+    @overload
+    def get_interaction(self, data: InteractionPayload) -> Interaction: ...
+
+    @overload
+    def get_interaction[InteractionT: BaseInteraction[Cordex]](
+        self,
+        data: InteractionPayload,
+        *,
+        cls: type[InteractionT],
+    ) -> InteractionT: ...
+
+    @override
+    def get_interaction[OtherInteractionT: BaseInteraction[Cordex]](
+        self,
+        data: InteractionPayload,
+        *,
+        cls: type[OtherInteractionT | Interaction] = Interaction,
+    ) -> OtherInteractionT | Interaction:
+        return super().get_interaction(data, cls=cls)
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # Startup

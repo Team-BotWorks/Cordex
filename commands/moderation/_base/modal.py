@@ -666,7 +666,7 @@ class _ModerationModal(Modal):
             async def btn_edit(
                 self,
                 interaction: Interaction,
-                _button: Button[ModerationView],
+                _button: Button[Self],
             ) -> None:
                 if not self.view:
                     return
@@ -685,7 +685,7 @@ class _ModerationModal(Modal):
             async def btn_execute(
                 self,
                 interaction: Interaction,
-                _button: Button[ModerationView],
+                _button: Button[Self],
             ) -> None:
                 moderator = interaction.user
 

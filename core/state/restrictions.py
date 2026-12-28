@@ -1,9 +1,12 @@
 from dataclasses import dataclass
 from typing import overload
 
-from discord import Member
+from discord import Client, Member
+from discord import Interaction as BaseInteraction
 from discord.app_commands import Command, Group
 from discord.ext.commands import Cog, GroupCog
+
+type _BaseInteraction = BaseInteraction[Client]
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Restriction State
@@ -56,10 +59,10 @@ class Restriction:
 
 
 @overload
-def unrestrictable[GroupT: Group | Cog, **P, T](
-    target: Command[GroupT, P, T],
+def unrestrictable[GroupT: Group | Cog, **P, T, InteractionT: _BaseInteraction](
+    target: Command[GroupT, P, T, InteractionT],
     /,
-) -> Command[GroupT, P, T]: ...
+) -> Command[GroupT, P, T, InteractionT]: ...
 
 
 @overload
@@ -71,7 +74,8 @@ def unrestrictable[
     CogT: type[GroupCog],
     **P,
     T,
-](target: Command[GroupT, P, T] | CogT, /) -> Command[GroupT, P, T] | CogT:
+    InteractionT: _BaseInteraction,
+](target: Command[GroupT, P, T, InteractionT] | CogT, /) -> Command[GroupT, P, T, InteractionT] | CogT:
     """
     Mark a command or group of commands as unrestrictable.
 
@@ -96,8 +100,8 @@ def unrestrictable[
     return target
 
 
-def is_restrictable[GroupT: Group | Cog, **P, T](
-    command: Command[GroupT, P, T],
+def is_restrictable[GroupT: Group | Cog, **P, T, InteractionT: _BaseInteraction](
+    command: Command[GroupT, P, T, InteractionT],
     /,
 ) -> bool:
     """
@@ -123,10 +127,10 @@ def is_restrictable[GroupT: Group | Cog, **P, T](
 
 
 @overload
-def requires_restriction[GroupT: Group | Cog, **P, T](
-    target: Command[GroupT, P, T],
+def requires_restriction[GroupT: Group | Cog, **P, T, InteractionT: _BaseInteraction](
+    target: Command[GroupT, P, T, InteractionT],
     /,
-) -> Command[GroupT, P, T]: ...
+) -> Command[GroupT, P, T, InteractionT]: ...
 
 
 @overload
@@ -138,7 +142,8 @@ def requires_restriction[
     CogT: type[GroupCog],
     **P,
     T,
-](target: Command[GroupT, P, T] | CogT, /) -> Command[GroupT, P, T] | CogT:
+    InteractionT: _BaseInteraction,
+](target: Command[GroupT, P, T, InteractionT] | CogT, /) -> Command[GroupT, P, T, InteractionT] | CogT:
     """
     Mark a command or group of commands as requiring restriction.
 
@@ -163,8 +168,8 @@ def requires_restriction[
     return target
 
 
-def is_restriction_required[GroupT: Group | Cog, **P, T](
-    command: Command[GroupT, P, T],
+def is_restriction_required[GroupT: Group | Cog, **P, T, InteractionT: _BaseInteraction](
+    command: Command[GroupT, P, T, InteractionT],
     /,
 ) -> bool:
     """

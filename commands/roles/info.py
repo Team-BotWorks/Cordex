@@ -104,7 +104,7 @@ async def run_role_info(interaction: Interaction, role: Role) -> None:
         async def btn_viewmembers(
             self,
             interaction: Interaction,
-            _button: Button[InfoView],
+            _button: Button[Self],
         ) -> None:
             await run_role_members(interaction, role, ephemeral=True)
 

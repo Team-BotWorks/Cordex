@@ -249,9 +249,9 @@ class Context(BaseContext["Cordex"]):
         return await self.send_file(directory, file_content=source, file_name=filename)
 
 
-class Tree(CommandTree):
+class Tree(CommandTree["Cordex", "Interaction"]):
     @override
-    async def interaction_check(self, interaction: Interaction) -> bool:  # pyright: ignore[reportIncompatibleMethodOverride]
+    async def interaction_check(self, interaction: Interaction) -> bool:
         command = interaction.command
         client = interaction.client
         blocklist = client.blocklist
@@ -315,5 +315,8 @@ class Tree(CommandTree):
         return False
 
 
-Interaction = BaseInteraction["Cordex"]
+class Interaction(BaseInteraction["Cordex"]):
+    pass
+
+
 ContextOrInteraction = Interaction | Context

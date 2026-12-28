@@ -1,7 +1,8 @@
 from string.templatelib import Template
 from typing import TYPE_CHECKING, Literal, cast, final, override
 
-from discord import StageChannel, TextChannel, Thread, VoiceChannel
+from discord import Client, StageChannel, TextChannel, Thread, VoiceChannel
+from discord import Interaction as BaseInteraction
 from discord.app_commands import Command, Group
 from discord.ext.commands import Cog
 from discord.http import Route as BaseRoute
@@ -63,7 +64,7 @@ NOT_PASSED = sentinel("NOT_PASSED")
 # AnnotatedCommand
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-AnnotatedCommand = Command[Group | Cog, ..., object]
+type AnnotatedCommand = Command[Group | Cog, ..., object, BaseInteraction[Client]]
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Guild Messagables
