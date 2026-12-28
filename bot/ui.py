@@ -23,8 +23,8 @@ from discord import (
     User,
 )
 from discord import OverflowMenuActionItemStyle as OverflowActionStyle
+from discord.ui import ActionRow as BaseActionRow
 from discord.ui import (
-    ActionRow,
     Button,
     ChannelSelect,
     Checkbox,
@@ -515,3 +515,14 @@ class Separator[V: View](BaseSeparator[V]):
 
     def __init__(self) -> None:
         super().__init__(visible=True, spacing=SeparatorSpacing.large)
+
+# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+# ActionRow
+# ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+
+
+class ActionRow[V: View](BaseActionRow[V, "Interaction"]):
+    """Represents a Discord action row."""
+
+    def __init__(self, *children: Item[V]) -> None:
+        super().__init__(*children)
