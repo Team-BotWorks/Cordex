@@ -75,7 +75,10 @@ def unrestrictable[
     **P,
     T,
     InteractionT: _BaseInteraction,
-](target: Command[GroupT, P, T, InteractionT] | CogT, /) -> Command[GroupT, P, T, InteractionT] | CogT:
+](
+    target: Command[GroupT, P, T, InteractionT] | CogT,
+    /,
+) -> Command[GroupT, P, T, InteractionT] | CogT:
     """
     Mark a command or group of commands as unrestrictable.
 
@@ -143,7 +146,10 @@ def requires_restriction[
     **P,
     T,
     InteractionT: _BaseInteraction,
-](target: Command[GroupT, P, T, InteractionT] | CogT, /) -> Command[GroupT, P, T, InteractionT] | CogT:
+](
+    target: Command[GroupT, P, T, InteractionT] | CogT,
+    /,
+) -> Command[GroupT, P, T, InteractionT] | CogT:
     """
     Mark a command or group of commands as requiring restriction.
 
@@ -168,7 +174,12 @@ def requires_restriction[
     return target
 
 
-def is_restriction_required[GroupT: Group | Cog, **P, T, InteractionT: _BaseInteraction](
+def is_restriction_required[
+    GroupT: Group | Cog,
+    **P,
+    T,
+    InteractionT: _BaseInteraction,
+](
     command: Command[GroupT, P, T, InteractionT],
     /,
 ) -> bool:

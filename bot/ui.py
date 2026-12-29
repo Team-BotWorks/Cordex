@@ -516,6 +516,7 @@ class Separator[V: View](BaseSeparator[V]):
     def __init__(self) -> None:
         super().__init__(visible=True, spacing=SeparatorSpacing.large)
 
+
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # ActionRow
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
