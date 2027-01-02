@@ -163,7 +163,10 @@ class View(BaseView):
         return self
 
     def append_items(self, items: Iterable[Item[View | Self]], /) -> Self:
-        return self.add_items(*items)
+        for item in items:
+            self.add_item(item)
+
+        return self
 
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -405,7 +408,10 @@ class Modal(BaseModal):
         `Self`
             The modal.
         """
-        return self.add_items(*items)
+        for item in items:
+            self.add_item(item)
+
+        return self
 
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
@@ -457,7 +463,10 @@ class Container[V: View](BaseContainer[V]):
         return self
 
     def append_items(self, items: Iterable[Item[V]], /) -> Self:
-        return self.add_items(*items)
+        for item in items:
+            self.add_item(item)
+
+        return self
 
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
