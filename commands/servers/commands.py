@@ -62,6 +62,17 @@ type CommandList = list[AnnotatedCommand]
 class _State:
     title: str
     commands: CommandList
+    group_name: str | None = None
+
+
+def _build_title(state: _State) -> Item[UnnamedPaginator]:
+    if state.group_name is None:
+        return Text(state.title)
+
+    return Section(
+        state.title,
+        accessory=_GroupConfigButton(state.group_name, state),
+    )
 
 
 def _build_sections(
@@ -110,7 +121,7 @@ async def _refresh(
     view: UnnamedPaginator,
     state: _State,
 ) -> None:
-    view.update_data(state.title, _build_sections(interaction, state))
+    view.update_data(_build_title(state), _build_sections(interaction, state))
     await interaction.response.edit_message(view=view)
 
 
@@ -482,13 +493,12 @@ class _CategorySelect(Select[UnnamedPaginator]):
 
         self._state.title = title
         self._state.commands = filtered
+        self._state.group_name = group_name
 
-        self.view.set_title_button(
-            _GroupConfigButton(group_name, self._state)
-            if group_name is not None
-            else None,
+        self.view.update_data(
+            _build_title(self._state),
+            _build_sections(interaction, self._state),
         )
-        self.view.update_data(title, _build_sections(interaction, self._state))
 
         await interaction.response.edit_message(view=self.view)
 
@@ -513,7 +523,7 @@ async def run_server_commands(interaction: Interaction) -> None:
 
     view = UnnamedPaginator(
         _build_sections(interaction, state),
-        title=state.title,
+        title=_build_title(state),
         footer=Footer.from_name("Command"),
         container=True,
     )

@@ -3,7 +3,6 @@
 
 from collections.abc import Sequence
 from typing import Self, final, override
-from warnings import warn
 
 from discord import Color
 
@@ -13,28 +12,22 @@ from bot.ui import (
     ActionRow,
     Button,
     ButtonStyle,
-    Container,
-    InteractiveView,
     Item,
     Label,
     Modal,
-    Section,
     Separator,
     Text,
     TextInput,
     button,
 )
-from core.exceptions import (
-    DependentParameterError,
-    send_bad_operation,
-    send_bad_request,
-)
+from core.exceptions import send_bad_request
 
-__all__ = ["UnnamedPaginator"]
+from ._base import BasePaginator
 
-type _ItemsList = list[Item[UnnamedPaginator]]
+__all__ = ["Footer", "UnnamedPaginator"]
+
+type _ItemsList = list[Item[BasePaginator]]
 type _ItemsOrStrList = Sequence[str | Item[UnnamedPaginator]]
-type _TitleButton = Button[UnnamedPaginator]
 
 # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 # Unnamed Paginator
@@ -96,7 +89,7 @@ class _PageRow(ActionRow["UnnamedPaginator"]):
         # ⸻ In both cases, the jump button is useless because you're either already on the desired page
         # or you can navigate to it in a single click (which is faster than using a modal anyways).
 
-        # ⸻ The first/last buttons are useless in this case because you they provide the same
+        # ⸻ The first/last buttons are useless in this case because they provide the same
         # effect as just using the previous/next buttons.
 
         if len(paginator.pages) == 2:
@@ -176,7 +169,7 @@ class Footer:
     """
     Represents the footer of an UnnamedPaginator.
 
-    Note that if `on_single_item` is `None`, the footer specified in `on_single_page` (if any) is ignored.
+    Note that if `on_single_item` is `None`, the footer specified in `on_single_page` (if any) is ignored for single items.
 
     Parameters
     ----------
@@ -185,12 +178,12 @@ class Footer:
         - `{smallest_page}` will be replaced with the smallest page number.
         - `{biggest_page}` will be replaced with the biggest page number.
         - `{count}` will be replaced with the length of the paginator data list.
-        - `{s}` will be either 's', or nothing if only one item is provided in the paginator data list, but only if `singularize` is `True`.
+        - `{s}` will be replaced with 's', or nothing if there is exactly one item and `singularize` is `True`.
 
     /
     *
     singularize : `bool = True`
-        Whether to remove the '{s}' placeholder on `footer` (if any) if only one item is provided in the paginator data list or not. Does nothing if `on_single_page` or `on_single_item` are used without placeholders.
+        Whether '{s}' is left empty when there is exactly one item.
     on_single_page : `str | None = "{count} Item{s}"`
         The footer to use when only a single page is present in the paginator.
     on_single_item : `str | None = None`
@@ -213,17 +206,10 @@ class Footer:
         on_single_item: str | None = None,
     ) -> None:
         if content:
-            error = None
-            if content.count("{smallest_page}") > 1:
-                error = "'{smallest_page}' placeholder declared more than once"
-            if content.count("{biggest_page}") > 1:
-                error = "'{biggest_page}' placeholder declared more than once"
-            if content.count("{count}") > 1:
-                error = "'{count}' placeholder declared more than once"
-            if content.count("{s}") > 1:
-                error = "'{s}' placeholder declared more than once"
-            if error:
-                raise ValueError(error)
+            for placeholder in ("{smallest_page}", "{biggest_page}", "{count}", "{s}"):
+                if content.count(placeholder) > 1:
+                    error = f"'{placeholder}' placeholder declared more than once"
+                    raise ValueError(error)
 
         self.content = f"-# {content}" if content is not None else None
         self.singularize = singularize
@@ -281,7 +267,7 @@ class Footer:
         )
 
 
-class UnnamedPaginator(InteractiveView):
+class UnnamedPaginator(BasePaginator):
     """
     Paginate a list of data cleanly using <<, <, page jump, >, and >> buttons.
 
@@ -291,24 +277,24 @@ class UnnamedPaginator(InteractiveView):
         The data to paginate.
     /
     *
-    title : `str`
+    title : `str | Item[UnnamedPaginator]`
         The title of the paginator.
     footer : `Footer | None = None`
-        The footer of the paginator.
+        The footer of the paginator. Defaults to `Footer()`.
     per_page : `int = 5`
-        The amount of data to display per page. Defaults to 5.
+        The amount of data to display per page.
     color : `Color | None = None`
         The color of the container. Dependent on the `container` parameter.
     container : `bool = False`
         Whether the paginator should be in a Container.
     force : `bool = False`
-        Whether multiple strings passed into data will be concatenated with newlines instead of `Text`s.
+        Whether to give each string its own `Text` instead of joining consecutive strings with newlines.
     timeout : `int | None = 600`
-        The amount of seconds to pass before timing out, disabling all buttons and selects. If None, the paginator will never time out.
+        The amount of seconds to pass before timing out, disabling all buttons and selects. If `None`, the paginator will never time out.
 
     Raises
     ------
-    DependentParameter
+    DependentParameterError
         You passed `color` without passing `container`.
     """
 
@@ -317,7 +303,7 @@ class UnnamedPaginator(InteractiveView):
         data: _ItemsOrStrList,
         /,
         *,
-        title: str,
+        title: str | Item[UnnamedPaginator],
         footer: Footer | None = None,
         per_page: int = 5,
         color: Color | None = None,
@@ -325,270 +311,113 @@ class UnnamedPaginator(InteractiveView):
         force: bool = False,
         timeout: int | NOT_PASSED | None = NOT_PASSED,
     ) -> None:
-        super().__init__(timeout=timeout if timeout is not NOT_PASSED else 600)
-        self._data: _ItemsOrStrList = data
-        self._title: str = title
-        self._footer: Footer | None = footer if footer is not None else Footer()
-        self._per_page: int = per_page
-        self._color: Color | None = color
-        self._container: bool = container
-        self._force: bool = force
-        self._timeout: int | NOT_PASSED | None = timeout
-
-        self.pages: list[_ItemsOrStrList] = [
-            data[i : i + per_page] for i in range(0, len(data), per_page)
-        ] or [["No content available."]]
-        self.current_page: int = 0
-        self._page_row: _PageRow | None = (
-            _PageRow(self) if len(self.pages) >= 2 else None
+        super().__init__(
+            color=color,
+            container=container,
+            force=force,
+            timeout=timeout,
         )
+        self._title: Item[UnnamedPaginator] = (
+            Text(title) if isinstance(title, str) else title
+        )
+        self._footer: Footer = footer if footer is not None else Footer()
+        self._per_page: int = per_page
 
-        self._above_items: _ItemsList = []
-        self._over_items: _ItemsList = []
-        self._under_items: _ItemsList = []
-        self._below_items: _ItemsList = []
-        self._title_button: _TitleButton | None = None
-
-        if color and not container:
-            parameter_1 = "color"
-            parameter_2 = "container"
-            raise DependentParameterError(parameter_1, parameter_2)
-
+        self._set_data(data)
         self._render()
 
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-    # on_timeout
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+    @property
+    def title(self) -> Item[UnnamedPaginator]:
+        """The title item of the paginator. Strings are converted to `Text`."""
+        return self._title
 
-    @override
-    async def on_timeout(self) -> None:
-        if self._timeout is not NOT_PASSED and not self.message:
-            warn(
-                "timeout was passed but there is no message to edit.",
-                category=UserWarning,
-                stacklevel=2,
-            )
-
-        if self.timeout is not None:
-            await super().on_timeout()
-
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-    # _get_footer
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-    def _get_footer(self) -> str | None:
-        if not self._footer:
-            return None
-
-        if len(self._data) == 1:
-            if self._footer.on_single_item is None:
-                return None
-            footer = self._footer.on_single_item
-        elif len(self.pages) == 1:
-            if self._footer.on_single_page is None:
-                return None
-            footer = self._footer.on_single_page
-        else:
-            if self._footer.content is None:
-                return None
-            footer = self._footer.content
-
-        footer = footer.replace("{smallest_page}", str(self.current_page + 1))
-        footer = footer.replace("{biggest_page}", str(len(self.pages)))
-        footer = footer.replace("{count}", str(len(self._data)))
-        if self._footer.singularize:
-            footer = footer.replace("{s}", "s" if len(self._data) > 1 else "")
-        return footer
-
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-    # add_above
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-    def add_above(self, *items: Item[Self]) -> None:
-        """
-        Add items above the paginator.
-
-        Parameters
-        ----------
-        *items : `Item[Self]`
-            The items to add above the paginator.
-        """
-        self._above_items.extend(items)
-        self._render()
-
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-    # add_over
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-    def add_over(self, *items: Item[Self]) -> None:
-        """
-        Add items over the title of the paginator.
-
-        Parameters
-        ----------
-        *items : `Item[Self]`
-            The items to add over the title of the paginator.
-        """
-        self._over_items.extend(items)
-        self._render()
-
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-    # add_under
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-    def add_under(self, *items: Item[Self]) -> None:
-        """
-        Add items under the footer of the paginator.
-
-        Parameters
-        ----------
-        *items : `Item[Self]`
-            The items to add under the footer of the paginator.
-        """
-        self._under_items.extend(items)
-        self._render()
-
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-    # add_below
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-    def add_below(self, *items: Item[Self]) -> None:
-        """
-        Add items below the paginator.
-
-        Parameters
-        ----------
-        *items : `Item[Self]`
-            The items to add below the paginator.
-        """
-        self._below_items.extend(items)
-        self._render()
-
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-    # set_title_button
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-    def set_title_button(self, button: _TitleButton | None, /) -> None:
-        """
-        Set the accessory button in the title.
-
-        Parameters
-        ----------
-        button : `TitleButton | None`
-            The button to put in the title, or no button if `None`.
-        /
-        """
-        self._title_button = button
+    @title.setter
+    def title(self, value: Item[UnnamedPaginator]) -> None:
+        self._title = Text(value) if isinstance(value, str) else value
         self._render()
 
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
     # update_data
     # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-    def update_data(self, title: str, data: _ItemsOrStrList) -> None:
+    def update_data(
+        self,
+        title: Item[UnnamedPaginator],
+        data: _ItemsOrStrList,
+    ) -> None:
         """
         Update the paginator's data then re-render it.
 
         Parameters
         ----------
-        title : str
+        title : `str | Item[UnnamedPaginator]`
             The paginator's new title.
-        data : ItemsOrStrList
+        data : `ItemsOrStrList`
             The paginator's new data.
         """
-        self._title = title
-        self._data = data
-        self.current_page = 0
+        self.current_page: int = 0
+        self._set_data(data)
+        self.title = title  # ⸻ The setter re-renders.
 
-        self.pages = [
+    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+    # _set_data
+    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+
+    def _set_data(self, data: _ItemsOrStrList) -> None:
+        self._data: _ItemsOrStrList = data
+        self.pages: list[_ItemsOrStrList] = [
             data[i : i + self._per_page] for i in range(0, len(data), self._per_page)
         ] or [["No content available."]]
-
-        self._page_row = _PageRow(self) if len(self.pages) >= 2 else None
-
-        self._render()
-
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-    # _render
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-    def _render(self) -> None:
-        self.clear_items()
-
-        self.append_items(self._above_items)
-
-        page_items: _ItemsList = []
-
-        if self._force:
-            page_items = [
-                Text(item) if isinstance(item, str) else item
-                for item in self.pages[self.current_page]
-            ]
-        else:
-            accumulated: list[str] = []
-
-            for item in self.pages[self.current_page]:
-                if isinstance(item, str):
-                    accumulated.append(item)
-                else:
-                    if accumulated:
-                        page_items.append(Text("\n".join(accumulated)))
-                        accumulated.clear()
-                    page_items.append(item)
-
-            if accumulated:
-                page_items.append(Text("\n".join(accumulated)))
-
-        title_button = self._title_button
-
-        title_item: Item[Self | UnnamedPaginator] = (
-            Section(self._title, accessory=title_button)
-            if title_button is not None
-            else Text(self._title)
+        self._page_row: _PageRow | None = (
+            _PageRow(self) if len(self.pages) >= 2 else None
         )
 
-        show_footer = self._footer is not None
-        footer_text = self._get_footer() if show_footer else None
+    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+    # _get_footer
+    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
 
-        items: _ItemsList = [
-            *self._over_items,
-            title_item,
-            Separator(),
-            *page_items,
-        ]
+    def _get_footer(self) -> str | None:
+        if len(self._data) == 1:
+            footer = self._footer.on_single_item
+        elif len(self.pages) == 1:
+            footer = self._footer.on_single_page
+        else:
+            footer = self._footer.content
 
-        if show_footer and footer_text is not None:
-            items.append(Separator())
+        if footer is None:
+            return None
+
+        singular = self._footer.singularize and len(self._data) == 1
+        footer = footer.replace("{smallest_page}", str(self.current_page + 1))
+        footer = footer.replace("{biggest_page}", str(len(self.pages)))
+        footer = footer.replace("{count}", str(len(self._data)))
+        return footer.replace("{s}", "" if singular else "s")
+
+    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+    # Implementations
+    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
+
+    @property
+    @override
+    def _page_count(self) -> int:
+        return len(self.pages)
+
+    @override
+    def _page_content(self) -> _ItemsOrStrList:
+        return self.pages[self.current_page]
+
+    @override
+    def _layout(self, page_items: _ItemsList) -> _ItemsList:
+        items: _ItemsList = [self._title, Separator(), *page_items]
+
+        footer_text = self._get_footer()
+        if footer_text is not None:
+            if not self._ends_with_collapsible():
+                items.append(Separator())
             items.append(Text(footer_text))
 
         if self._page_row:
             self._page_row._update()
             items.append(self._page_row)
 
-        items.extend(self._under_items)
-
-        if self._container:
-            self.add_item(Container(*items, color=self._color))
-        else:
-            self.append_items(items)
-
-        self.append_items(self._below_items)
-
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-    # turn
-    # ⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻⸻
-
-    async def _turn(self, interaction: Interaction, target: int) -> None:
-        if 0 <= target < len(self.pages):
-            previous_page = self.current_page
-
-            self.current_page = target
-            self._render()
-
-            try:
-                await interaction.response.edit_message(view=self)
-            except Exception:
-                self.current_page = previous_page
-                self._render()
-                await send_bad_operation(interaction, title="turn page")
-                raise
+        return items
